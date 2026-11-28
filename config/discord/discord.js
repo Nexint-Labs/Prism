@@ -1,7 +1,7 @@
 const { getConfig } = require("#functions/core/getConfig");
 
 const { devName } = getConfig("core/core");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 const { date } = require("#functions/core/date")
 const { GatewayIntentBits, Partials, ActivityType } = require("discord.js");
 
@@ -31,6 +31,6 @@ module.exports = {
     botStatus: "online",
     botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
     botType: ActivityType.Playing,
-    footerText: `${pluginName} © ${date.getFullYear()}. · By @${devName}`,
+    footerText: `${appName} © ${date.getFullYear()}. · By @${devName}`,
     inviteChannelID: process.env.INVITE_CHANNEL_ID ?? "", // Optional
 }

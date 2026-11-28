@@ -6,7 +6,7 @@ const { sendMessage } = require('#functions/discord/container/shardInfo');
 const { inviteChannelID } = require('#config/discord/discord');
 
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -23,7 +23,7 @@ const handleGuildCreate = async function (client, guild) {
         components: [
             {
                 type: "text",
-                content: `**Welcome to ${pluginName}Bot!**\n- Run /help to obtain help on how to use ${pluginName}Bot!\n- Join our support server for additional support! /support\n\nHave fun! :D`
+                content: `**Welcome to ${appName}Bot!**\n- Run /help to obtain help on how to use ${appName}Bot!\n- Join our support server for additional support! /support\n\nHave fun! :D`
             }
         ]
     });

@@ -4,7 +4,7 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
 	cooldown: 5,
@@ -41,7 +41,7 @@ module.exports = {
 			interaction,
 			"Ping",
 			[
-				`${pluginName} Ping:`,
+				`${appName} Ping:`,
 				ping
 			],
 			"default",

@@ -14,14 +14,14 @@ const { frameName, frameVer, frameID } = require("@nexint/lumina/framework")
 const { loadAnim } = require('#functions/discord/helpers/load');
 
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName, pluginVer } = getConfig("cosmetic/config");
+const { appName, appVer } = getConfig("cosmetic/config");
 const { getUpdateVersion } = require('#functions/core/update');
 
 module.exports = {
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('info')
-		.setDescription(`Info about ${pluginName}bot!`)
+		.setDescription(`Info about ${appName}bot!`)
 		.setIntegrationTypes([0, 1])
 		.setContexts([0, 1, 2]),
 	async execute(interaction) {
@@ -85,12 +85,12 @@ module.exports = {
 
 		// begin message
 		let msg = "";
-		msg += `${pluginName} runs as a complex Discord Bot connected to a centralized Nexint API!\n\n`;
+		msg += `${appName} runs as a complex Discord Bot connected to a centralized Nexint API!\n\n`;
 
 		// bot version
 		let ver = ""
 		ver += `**Bot Version:**\n`;
-		ver += `${pluginName} Version: ${pluginVer} (More development to come!)\n`
+		ver += `${appName} Version: ${appVer} (More development to come!)\n`
 		ver += `${frameName} version: ${frameVer} (Version ID: ${frameID}) / Latest version ID: ${latestVersion}.\n${outputMsg}\n\n`;
 
 		// curency stats

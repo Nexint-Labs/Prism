@@ -1,13 +1,13 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
     cooldown: 5,
     data: new SlashCommandBuilder()
 		.setName('credits')
-	    .setDescription(`${pluginName}Bot Credits!`)
+	    .setDescription(`${appName}Bot Credits!`)
 	    .setIntegrationTypes([0,1])
 	    .setContexts([0,1,2]),
     async execute(interaction) {

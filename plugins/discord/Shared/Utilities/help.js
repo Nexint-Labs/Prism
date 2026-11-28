@@ -3,7 +3,7 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { devId } = require('#config/discord/discord');
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 const { devMode } = getConfig("core/core");
 
 module.exports = {
@@ -35,7 +35,7 @@ module.exports = {
 			helpArray.push("**How to use Dev Commands:**");
 			helpArray.push("- You need administrator permissions on this Discord server.");
 			helpArray.push("- Make a new Discord server");
-			helpArray.push(`- Invite ${pluginName}Bot`);
+			helpArray.push(`- Invite ${appName}Bot`);
 			helpArray.push("- Set your balance and go wild!");
 
 		}
@@ -108,7 +108,7 @@ module.exports = {
 		helpArray.push("- /data-opt-out: Opt out towards data collection.");
 		helpArray.push("- /ping: Checks ping of all related clusters.");
 		helpArray.push("- /support: Link to our support server.");
-		helpArray.push(`- /updatelog: Update log for ${pluginName}Bot.`);
+		helpArray.push(`- /updatelog: Update log for ${appName}Bot.`);
 
 		// Silly stuff
 		helpArray.push("**Silly commands:**");

@@ -13,14 +13,14 @@ const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 const { getUsername } = require('#functions/discord/core/getUsername');
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('blackjack')
-		.setDescription(`Play blackjack against ${pluginName}.`)
+		.setDescription(`Play blackjack against ${appName}.`)
 		.addIntegerOption(option =>
 			option
 				.setName(`${prefix(0, false, false)}`)

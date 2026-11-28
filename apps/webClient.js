@@ -1,7 +1,7 @@
 const { getConfig } = require("#functions/core/getConfig");
 const { frameName, frameVer, frameID } = require("@nexint/lumina/framework");
 const { restart } = getConfig("core/core");
-const { pluginName, pluginVer } = getConfig("cosmetic/config");
+const { appName, appVer } = getConfig("cosmetic/config");
 const { apiServer } = require("#config/discord/api/NexAPI");
 const { log } = require("#functions/core/log.mjs");
 const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powerCycle");
@@ -37,7 +37,7 @@ function connect() {
         if (data.type === "getName") {
             ws.send(JSON.stringify({
                 type: "name",
-                value: `${frameName} v${frameVer} (${pluginName} v${pluginVer}) / Version ID: ${frameID}`
+                value: `${frameName} v${frameVer} (${appName} v${appVer}) / Version ID: ${frameID}`
             }));
         }
         if (data.type === "restart") {

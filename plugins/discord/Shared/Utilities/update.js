@@ -3,13 +3,13 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 const { getConfig } = require("#functions/core/getConfig");
-const { pluginName } = getConfig("cosmetic/config");
+const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
 	cooldown: 3,
 	data: new SlashCommandBuilder()
 		.setName('updatelog')
-		.setDescription(`${pluginName}Bot update log.`)
+		.setDescription(`${appName}Bot update log.`)
 		.setIntegrationTypes([0, 1])
 		.setContexts([0, 1, 2]),
 	async execute(interaction) {

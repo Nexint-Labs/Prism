@@ -1,6 +1,6 @@
 const { getConfig } = require("#functions/core/getConfig");
 
-const { pluginName, pluginFile } = getConfig("cosmetic/config");
+const { appName, pluginFile } = getConfig("cosmetic/config");
 
 // Just an alternate way to construct!
 // This is pre-configured with my file host :P
@@ -13,7 +13,7 @@ const host = baseURL + endpoint + key
 
 module.exports = {
     pfp: {
-        desc: `${pluginName}bot PFP`,
+        desc: `${appName}bot PFP`,
         url: `${host}${pluginFile}${modifiers}`,
     },
     warning: {
