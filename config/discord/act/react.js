@@ -6,7 +6,7 @@ const actions = {
         actions: {
             angry: {
                 description: 'Grr...',
-                query: 'anime angry',
+                query: 'angry',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -19,7 +19,7 @@ const actions = {
             },
             blush: {
                 description: 'Blush around someone!',
-                query: 'anime blushing',
+                query: 'blush',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -32,55 +32,59 @@ const actions = {
             },
             bored: {
                 description: 'Feeling bored...',
-                query: 'anime bored',
+                query: 'bored',
                 targetMode: 'none',
                 title: user => `${user} is bored out of their mind... (￣﹃￣)`,
             },
             confused: {
                 description: 'What is happening?!',
-                query: 'anime confused',
+                query: 'confused',
                 targetMode: 'none',
                 title: user => `${user} is completely confused! (・・？)`,
             },
             disgust: {
                 description: 'Express your disgust!',
                 query: 'anime disgusted',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} is absolutely disgusted! (ಠ_ಠ)`,
             },
             drunk: {
                 description: 'Feeling a little dizzy!',
                 query: 'anime drunk',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} is completely drunk! (＠_＠;)`,
             },
             happy: {
                 description: 'Spread some happiness!',
-                query: 'anime happy',
+                query: 'happy',
                 targetMode: 'none',
                 title: user => `${user} is overflowing with happiness! ヾ(≧▽≦*)o`,
             },
             lewd: {
                 description: 'Thinking suspicious thoughts...',
                 query: 'anime mischievous blush',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} is having some suspicious thoughts... (¬‿¬)`,
             },
             psycho: {
                 description: 'Unleash your inner madness!',
                 query: 'anime crazy laugh',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} has officially lost their marbles! (☉▽☉)`,
             },
             sad: {
                 description: 'Feeling down...',
-                query: 'anime sad',
+                query: 'cry',
                 targetMode: 'none',
                 title: user => `${user} is feeling sad... (｡•́︿•̀｡)`,
             },
             scared: {
                 description: 'Get frightened!',
-                query: 'anime scared',
+                query: 'shocked',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -99,7 +103,7 @@ const actions = {
         actions: {
             baka: {
                 description: 'BAKA!',
-                query: 'anime baka tsundere',
+                query: 'baka',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -112,7 +116,7 @@ const actions = {
             },
             cry: {
                 description: 'Let it all out... 😭',
-                query: 'anime cry',
+                query: 'cry',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -126,6 +130,7 @@ const actions = {
             scream: {
                 description: 'AAAAAAAAAAAA',
                 query: 'anime shout',
+                requireKlipy: true,
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -138,7 +143,7 @@ const actions = {
             },
             pout: {
                 description: 'Hmph!~',
-                query: 'anime tsundere',
+                query: 'pout',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -151,13 +156,13 @@ const actions = {
             },
             facepalm: {
                 description: 'Ouch.',
-                query: 'anime facepalm',
+                query: 'facepalm',
                 targetMode: 'none',
                 title: user => `${user} facepalmed. (⊙ˍ⊙)`,
             },
             glare: {
                 description: 'Give someone a death glare!',
-                query: 'anime glare',
+                query: 'stare',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -170,7 +175,7 @@ const actions = {
             },
             laugh: {
                 description: 'Laugh with someone or by yourself!',
-                query: 'anime laughing',
+                query: 'laugh',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -183,43 +188,44 @@ const actions = {
             },
             like: {
                 description: 'Give your approval!',
-                query: 'anime thumbs up',
+                query: 'thumbsup',
                 targetMode: 'none',
                 title: user => `${user} approves! (๑•̀ㅂ•́)و✧`,
             },
             nope: {
                 description: 'Absolutely not!',
-                query: 'anime no head shake',
+                query: 'nope',
                 targetMode: 'none',
                 title: user => `${user} says NOPE! (￣ヘ￣)`,
             },
             shrug: {
                 description: 'I have no idea!',
-                query: 'anime shrug',
+                query: 'shrug',
                 targetMode: 'none',
                 title: user => `${user} has absolutely no idea! ¯\\_(ツ)_/¯`,
             },
             smile: {
                 description: 'Give everyone a smile!',
-                query: 'anime smiling',
+                query: 'smile',
                 targetMode: 'none',
                 title: user => `${user} gives everyone a warm smile! (◕‿◕✿)`,
             },
             smug: {
                 description: 'Look incredibly smug!',
-                query: 'anime smug face',
+                query: 'smug',
                 targetMode: 'none',
                 title: user => `${user} looks unbearably smug! (￣ー￣)`,
             },
             teehee: {
                 description: 'Let out a mischievous giggle!',
-                query: 'anime giggle',
+                query: 'teehee',
                 targetMode: 'none',
                 title: user => `${user} lets out a mischievous giggle! (๑˃̵ᴗ˂̵)`,
             },
             vomit: {
                 description: 'Ewwww!',
                 query: 'anime vomiting',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} feels sick and throws up! (×﹏×)`,
             },
@@ -231,7 +237,7 @@ const actions = {
         actions: {
             stare: {
                 description: 'Stare at someone!',
-                query: 'anime stare',
+                query: 'stare',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -244,19 +250,20 @@ const actions = {
             },
             think: {
                 description: 'Start thinking...',
-                query: 'anime think',
+                query: 'think',
                 targetMode: 'none',
                 title: user => `${user} is thinking... (￣▽￣)`,
             },
             peek: {
                 description: 'Take a sneaky peek!',
-                query: 'anime peeking',
+                query: 'lurk',
                 targetMode: 'none',
                 title: user => `${user} takes a sneaky peek... (¬‿¬)`,
             },
             wasted: {
                 description: 'WASTED!',
                 query: 'anime defeated exhausted',
+                requireKlipy: true,
                 targetMode: 'none',
                 title: user => `${user} has been absolutely WASTED! (×_×)`,
             },

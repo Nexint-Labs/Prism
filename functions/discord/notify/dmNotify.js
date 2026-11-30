@@ -58,7 +58,7 @@ const dmNotify = async function (user, description, thumbnail = null, override) 
     }
 }
 
-const dmGifNotify = async function(user, description, url, shortURL){
+const dmGifNotify = async function (user, description, url, shortURL, anime = null, requireKlipy = true) {
     assertString(url, "GIF Original URL");
     assertString(shortURL, "GIF Media URL");
     const components = [];
@@ -91,17 +91,27 @@ const dmGifNotify = async function(user, description, url, shortURL){
             spacing: 1
         },
     )
-    components.push(
-        {
-            type: "text",
-            content: `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`
-        },
-    )
+    let footer;
+
+    if (requireKlipy) {
+        footer = `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`;
+    } else {
+        footer = `-# Powered by [nekos.best](https://nekos.best) | [View original GIF](${url})`;
+
+        if (anime) {
+            footer += ` | Anime: ${anime}`;
+        }
+    }
+
+    components.push({
+        type: "text",
+        content: footer
+    })
     const container = await createAdvancedContainer({
         color: "default",
         components: components,
-        advert: true,
-        copyright: true
+        advert: requireKlipy,
+        copyright: requireKlipy
     })
     try {
         const rowCount = await notify.findOne({ where: { userId: user.id } })

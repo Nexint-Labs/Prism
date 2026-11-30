@@ -14,6 +14,7 @@ const { expGain } = require('#functions/discord/currency/xp');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { actions } = require('#config/discord/act/act');
 const { log } = require('#functions/core/log.mjs');
+const { searchNekoGif } = require('#functions/discord/api/nekos/gifs');
 
 const data = new SlashCommandBuilder()
     .setName('act')
@@ -95,22 +96,6 @@ module.exports = {
             return;
         }
 
-        if (!klipyKey) {
-            await replyContainer(
-                interaction,
-                "Gif Config Failure",
-                [
-                    "The bot owner didn't set up an API key for Klipy."
-                ],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
-
         // Find the specific action
         const actionName = interaction.options.getSubcommand();
         const groupName = interaction.options.getSubcommandGroup(false);
@@ -129,6 +114,22 @@ module.exports = {
                 "Action",
                 [
                     "Unknown action."
+                ],
+                "warn",
+                warning,
+                {
+                    advert: false
+                }
+            )
+            return;
+        }
+
+        if (action.requireKlipy && !klipyKey) {
+            await replyContainer(
+                interaction,
+                "Gif Config Failure",
+                [
+                    "The bot owner didn't set up an API key for Klipy."
                 ],
                 "warn",
                 warning,
@@ -162,7 +163,13 @@ module.exports = {
         await expGain(interaction.user);
 
         // Search for Gif
-        const results = await searchGif(action.query);
+        let results;
+
+        if (action.requireKlipy) {
+            results = await searchGif(action.query);
+        } else {
+            results = await searchNekoGif(action.query);
+        }
 
         // Handle null
         if (results == null) {
@@ -223,7 +230,9 @@ module.exports = {
             title,
             description,
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            action.requireKlipy ?? false
         )
 
         // DM notification
@@ -241,7 +250,9 @@ module.exports = {
                     target,
                     notification,
                     results.url,
-                    results.shortURL
+                    results.shortURL,
+                    results.anime,
+                    action.requireKlipy ?? false
                 );
             }
         }

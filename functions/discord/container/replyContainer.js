@@ -32,8 +32,10 @@ const replyContainer = async function (interaction, title, descArray, color, thu
  * @param {String} desc 
  * @param {String} url 
  * @param {String} shortURL 
+ * @param {String} anime 
+ * @param {Boolean} requireKlipy 
  */
-const replyGifContainer = async function (interaction, title, desc = null, url, shortURL) {
+const replyGifContainer = async function (interaction, title, desc = null, url, shortURL, anime = null, requireKlipy = true) {
     assertString(title, "GIF Title");
     assertString(url, "GIF Original URL");
     assertString(shortURL, "GIF Media URL");
@@ -70,17 +72,27 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
             spacing: 1
         },
     )
-    components.push(
-        {
-            type: "text",
-            content: `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`
-        },
-    )
+    let footer;
+
+    if (requireKlipy) {
+        footer = `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`;
+    } else {
+        footer = `-# Powered by [nekos.best](https://nekos.best) | [View original GIF](${url})`;
+
+        if (anime) {
+            footer += ` | Anime: ${anime}`;
+        }
+    }
+
+    components.push({
+        type: "text",
+        content: footer
+    })
     const container = await createAdvancedContainer({
         color: "default",
         components: components,
-        advert: true,
-        copyright: true
+        advert: requireKlipy,
+        copyright: requireKlipy
     })
     await handleContainer(interaction, container, false, true)
 }

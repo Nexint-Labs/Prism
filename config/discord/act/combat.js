@@ -1,9 +1,10 @@
+
 const { pluralValues } = require("#functions/discord/core/pluralValues");
 
 const actions = {
     poke: {
         description: 'Pokes someone!',
-        query: 'anime poke',
+        query: 'poke',
         targetMode: 'required',
         title: (user, target) =>
             `${user} pokes ${target}! ༼ つ ◕_◕ ༽つ`,
@@ -15,6 +16,7 @@ const actions = {
     kill: {
         description: 'Kill command - not serious',
         query: 'anime murder kill',
+        requireKlipy: true,
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -27,7 +29,7 @@ const actions = {
     },
     punch: {
         description: 'Punches someone!',
-        query: 'anime punch',
+        query: 'punch',
         targetMode: 'required',
         title: (user, target) =>
             `${user} punches ${target} D:`,
@@ -38,7 +40,7 @@ const actions = {
     },
     slap: {
         description: 'Slap someone!',
-        query: 'anime slap',
+        query: 'slap',
         targetMode: 'required',
         title: (user, target) =>
             `${user} slapped ${target}!`,
@@ -49,7 +51,7 @@ const actions = {
     },
     bite: {
         description: 'Bite someone!',
-        query: 'anime bite',
+        query: 'bite',
         targetMode: 'required',
         title: (user, target) =>
             `${user} bites ${target}! (ง •̀_•́)ง`,
@@ -60,7 +62,7 @@ const actions = {
     },
     bonk: {
         description: 'BONK someone!',
-        query: 'anime bonk',
+        query: 'bonk',
         targetMode: 'required',
         title: (user, target) =>
             `${user} bonks ${target}! (ノಠ益ಠ)ノ`,
@@ -71,7 +73,7 @@ const actions = {
     },
     chase: {
         description: 'Chase someone!',
-        query: 'anime chasing running',
+        query: 'run',
         targetMode: 'required',
         title: (user, target) =>
             `${user} is chasing ${target}! 🏃`,
@@ -82,7 +84,7 @@ const actions = {
     },
     yeet: {
         description: 'YEET someone into orbit!',
-        query: 'anime throwing person',
+        query: 'yeet',
         targetMode: 'required',
         title: (user, target) =>
             `${user} YEETS ${target} into orbit! 🚀`,
@@ -93,7 +95,7 @@ const actions = {
     },
     bang: {
         description: 'Cartoon-style shoot someone!',
-        query: 'anime finger gun bang',
+        query: 'shoot',
         targetMode: 'required',
         title: (user, target) =>
             `${user} goes BANG at ${target}! 🔫`,
@@ -104,7 +106,7 @@ const actions = {
     },
     kick: {
         description: 'Kick someone!',
-        query: 'anime kick',
+        query: 'kick',
         targetMode: 'required',
         title: (user, target) =>
             `${user} kicks ${target}! (ง'̀-'́)ง`,
@@ -115,7 +117,7 @@ const actions = {
     },
     knockout: {
         description: 'Knock someone out!',
-        query: 'anime knockout punch',
+        query: 'punch',
         targetMode: 'required',
         title: (user, target) =>
             `${user} knocks ${target} OUT! 💫`,
@@ -126,7 +128,7 @@ const actions = {
     },
     smack: {
         description: 'Smack someone on the head!',
-        query: 'anime head smack',
+        query: 'bonk',
         targetMode: 'required',
         title: (user, target) =>
             `${user} smacks ${target} on the head! 💢`,
@@ -138,6 +140,7 @@ const actions = {
     spank: {
         description: 'Give someone a playful spank!',
         query: 'anime comedy slap',
+        requireKlipy: true,
         targetMode: 'required',
         title: (user, target) =>
             `${user} spanks ${target}! (￣▽￣)`,
@@ -149,6 +152,7 @@ const actions = {
     splash: {
         description: 'Splash someone with water!',
         query: 'anime water splash',
+        requireKlipy: true,
         targetMode: 'required',
         title: (user, target) =>
             `${user} splashes ${target}! 💦`,
@@ -160,6 +164,7 @@ const actions = {
     spray: {
         description: 'Spray someone with water!',
         query: 'anime water spray',
+        requireKlipy: true,
         targetMode: 'required',
         title: (user, target) =>
             `${user} sprays ${target}! 💦`,
