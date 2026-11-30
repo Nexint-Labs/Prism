@@ -77,10 +77,12 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
     if (requireKlipy) {
         footer = `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`;
     } else {
-        footer = `-# Powered by [nekos.best](https://nekos.best) | [View original GIF](${url})`;
+        footer = `-# [nekos.best](https://nekos.best)`;
 
         if (anime) {
-            footer += ` | Anime: ${anime}`;
+            footer += ` | [${anime}](${url})`;
+        } else {
+            footer += ` | [Original GIF](${url})`;
         }
     }
 
