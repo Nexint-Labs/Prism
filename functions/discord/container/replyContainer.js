@@ -76,7 +76,7 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
     let footer;
 
     if (provider === 'nexapi') {
-        footer = `-# Powered by NexAPI | [View original GIF](${url})`;
+        footer = `-# [View original GIF](${url})`;
     } else if (provider === 'klipy') {
         footer = `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`;
     } else {
