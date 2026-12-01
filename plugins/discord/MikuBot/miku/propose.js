@@ -105,8 +105,8 @@ module.exports = {
                 if (result.married === true) {
 
                     const resultsGif = await searchActionGif({
-                        query: 'anime wedding kiss',
-                        provider: 'klipy'
+                        query: 'love',
+                        provider: 'nexapi'
                     });
 
                     // Handle null

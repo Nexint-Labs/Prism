@@ -164,8 +164,8 @@ module.exports = {
                 }
 
                 const resultsGif = await searchActionGif({
-                    query: 'anime wedding kiss',
-                    provider: 'klipy'
+                    query: 'kiss',
+                    provider: 'nexapi'
                 });
 
                 // Handle null

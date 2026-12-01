@@ -26,7 +26,7 @@ const actions = {
     kick: { query: 'kick', provider: 'nekos' },
     wave: { query: 'wave', provider: 'nexapi' },
     bonk: { query: 'bonk', provider: 'nekos' },
-    squeeze: { query: 'anime squeeze', provider: 'klipy' }
+    cuddle: { query: 'cuddle', provider: 'nexapi' }
 };
 
 module.exports = {
@@ -49,7 +49,7 @@ module.exports = {
                     { name: 'Kick', value: 'kick' },
                     { name: 'Wave', value: 'wave' },
                     { name: 'Bonk', value: 'bonk' },
-                    { name: 'Squeeze', value: 'squeeze' },
+                    { name: 'Cuddle', value: 'cuddle' },
                 ))
         .addUserOption(option =>
             option

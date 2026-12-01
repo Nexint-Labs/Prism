@@ -48,8 +48,8 @@ const actions = {
             },
             disgust: {
                 description: 'Express your disgust!',
-                query: 'anime disgusted',
-                provider: 'klipy',
+                query: 'bleh',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} is absolutely disgusted! (ಠ_ಠ)`,
             },
