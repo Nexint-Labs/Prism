@@ -18,6 +18,7 @@ const { appName, appVer } = getConfig("cosmetic/config");
 const { getUpdateVersion } = require('#functions/core/update');
 
 module.exports = {
+    module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('info')

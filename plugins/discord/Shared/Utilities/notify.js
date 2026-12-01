@@ -5,6 +5,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { warning } = require('#config/discord/visual/botAssets');
 module.exports = {
+    module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('notify')

@@ -3,6 +3,7 @@ const { automodDeletedMessages } = require('#functions/discord/moderation/delete
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
+    module: "neru",
     async execute(client) {
 		// Enforce client
 		if (!client) {

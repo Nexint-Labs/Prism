@@ -16,6 +16,7 @@ const delay = require('#functions/core/delay');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "miku",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('slots')

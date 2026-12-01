@@ -4,6 +4,7 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { miku } = require('#config/discord/visual/botAssets');
 
 module.exports = {
+    module: "shared",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('miku-bot')

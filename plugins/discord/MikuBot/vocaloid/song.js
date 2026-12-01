@@ -182,6 +182,7 @@ function recordUsage(interaction) {
 }
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data,
 

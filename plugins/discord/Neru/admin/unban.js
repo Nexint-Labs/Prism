@@ -7,6 +7,7 @@ const { moderateContainer } = require('#functions/discord/moderation/moderateCon
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
 
 module.exports = {
+    module: "neru",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('unban')

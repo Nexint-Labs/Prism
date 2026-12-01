@@ -2,6 +2,7 @@ const { SlashCommandBuilder } = require('discord.js');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 
 module.exports = {
+    module: "shared",
     cooldown: 5,
     data: new SlashCommandBuilder()
 		.setName('gospel')

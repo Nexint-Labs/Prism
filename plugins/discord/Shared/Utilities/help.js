@@ -7,6 +7,7 @@ const { appName } = getConfig("cosmetic/config");
 const { devMode } = getConfig("core/core");
 
 module.exports = {
+    module: "shared",
 	cooldown: 3,
 	data: new SlashCommandBuilder()
 		.setName('help')

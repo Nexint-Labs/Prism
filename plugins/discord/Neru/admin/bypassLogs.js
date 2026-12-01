@@ -3,6 +3,7 @@ const { InteractionContextType, SlashCommandBuilder, PermissionFlagsBits } = req
 const { replyContainer } = require("#functions/discord/container/replyContainer");
 
 module.exports = {
+    module: "neru",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('bypass')

@@ -12,6 +12,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { pluralValues } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "teto",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('boop')

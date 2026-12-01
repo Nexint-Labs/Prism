@@ -6,6 +6,7 @@ const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
+    module: "shared",
 	cooldown: 3,
 	data: new SlashCommandBuilder()
 		.setName('updatelog')

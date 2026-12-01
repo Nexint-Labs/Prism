@@ -4,6 +4,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('tsundere')

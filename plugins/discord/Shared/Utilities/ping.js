@@ -7,6 +7,7 @@ const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
+    module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('ping')

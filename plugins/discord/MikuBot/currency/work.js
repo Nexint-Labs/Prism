@@ -13,6 +13,7 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "miku",
 	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('work')

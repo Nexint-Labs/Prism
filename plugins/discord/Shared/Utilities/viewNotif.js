@@ -15,6 +15,7 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
+    module: "shared",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('view-notif')

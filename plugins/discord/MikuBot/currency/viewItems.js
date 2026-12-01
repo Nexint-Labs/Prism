@@ -14,6 +14,7 @@ const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('inv')

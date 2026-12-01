@@ -30,6 +30,7 @@ const actions = {
 };
 
 module.exports = {
+    module: "teto",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('action')

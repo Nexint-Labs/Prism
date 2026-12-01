@@ -7,6 +7,7 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 const { loadAnim } = require('#functions/discord/helpers/load');
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('tierlb')

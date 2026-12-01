@@ -10,6 +10,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
+    module: "shared",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('data-opt-out')

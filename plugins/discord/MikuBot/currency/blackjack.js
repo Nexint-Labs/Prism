@@ -17,6 +17,7 @@ const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
+    module: "miku",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('blackjack')

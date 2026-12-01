@@ -5,6 +5,7 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
+    module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('serverinfo')

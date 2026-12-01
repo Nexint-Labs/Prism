@@ -12,6 +12,7 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "miku",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('withdraw')

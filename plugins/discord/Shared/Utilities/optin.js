@@ -22,6 +22,7 @@ const optOut = sequelize.define('optout', {
 });
 
 module.exports = {
+    module: "shared",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('data-opt-in')

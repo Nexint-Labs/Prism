@@ -14,6 +14,7 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
+    module: "miku",
 	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('rob')

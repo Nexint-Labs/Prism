@@ -11,6 +11,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { searchActionGif } = require('#functions/discord/api/gifs');
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('marriage')

@@ -600,6 +600,7 @@ function registerActions(builder, entries) {
 registerActions(data, actions);
 
 module.exports = {
+    module: "miku",
     cooldown: 5,
     data,
 

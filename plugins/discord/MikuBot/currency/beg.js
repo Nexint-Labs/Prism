@@ -13,6 +13,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
+    module: "miku",
 	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('beg')

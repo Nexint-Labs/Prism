@@ -44,6 +44,7 @@ const channelMessage = async function (ids, member) {
 }
 
 module.exports = {
+    module: "neru",
     async execute(client) {
         // Enforce client
         if (!client) {

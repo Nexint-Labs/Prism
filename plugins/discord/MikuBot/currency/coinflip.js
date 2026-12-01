@@ -15,6 +15,7 @@ const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
+    module: "miku",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('coinflip')

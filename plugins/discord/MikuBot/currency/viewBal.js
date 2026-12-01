@@ -14,6 +14,7 @@ const { convNameToID } = require('#functions/discord/currency/userInfo');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
+    module: "miku",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('bal')
