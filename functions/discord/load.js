@@ -107,6 +107,8 @@ const loadCommands = async function (dir, client) {
                     count += 1;
                 } else if ('execute' in plugin && !plugin.hostOnly) {
                     await plugin.execute(client)
+                } else {
+                    continue
                 }
 
                 // Register the active module
