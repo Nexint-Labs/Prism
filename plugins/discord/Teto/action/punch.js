@@ -1,11 +1,10 @@
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { expGain } = require('#functions/discord/currency/xp');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { warning } = require('#config/discord/visual/botAssets');
-const { klipyKey } = require('#config/discord/api/KlipyAPI');
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { optOutChk } = require('#functions/discord/opt-out/optOut');
@@ -38,23 +37,6 @@ module.exports = {
             return;
         }
 
-        // Check for klipy key
-        if (klipyKey == "") {
-            await replyContainer(
-                interaction,
-                "Gif Config Failure",
-                [
-                    "The bot owner didn't set up an API key for Klipy."
-                ],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
-
         await loadAnim(interaction, [
             "Finding Gif...",
         ], true)
@@ -71,7 +53,10 @@ module.exports = {
         }
 
         // Search for gif
-		const results = await searchGif("anime punch")
+        const results = await searchActionGif({
+            query: 'punch',
+            provider: 'nexapi'
+        })
 
         // Handle null
         if (results == null) {
@@ -122,7 +107,9 @@ module.exports = {
             title,
             description,
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            results.provider
         )
 
 		// DM Notify
@@ -132,7 +119,14 @@ module.exports = {
             notify = false;
         }
         if (notify && interaction.contextType !== InteractionContextType.PrivateChannel) {
-            await dmGifNotify(interaction.options.getUser("user"), notifdesc, results.url, results.shortURL);
+            await dmGifNotify(
+                interaction.options.getUser("user"),
+                notifdesc,
+                results.url,
+                results.shortURL,
+                results.anime,
+                results.provider
+            );
         }
 		return;
 	},

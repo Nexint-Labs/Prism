@@ -1,5 +1,9 @@
+/**
+ * This file is outdated.
+ * Scheduled for deletion eventually.
+ */
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { expGain } = require('#functions/discord/currency/xp');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
@@ -11,6 +15,19 @@ const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { optOutChk } = require('#functions/discord/opt-out/optOut');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { pluralValues } = require('#functions/discord/core/pluralValues');
+
+const actions = {
+    poke: { query: 'poke', provider: 'nexapi' },
+    boop: { query: 'poke', provider: 'nexapi' },
+    hug: { query: 'hug', provider: 'nexapi' },
+    pat: { query: 'pat', provider: 'nexapi' },
+    kill: { query: 'anime murder kill', provider: 'klipy' },
+    punch: { query: 'punch', provider: 'nexapi' },
+    kick: { query: 'kick', provider: 'nekos' },
+    wave: { query: 'wave', provider: 'nexapi' },
+    bonk: { query: 'bonk', provider: 'nekos' },
+    squeeze: { query: 'anime squeeze', provider: 'klipy' }
+};
 
 module.exports = {
     cooldown: 5,
@@ -54,8 +71,11 @@ module.exports = {
             return;
         }
 
+        const actionProcessed = interaction.options.getString("action");
+        const action = actions[actionProcessed];
+
         // Check for klipy key
-        if (klipyKey == "") {
+        if (action.provider === 'klipy' && !klipyKey) {
             await replyContainer(
                 interaction,
                 "Gif Config Failure",
@@ -77,7 +97,6 @@ module.exports = {
 
         // Opt-out check
         let optedOut = await optOutChk(interaction.user, interaction.options.getUser("user"));
-        const actionProcessed = interaction.options.getString("action");
 
         // Add to analytics
         await addCommandsUsed(interaction.user);
@@ -88,7 +107,7 @@ module.exports = {
         }
 
         // Search for gif
-        const results = await searchGif("anime " + actionProcessed)
+        const results = await searchActionGif(action)
 
         // Handle null
         if (results == null) {
@@ -139,7 +158,9 @@ module.exports = {
             title,
             description,
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            results.provider
         )
 
         // DM Notify
@@ -149,7 +170,14 @@ module.exports = {
             notify = false;
         }
         if (notify && interaction.contextType !== InteractionContextType.PrivateChannel) {
-            await dmGifNotify(interaction.options.getUser("user"), notifdesc, results.url, results.shortURL);
+            await dmGifNotify(
+                interaction.options.getUser("user"),
+                notifdesc,
+                results.url,
+                results.shortURL,
+                results.anime,
+                results.provider
+            );
         }
         return;
     }

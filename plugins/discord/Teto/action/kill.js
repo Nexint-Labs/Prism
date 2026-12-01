@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { expGain } = require('#functions/discord/currency/xp');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
@@ -71,7 +71,10 @@ module.exports = {
         }
 
         // Search for gif
-		const results = await searchGif("anime murder kill")
+        const results = await searchActionGif({
+            query: 'anime murder kill',
+            provider: 'klipy'
+        })
 
         // Handle null
         if (results == null) {
@@ -122,7 +125,9 @@ module.exports = {
             title,
             description,
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            results.provider
         )
 
 		// DM Notify
@@ -132,7 +137,14 @@ module.exports = {
             notify = false;
         }
         if (notify && interaction.contextType !== InteractionContextType.PrivateChannel) {
-            await dmGifNotify(interaction.options.getUser("user"), notifdesc, results.url, results.shortURL);
+            await dmGifNotify(
+                interaction.options.getUser("user"),
+                notifdesc,
+                results.url,
+                results.shortURL,
+                results.anime,
+                results.provider
+            );
         }
 		return;
 	},

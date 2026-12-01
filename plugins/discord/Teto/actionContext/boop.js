@@ -1,10 +1,9 @@
 const { ContextMenuCommandBuilder } = require('discord.js');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { warning } = require('#config/discord/visual/botAssets');
-const { klipyKey } = require('#config/discord/api/KlipyAPI');
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { optOutChk } = require('#functions/discord/opt-out/optOut');
 const { postAPI } = require('#functions/discord/api/fetch');
@@ -27,23 +26,6 @@ module.exports = {
             return;
         }
 
-        // Check for klipy key
-        if (klipyKey == "") {
-            await replyContainer(
-                interaction,
-                "Gif Config Failure",
-                [
-                    "The bot owner didn't set up an API key for Klipy."
-                ],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
-
         await loadAnim(interaction, [
             "Finding Gif...",
         ], true)
@@ -55,7 +37,10 @@ module.exports = {
         await addCommandsUsed(interaction.user);
 
         // Search for gif
-        const results = await searchGif("anime poke")
+        const results = await searchActionGif({
+            query: 'poke',
+            provider: 'nexapi'
+        })
 
         // Handle null
         if (results == null) {
@@ -106,7 +91,9 @@ module.exports = {
             title,
             description,
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            results.provider
         )
         return;
     },

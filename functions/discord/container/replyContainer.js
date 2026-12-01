@@ -33,7 +33,7 @@ const replyContainer = async function (interaction, title, descArray, color, thu
  * @param {String} url
  * @param {String} shortURL
  * @param {String} anime
- * @param {'nexapi' | 'klipy' | 'nekos' | Boolean} provider
+ * @param {'nexapi' | 'klipy' | 'nekos'} provider
  */
 const replyGifContainer = async function (interaction, title, desc = null, url, shortURL, anime = null, provider = 'klipy') {
 
