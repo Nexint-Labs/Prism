@@ -3,7 +3,7 @@ const { searchNekoGif } = require('#functions/discord/api/nekos/gifs');
 const { searchNexGif } = require('#functions/discord/api/nexapi/gifs');
 
 const searchActionGif = async function (action) {
-    const provider = action.provider;
+    const provider = action.provider ?? 'nexapi';
 
     let results;
 
@@ -21,8 +21,7 @@ const searchActionGif = async function (action) {
             break;
 
         default:
-            results = await searchNexGif(action.query);
-            break;
+            throw new Error(`Unknown GIF provider: ${provider}`);
     }
 
     if (!results) return null;

@@ -5,11 +5,11 @@ const { assertString } = require("#functions/discord/core/assert");
 
 /**
  * DMNotify lol
- * @param {User} user 
- * @param {Array<String>} description 
+ * @param {User} user
+ * @param {Array<String>} description
  * @param {{desc: String, url: String}} [thumbnail = null]
- * @param {Boolean} override 
- * @returns 
+ * @param {Boolean} override
+ * @returns
  */
 const dmNotify = async function (user, description, thumbnail = null, override) {
     if (override) {
@@ -58,7 +58,8 @@ const dmNotify = async function (user, description, thumbnail = null, override) 
     }
 }
 
-const dmGifNotify = async function (user, description, url, shortURL, anime = null, requireKlipy = true) {
+const dmGifNotify = async function (user, description, url, shortURL, anime = null, provider = 'klipy') {
+
     assertString(url, "GIF Original URL");
     assertString(shortURL, "GIF Media URL");
     const components = [];
@@ -93,7 +94,9 @@ const dmGifNotify = async function (user, description, url, shortURL, anime = nu
     )
     let footer;
 
-    if (requireKlipy) {
+    if (provider === 'nexapi') {
+        footer = `-# [View original GIF](${url})`;
+    } else if (provider === 'klipy') {
         footer = `-# Powered by [KLIPY](https://klipy.com) | [View original GIF](${url})`;
     } else {
         footer = `-# Powered by [nekos.best](https://nekos.best) | [View original GIF](${url})`;
@@ -110,8 +113,8 @@ const dmGifNotify = async function (user, description, url, shortURL, anime = nu
     const container = await createAdvancedContainer({
         color: "default",
         components: components,
-        advert: requireKlipy,
-        copyright: requireKlipy
+        advert: provider === 'klipy',
+        copyright: provider === 'klipy'
     })
     try {
         const rowCount = await notify.findOne({ where: { userId: user.id } })

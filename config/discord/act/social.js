@@ -1,4 +1,3 @@
-
 const { pluralValues } = require("#functions/discord/core/pluralValues");
 
 const actions = {
@@ -6,6 +5,7 @@ const actions = {
     boop: {
         description: 'Boop someone!',
         query: 'poke',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} boops ${target}! ༼ つ ◕_◕ ༽つ`,
@@ -17,6 +17,7 @@ const actions = {
     hug: {
         description: 'Hug someone!',
         query: 'hug',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} hugs ${target}! \`(*>﹏<*)′`,
@@ -28,6 +29,7 @@ const actions = {
     cuddle: {
         description: 'Cuddle someone!',
         query: 'cuddle',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} cuddles ${target}! (づ｡◕‿‿◕｡)づ`,
@@ -39,6 +41,7 @@ const actions = {
     pat: {
         description: 'Pats someone!',
         query: 'pat',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} pats ${target}! ⸜(｡˃ ᵕ ˂ )⸝♡`,
@@ -50,6 +53,7 @@ const actions = {
     headpat: {
         description: 'Give someone headpats!',
         query: 'pat',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} gives ${target} headpats! (｡･ω･｡)ﾉ♡`,
@@ -60,8 +64,8 @@ const actions = {
     },
     cheeks: {
         description: 'Pinch someone’s cheeks!',
-        query: 'anime cheek pinch',
-        requireKlipy: true,
+        query: 'pinch',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} pinches ${target}'s cheeks! (๑>◡<๑)`,
@@ -73,6 +77,7 @@ const actions = {
     feed: {
         description: 'Feed someone!',
         query: 'feed',
+        provider: 'nekos',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -86,6 +91,7 @@ const actions = {
     handhold: {
         description: 'Hold someone’s hand!',
         query: 'handhold',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} holds ${target}'s hand! ♡`,
@@ -97,6 +103,7 @@ const actions = {
     kiss: {
         description: 'Give someone a kiss!',
         query: 'kiss',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} kisses ${target}! ( ˘ ³˘)♥`,
@@ -107,8 +114,8 @@ const actions = {
     },
     lick: {
         description: 'Lick someone!',
-        query: 'anime lick',
-        requireKlipy: true,
+        query: 'lick',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} licks ${target}! Bleh! :P`,
@@ -120,6 +127,7 @@ const actions = {
     wave: {
         description: 'Wave to someone!',
         query: 'wave',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -133,6 +141,7 @@ const actions = {
     highfive: {
         description: 'Give someone a high five!',
         query: 'highfive',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} high-fives ${target}! ✋`,
@@ -144,6 +153,7 @@ const actions = {
     handshake: {
         description: 'Shake hands with someone!',
         query: 'handshake',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} shakes hands with ${target}! 🤝`,
@@ -155,6 +165,7 @@ const actions = {
     tickle: {
         description: 'Tickle someone!',
         query: 'tickle',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} tickles ${target}! (≧▽≦)`,
@@ -166,7 +177,7 @@ const actions = {
     bow: {
         description: 'Bow respectfully!',
         query: 'anime bow',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -180,6 +191,7 @@ const actions = {
     bye: {
         description: 'Say goodbye!',
         query: 'wave',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -193,6 +205,7 @@ const actions = {
     hi: {
         description: 'Say hello!',
         query: 'wave',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -206,7 +219,7 @@ const actions = {
     heal: {
         description: 'Heal or revive someone!',
         query: 'anime healing magic',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'required',
         title: (user, target) =>
             `${user} heals ${target}! ✨💚`,

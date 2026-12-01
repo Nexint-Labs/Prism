@@ -4,26 +4,28 @@ const actions = {
     boom: {
         description: 'Explosion! - Megumin',
         query: 'megumin explosion',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'none',
         title: () => 'BOOM! 💥💥💥',
     },
     eat: {
         description: 'Nom. Eat the world.',
         query: 'nom',
+        provider: 'nexapi',
         targetMode: 'none',
         title: user => `${user} ate EVERYTHING ╰(*°▽°*)╯`,
     },
     fly: {
         description: 'Fly to the Skies!',
         query: 'anime bird sky',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'none',
         title: user => `${user} flew to the skies! ヾ(＠⌒ー⌒＠)ノ`,
     },
     dance: {
         description: 'Dance alone or with someone!',
         query: 'dance',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -36,7 +38,8 @@ const actions = {
     },
     cheer: {
         description: 'Cheer someone on!',
-        query: 'happy',
+        query: 'cheers',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -50,13 +53,14 @@ const actions = {
     banghead: {
         description: 'Bang your head against something!',
         query: 'anime head desk',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'none',
         title: user => `${user} bangs their head against the desk! (╯°□°)╯`,
     },
     claps: {
         description: 'Give someone a round of applause!',
         query: 'clap',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -70,7 +74,7 @@ const actions = {
     cook: {
         description: 'Cook something delicious!',
         query: 'anime cooking food',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -84,21 +88,21 @@ const actions = {
     dab: {
         description: 'Hit the dab!',
         query: 'anime dab pose',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'none',
         title: user => `${user} hits the DAB! (⌐■_■)ノ`,
     },
     jump: {
         description: 'Jump for joy!',
         query: 'anime jumping',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'none',
         title: user => `${user} jumps into the air! ヽ(>∀<☆)ノ`,
     },
     play: {
         description: 'Play alone or with someone!',
         query: 'anime playing games',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -112,25 +116,28 @@ const actions = {
     run: {
         description: 'Run as fast as you can!',
         query: 'run',
+        provider: 'nexapi',
         targetMode: 'none',
         title: user => `${user} runs for their life! ᕕ( ᐛ )ᕗ`,
     },
     sing: {
         description: 'Sing your heart out!',
-        query: 'anime singing microphone',
-        requireKlipy: true,
+        query: 'sing',
+        provider: 'nexapi',
         targetMode: 'none',
         title: user => `${user} sings their heart out! ♪ヽ(^^ヽ)♪`,
     },
     sip: {
         description: 'Take a little sip!',
         query: 'sip',
+        provider: 'nexapi',
         targetMode: 'none',
         title: user => `${user} takes a peaceful sip... (￣▽￣)旦`,
     },
     sleep: {
         description: 'Get some well-deserved rest!',
         query: 'sleep',
+        provider: 'nexapi',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -144,12 +151,14 @@ const actions = {
     wag: {
         description: 'Wag your imaginary tail!',
         query: 'wag',
+        provider: 'nekos',
         targetMode: 'none',
         title: user => `${user} happily wags their tail! U・ᴥ・U ♡`,
     },
     fail: {
         description: 'Fail spectacularly!',
         query: 'facepalm',
+        provider: 'nexapi',
         targetMode: 'none',
         title: user => `${user} failed spectacularly! (╥﹏╥)`,
     },

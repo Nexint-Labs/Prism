@@ -6,7 +6,8 @@ const actions = {
         actions: {
             angry: {
                 description: 'Grr...',
-                query: 'angry',
+                query: 'mad',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -20,6 +21,7 @@ const actions = {
             blush: {
                 description: 'Blush around someone!',
                 query: 'blush',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -33,58 +35,63 @@ const actions = {
             bored: {
                 description: 'Feeling bored...',
                 query: 'bored',
+                provider: 'nekos',
                 targetMode: 'none',
                 title: user => `${user} is bored out of their mind... (￣﹃￣)`,
             },
             confused: {
                 description: 'What is happening?!',
                 query: 'confused',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} is completely confused! (・・？)`,
             },
             disgust: {
                 description: 'Express your disgust!',
                 query: 'anime disgusted',
-                requireKlipy: true,
+                provider: 'klipy',
                 targetMode: 'none',
                 title: user => `${user} is absolutely disgusted! (ಠ_ಠ)`,
             },
             drunk: {
                 description: 'Feeling a little dizzy!',
                 query: 'anime drunk',
-                requireKlipy: true,
+                provider: 'klipy',
                 targetMode: 'none',
                 title: user => `${user} is completely drunk! (＠_＠;)`,
             },
             happy: {
                 description: 'Spread some happiness!',
                 query: 'happy',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} is overflowing with happiness! ヾ(≧▽≦*)o`,
             },
             lewd: {
                 description: 'Thinking suspicious thoughts...',
                 query: 'anime mischievous blush',
-                requireKlipy: true,
+                provider: 'klipy',
                 targetMode: 'none',
                 title: user => `${user} is having some suspicious thoughts... (¬‿¬)`,
             },
             psycho: {
                 description: 'Unleash your inner madness!',
-                query: 'anime crazy laugh',
-                requireKlipy: true,
+                query: 'evillaugh',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} has officially lost their marbles! (☉▽☉)`,
             },
             sad: {
                 description: 'Feeling down...',
-                query: 'cry',
+                query: 'sad',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} is feeling sad... (｡•́︿•̀｡)`,
             },
             scared: {
                 description: 'Get frightened!',
-                query: 'shocked',
+                query: 'scared',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -104,6 +111,7 @@ const actions = {
             baka: {
                 description: 'BAKA!',
                 query: 'baka',
+                provider: 'nekos',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -117,6 +125,7 @@ const actions = {
             cry: {
                 description: 'Let it all out... 😭',
                 query: 'cry',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -129,8 +138,8 @@ const actions = {
             },
             scream: {
                 description: 'AAAAAAAAAAAA',
-                query: 'anime shout',
-                requireKlipy: true,
+                query: 'shout',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -144,6 +153,7 @@ const actions = {
             pout: {
                 description: 'Hmph!~',
                 query: 'pout',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -157,12 +167,14 @@ const actions = {
             facepalm: {
                 description: 'Ouch.',
                 query: 'facepalm',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} facepalmed. (⊙ˍ⊙)`,
             },
             glare: {
                 description: 'Give someone a death glare!',
-                query: 'stare',
+                query: 'angrystare',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -176,6 +188,7 @@ const actions = {
             laugh: {
                 description: 'Laugh with someone or by yourself!',
                 query: 'laugh',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -189,43 +202,49 @@ const actions = {
             like: {
                 description: 'Give your approval!',
                 query: 'thumbsup',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} approves! (๑•̀ㅂ•́)و✧`,
             },
             nope: {
                 description: 'Absolutely not!',
-                query: 'nope',
+                query: 'no',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} says NOPE! (￣ヘ￣)`,
             },
             shrug: {
                 description: 'I have no idea!',
                 query: 'shrug',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} has absolutely no idea! ¯\\_(ツ)_/¯`,
             },
             smile: {
                 description: 'Give everyone a smile!',
                 query: 'smile',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} gives everyone a warm smile! (◕‿◕✿)`,
             },
             smug: {
                 description: 'Look incredibly smug!',
                 query: 'smug',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} looks unbearably smug! (￣ー￣)`,
             },
             teehee: {
                 description: 'Let out a mischievous giggle!',
                 query: 'teehee',
+                provider: 'nekos',
                 targetMode: 'none',
                 title: user => `${user} lets out a mischievous giggle! (๑˃̵ᴗ˂̵)`,
             },
             vomit: {
                 description: 'Ewwww!',
                 query: 'anime vomiting',
-                requireKlipy: true,
+                provider: 'klipy',
                 targetMode: 'none',
                 title: user => `${user} feels sick and throws up! (×﹏×)`,
             },
@@ -238,6 +257,7 @@ const actions = {
             stare: {
                 description: 'Stare at someone!',
                 query: 'stare',
+                provider: 'nexapi',
                 targetMode: 'optional',
                 title: (user, target) =>
                     target
@@ -251,19 +271,21 @@ const actions = {
             think: {
                 description: 'Start thinking...',
                 query: 'think',
+                provider: 'nekos',
                 targetMode: 'none',
                 title: user => `${user} is thinking... (￣▽￣)`,
             },
             peek: {
                 description: 'Take a sneaky peek!',
-                query: 'lurk',
+                query: 'peek',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} takes a sneaky peek... (¬‿¬)`,
             },
             wasted: {
                 description: 'WASTED!',
-                query: 'anime defeated exhausted',
-                requireKlipy: true,
+                query: 'tired',
+                provider: 'nexapi',
                 targetMode: 'none',
                 title: user => `${user} has been absolutely WASTED! (×_×)`,
             },

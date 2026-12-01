@@ -1,10 +1,10 @@
-
 const { pluralValues } = require("#functions/discord/core/pluralValues");
 
 const actions = {
     poke: {
         description: 'Pokes someone!',
         query: 'poke',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} pokes ${target}! ༼ つ ◕_◕ ༽つ`,
@@ -16,7 +16,7 @@ const actions = {
     kill: {
         description: 'Kill command - not serious',
         query: 'anime murder kill',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'optional',
         title: (user, target) =>
             target
@@ -30,6 +30,7 @@ const actions = {
     punch: {
         description: 'Punches someone!',
         query: 'punch',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} punches ${target} D:`,
@@ -41,6 +42,7 @@ const actions = {
     slap: {
         description: 'Slap someone!',
         query: 'slap',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} slapped ${target}!`,
@@ -52,6 +54,7 @@ const actions = {
     bite: {
         description: 'Bite someone!',
         query: 'bite',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} bites ${target}! (ง •̀_•́)ง`,
@@ -63,6 +66,7 @@ const actions = {
     bonk: {
         description: 'BONK someone!',
         query: 'bonk',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} bonks ${target}! (ノಠ益ಠ)ノ`,
@@ -74,6 +78,7 @@ const actions = {
     chase: {
         description: 'Chase someone!',
         query: 'run',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} is chasing ${target}! 🏃`,
@@ -85,6 +90,7 @@ const actions = {
     yeet: {
         description: 'YEET someone into orbit!',
         query: 'yeet',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} YEETS ${target} into orbit! 🚀`,
@@ -96,6 +102,7 @@ const actions = {
     bang: {
         description: 'Cartoon-style shoot someone!',
         query: 'shoot',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} goes BANG at ${target}! 🔫`,
@@ -107,6 +114,7 @@ const actions = {
     kick: {
         description: 'Kick someone!',
         query: 'kick',
+        provider: 'nekos',
         targetMode: 'required',
         title: (user, target) =>
             `${user} kicks ${target}! (ง'̀-'́)ง`,
@@ -118,6 +126,7 @@ const actions = {
     knockout: {
         description: 'Knock someone out!',
         query: 'punch',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} knocks ${target} OUT! 💫`,
@@ -128,7 +137,8 @@ const actions = {
     },
     smack: {
         description: 'Smack someone on the head!',
-        query: 'bonk',
+        query: 'smack',
+        provider: 'nexapi',
         targetMode: 'required',
         title: (user, target) =>
             `${user} smacks ${target} on the head! 💢`,
@@ -140,7 +150,7 @@ const actions = {
     spank: {
         description: 'Give someone a playful spank!',
         query: 'anime comedy slap',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'required',
         title: (user, target) =>
             `${user} spanks ${target}! (￣▽￣)`,
@@ -152,10 +162,10 @@ const actions = {
     splash: {
         description: 'Splash someone with water!',
         query: 'anime water splash',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'required',
         title: (user, target) =>
-            `${user} splashes ${target}! 💦`,
+            `${user} splashed ${target}! 💦`,
         counter: (user, target, count) =>
             `${user} splashed ${target} ${count} time${pluralValues(count)}!`,
         notification: (user, url) =>
@@ -164,7 +174,7 @@ const actions = {
     spray: {
         description: 'Spray someone with water!',
         query: 'anime water spray',
-        requireKlipy: true,
+        provider: 'klipy',
         targetMode: 'required',
         title: (user, target) =>
             `${user} sprays ${target}! 💦`,

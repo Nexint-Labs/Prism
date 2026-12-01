@@ -1,6 +1,5 @@
-
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -14,7 +13,6 @@ const { expGain } = require('#functions/discord/currency/xp');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { actions } = require('#config/discord/act/act');
 const { log } = require('#functions/core/log.mjs');
-const { searchNekoGif } = require('#functions/discord/api/nekos/gifs');
 
 const data = new SlashCommandBuilder()
     .setName('act')
@@ -124,7 +122,7 @@ module.exports = {
             return;
         }
 
-        if (action.requireKlipy && !klipyKey) {
+        if (action.provider === 'klipy' && !klipyKey) {
             await replyContainer(
                 interaction,
                 "Gif Config Failure",
@@ -163,13 +161,7 @@ module.exports = {
         await expGain(interaction.user);
 
         // Search for Gif
-        let results;
-
-        if (action.requireKlipy) {
-            results = await searchGif(action.query);
-        } else {
-            results = await searchNekoGif(action.query);
-        }
+        const results = await searchActionGif(action);
 
         // Handle null
         if (results == null) {
@@ -232,7 +224,7 @@ module.exports = {
             results.url,
             results.shortURL,
             results.anime,
-            action.requireKlipy ?? false
+            results.provider
         )
 
         // DM notification
@@ -252,7 +244,7 @@ module.exports = {
                     results.url,
                     results.shortURL,
                     results.anime,
-                    action.requireKlipy ?? false
+                    results.provider
                 );
             }
         }
