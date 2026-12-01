@@ -34,7 +34,7 @@ module.exports = {
 			return;
 		}
 
-		let latestVersion = await getUpdateVersion();
+		const [latestVersionName, latestVersion] = await getUpdateVersion() || ["Unknown", 0];
 
 		// bot version
 		let outputMsg;
@@ -91,7 +91,7 @@ module.exports = {
 		let ver = ""
 		ver += `**Bot Version:**\n`;
 		ver += `${appName} Version: ${appVer} (More development to come!)\n`
-		ver += `${frameName} version: ${frameVer} (Version ID: ${frameID}) / Latest version ID: ${latestVersion}.\n${outputMsg}\n\n`;
+		ver += `${frameName} version: ${frameVer} (ID: ${frameID}) / Latest version: ${latestVersionName} / ${latestVersion}.\n${outputMsg}\n\n`;
 
 		// curency stats
 		let bal = ""
