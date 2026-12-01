@@ -3,7 +3,7 @@ const { replyContainer, replyGifContainer } = require('#functions/discord/contai
 const { followUpContainer } = require('#functions/discord/container/followUpContainer');
 
 // Adjust this path to your existing API client.
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -104,7 +104,10 @@ module.exports = {
 
                 if (result.married === true) {
 
-                    const resultsGif = await searchGif(`anime wedding kiss`);
+                    const resultsGif = await searchActionGif({
+                        query: 'anime wedding kiss',
+                        provider: 'klipy'
+                    });
 
                     // Handle null
                     if (resultsGif == null) {
@@ -129,7 +132,9 @@ module.exports = {
                         "Proposal",
                         `You are now married to <@${target.id}>! 💍\nCongrats on your marriage!~`,
                         resultsGif.url,
-                        resultsGif.shortURL
+                        resultsGif.shortURL,
+                        resultsGif.anime,
+                        resultsGif.provider
                     );
                     const message =
                         `You are now married to <@${userId}>! 💍`;
@@ -138,8 +143,8 @@ module.exports = {
                         `You are now married to <@${target.id}>! 💍`;
 
                     const results = await Promise.allSettled([
-                        dmGifNotify(target, message, resultsGif.url, resultsGif.shortURL, false),
-                        dmGifNotify(interaction.user, senderMessage, resultsGif.url, resultsGif.shortURL, false)
+                        dmGifNotify(target, message, resultsGif.url, resultsGif.shortURL, resultsGif.anime, resultsGif.provider),
+                        dmGifNotify(interaction.user, senderMessage, resultsGif.url, resultsGif.shortURL, resultsGif.anime, resultsGif.provider)
                     ]);
 
                     const failedUsers = [];
@@ -166,13 +171,16 @@ module.exports = {
                     }
                 } else {
 
-                    const results = await searchGif(`anime love confession`);
+                    const results = await searchActionGif({
+                        query: 'anime love confession',
+                        provider: 'klipy'
+                    });
 
                     // Handle null
                     if (results == null) {
                         await replyContainer(
                             interaction,
-                            "Divorce",
+                            "Proposal",
                             [
                                 `You proposed to <@${target.id}>.\n` +
                                 `Expires <t:${Math.floor(Date.now() / 1000) + 86_400}:R>.`,
@@ -193,7 +201,9 @@ module.exports = {
                         `You proposed to <@${target.id}>.\n` +
                         `Expires <t:${Math.floor(Date.now() / 1000) + 86_400}:R>.`,
                         results.url,
-                        results.shortURL
+                        results.shortURL,
+                        results.anime,
+                        results.provider
                     );
                     // Ordinary proposal.
                     const message =
@@ -204,7 +214,9 @@ module.exports = {
                         target,
                         message,
                         results.url,
-                        results.shortURL
+                        results.shortURL,
+                        results.anime,
+                        results.provider
                     );
 
                     if (dmResult !== 0) {

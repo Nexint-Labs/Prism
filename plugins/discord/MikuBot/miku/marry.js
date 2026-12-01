@@ -8,7 +8,7 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { followUpContainer } = require('#functions/discord/container/followUpContainer');
 const { postAPI } = require('#functions/discord/api/fetch');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 
 module.exports = {
     cooldown: 5,
@@ -163,7 +163,10 @@ module.exports = {
                     return;
                 }
 
-                const resultsGif = await searchGif(`anime wedding kiss`);
+                const resultsGif = await searchActionGif({
+                    query: 'anime wedding kiss',
+                    provider: 'klipy'
+                });
 
                 // Handle null
                 if (resultsGif == null) {
@@ -188,7 +191,9 @@ module.exports = {
                     "Marriage",
                     `You are now married to <@${proposer.id}>! 💍\nCongrats on your marriage!~`,
                     resultsGif.url,
-                    resultsGif.shortURL
+                    resultsGif.shortURL,
+                    resultsGif.anime,
+                    resultsGif.provider
                 );
 
                 const message =
@@ -198,8 +203,8 @@ module.exports = {
                     `You are now married to <@${proposer.id}>! 💍`;
 
                 const results = await Promise.allSettled([
-                    dmGifNotify(proposer, message, resultsGif.url, resultsGif.shortURL, false),
-                    dmGifNotify(interaction.user, senderMessage, resultsGif.url, resultsGif.shortURL, false)
+                    dmGifNotify(proposer, message, resultsGif.url, resultsGif.shortURL, resultsGif.anime, resultsGif.provider),
+                    dmGifNotify(interaction.user, senderMessage, resultsGif.url, resultsGif.shortURL, resultsGif.anime, resultsGif.provider)
                 ]);
 
                 const failedUsers = [];

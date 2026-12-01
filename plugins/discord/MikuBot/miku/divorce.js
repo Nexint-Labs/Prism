@@ -3,7 +3,7 @@ const { SlashCommandBuilder } = require('discord.js');
 // Adjust this path to your existing API client.
 const { confirm } = require('#functions/discord/container/menus/confirm');
 const { postAPI } = require('#functions/discord/api/fetch');
-const { searchGif } = require('#functions/discord/api/klipy/gifs');
+const { searchActionGif } = require('#functions/discord/api/gifs');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -142,7 +142,10 @@ module.exports = {
             return;
         }
 
-        const results = await searchGif(`anime crying`);
+        const results = await searchActionGif({
+            query: 'cry',
+            provider: 'nexapi'
+        });
 
         // Handle null
         if (results == null) {
@@ -169,7 +172,9 @@ module.exports = {
             result?.desc ??
             "The Nexint API could not process your request.",
             results.url,
-            results.shortURL
+            results.shortURL,
+            results.anime,
+            results.provider
         )
 
         try {
@@ -186,13 +191,17 @@ module.exports = {
                     target,
                     message,
                     results.url,
-                    results.shortURL
+                    results.shortURL,
+                    results.anime,
+                    results.provider
                 ),
                 dmGifNotify(
                     interaction.user,
                     senderMessage,
                     results.url,
-                    results.shortURL
+                    results.shortURL,
+                    results.anime,
+                    results.provider
                 ),
             ]);
 
