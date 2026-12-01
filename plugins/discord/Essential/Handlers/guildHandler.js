@@ -74,6 +74,7 @@ const handleGuildDelete = async function (client, guild) {
 }
 
 module.exports = {
+    module: "essential",
     async execute(client) {
         // Enforce client
         if (!client) {

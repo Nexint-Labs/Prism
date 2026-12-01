@@ -100,6 +100,7 @@ const handleInteraction = async function (client, interaction) {
 }
 
 module.exports = {
+    module: "essential",
 	async execute(client) {
 		// Enforce client
 		if (!client) {

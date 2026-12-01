@@ -6,6 +6,7 @@ const { clientId } = require("#config/discord/discord");
 const { getConfig } = require("#functions/core/getConfig");
 const { verbose, errorPolicy } = getConfig("core/core");
 const { forceShutdown } = require("#functions/core/fatalShutdown.mjs");
+const { modules } = require("#config/discord/modules");
 
 
 /**
@@ -27,6 +28,10 @@ const deployCommands = async function (dir, rest) {
             // Execute the plugin?
             try {
                 const plugin = require(path.join(process.cwd(), dir, file));
+
+                if (!modules.includes(plugin.module)) {
+                    continue;
+                }
 
                 if ('ready' in plugin) {
                     await plugin.ready();
@@ -84,6 +89,10 @@ const loadCommands = async function (dir, client) {
             // Execute the plugin?
             try {
                 const plugin = require(path.join(process.cwd(), dir, file));
+
+                if (!modules.includes(plugin.module)) {
+                    continue;
+                }
 
                 if ('ready' in plugin) {
                     await plugin.ready();
