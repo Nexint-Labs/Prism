@@ -31,7 +31,7 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
     if (!channelId) return;
 
     // Fetch the actual Discord channel.
-    const modChannel = await client.channels.fetch(channelId).catch(() => null);moderateContainer(msg.client, msg.guildId,
+    const modChannel = await client.channels.fetch(channelId).catch(() => null);
 
     if (!modChannel?.isSendable()) return;
 
