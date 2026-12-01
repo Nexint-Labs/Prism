@@ -78,6 +78,7 @@ const loadCommands = async function (dir, client) {
     // what am i doing
     client.cooldowns = new Collection();
     client.commands = new Collection();
+    client.activeModules = [];
 
     const files = fs.readdirSync(path.join(process.cwd(), dir), { recursive: true });
     let count = 0;
@@ -107,6 +108,12 @@ const loadCommands = async function (dir, client) {
                 } else if ('execute' in plugin && !plugin.hostOnly) {
                     await plugin.execute(client)
                 }
+
+                // Register the active module
+                client.activeModules.push({
+                    module: plugin.module,
+                    file: file
+                });
             } catch (error) {
                 if (errorPolicy.uncaughtException === "continue") {
                     continue;
