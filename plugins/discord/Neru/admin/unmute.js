@@ -52,7 +52,7 @@ module.exports = {
                 flags: MessageFlags.IsComponentsDISCORD
             });
         } catch (error) {
-            await moderateContainer(interaction.guild.id, "info", `I tried unmuting ${targetUser.username}, but I could not DM them!`);
+            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried unmuting ${targetUser.username}, but I could not DM them!`);
         }
 
         // Apply the timeout.

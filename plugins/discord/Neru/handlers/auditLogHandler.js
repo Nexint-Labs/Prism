@@ -22,6 +22,7 @@ module.exports = {
                 switch (entry.action) {
                     case AuditLogEvent.MemberBanAdd: {
                         await moderateContainer(
+                            client,
                             guild.id,
                             "ban",
                             entry.reason ?? "No reason given.",
@@ -34,6 +35,7 @@ module.exports = {
 
                     case AuditLogEvent.MemberBanRemove: {
                         await moderateContainer(
+                            client,
                             guild.id,
                             "unban",
                             entry.reason ?? "No reason given.",
@@ -46,6 +48,7 @@ module.exports = {
 
                     case AuditLogEvent.MemberKick: {
                         await moderateContainer(
+                            client,
                             guild.id,
                             "kick",
                             entry.reason ?? "No reason given.",

@@ -47,7 +47,7 @@ module.exports = {
 				flags: MessageFlags.IsComponentsDISCORD
 			});
 		} catch (error) {
-			await moderateContainer(interaction.guild.id, "info", `I tried warning ${targetUser.username}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried warning ${targetUser.username}, but I could not DM them!`);
 		}
 
 		const result = await createModerationCase(interaction, "warn", targetUser.id, reason);
@@ -58,6 +58,6 @@ module.exports = {
 		}
 
 		await replyContainer(interaction, "Warns", [`Warned ${targetUser.displayName}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "warn");
-		await moderateContainer(interaction.guild.id, "warn", `${reason}.`, null, interaction.user, targetUser, result.case.caseId);
+		await moderateContainer(interaction.client, interaction.guild.id, "warn", `${reason}.`, null, interaction.user, targetUser, result.case.caseId);
 	},
 };

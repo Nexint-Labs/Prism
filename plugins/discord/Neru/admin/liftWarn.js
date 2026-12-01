@@ -78,7 +78,7 @@ module.exports = {
                 flags: MessageFlags.IsComponentsDISCORD
             });
         } catch (error) {
-            await moderateContainer(interaction.guild.id, "info", `I tried lifting a warning for ${targetUser.username}, but I could not DM them!`);
+            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried lifting a warning for ${targetUser.username}, but I could not DM them!`);
         }
 
         // Lift the warning.
@@ -90,6 +90,6 @@ module.exports = {
             await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${targetUser.username}\nCase ID: #${caseId}.`], "info");
         }
 
-        await moderateContainer(interaction.guild.id, "liftwarn", `${reason}.`, null, interaction.user, targetUser, caseId);
+        await moderateContainer(interaction.client, interaction.guild.id, "liftwarn", `${reason}.`, null, interaction.user, targetUser, caseId);
     },
 };

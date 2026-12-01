@@ -75,7 +75,7 @@ const deleteMessage = async function (msg) {
  */
 const logWarning = async function (msg, reason) {
     try {
-        await moderateContainer(msg.guildId, "automod", reason, msg);
+        await moderateContainer(msg.client, msg.guildId, "automod", reason, msg);
     } catch (error) {
         log.error("Logging failed:", error);
     }

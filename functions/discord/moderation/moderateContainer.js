@@ -19,7 +19,7 @@ const sendLog = async (color, components, modChannel) => {
     });
 };
 
-const moderateContainer = async function (guildId, type, reason, msg = null, moderator, targetUser, caseId = null) {
+const moderateContainer = async function (client, guildId, type, reason, msg = null, moderator, targetUser, caseId = null) {
 
     // compatibility shim bruh
     const interaction = {
@@ -31,10 +31,7 @@ const moderateContainer = async function (guildId, type, reason, msg = null, mod
     if (!channelId) return;
 
     // Fetch the actual Discord channel.
-    let modChannel = null;
-    if (msg) {
-        modChannel = await msg.client.channels.fetch(channelId)
-    }
+    const modChannel = await client.channels.fetch(channelId).catch(() => null);moderateContainer(msg.client, msg.guildId,
 
     if (!modChannel?.isSendable()) return;
 

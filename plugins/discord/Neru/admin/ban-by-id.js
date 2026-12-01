@@ -46,7 +46,7 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.guild.id, "info", `I tried banning ${targetUser.username ?? targetUser.id}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried banning ${targetUser.username ?? targetUser.id}, but I could not DM them!`);
 		}
 
 		try {
@@ -64,6 +64,6 @@ module.exports = {
 			await replyContainer(interaction, "Bans", [`Banned user ${userId}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "ban");
 		}
 
-		await moderateContainer(interaction.guild.id, "ban", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);
+		await moderateContainer(interaction.client, interaction.guild.id, "ban", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);
 	},
 };
