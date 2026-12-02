@@ -1,0 +1,25 @@
+const { ActivityType } = require("discord.js")
+
+const emoji = {
+    typeEmoji: "<a:typing1461349746945032276:1461349746945032276>", // Typing PFP
+    loadEmoji: "<a:loading_rainbow:1569488976904200292>", // Loading PFP
+    pfpEmoji: "<:Prism_PFP:1569591280542158898>" // Emoji representation of the bots PFP
+}
+
+module.exports = {
+    moduleName: "prism", // This has to be lowercase.
+    appName: "Prism", // Plugin Name lol
+    appVer: "0.7.3-dev",
+    pluginFile: "Prism_PFP.webp",
+    singular: "Stardust",
+    plural: "Stardust",
+    symbol: "✦",
+    defaultColor: 0x00FFFF,
+    emoji,
+
+    botActivity: "Thinking About You! | /help",
+    botStatus: "online",
+    botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
+    botType: ActivityType.Playing,
+
+}
