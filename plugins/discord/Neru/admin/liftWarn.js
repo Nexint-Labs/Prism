@@ -76,7 +76,7 @@ module.exports = {
         try {
             await targetUser.send({
                 components: [container],
-                flags: MessageFlags.IsComponentsDISCORD
+                flags: MessageFlags.IsComponentsV2
             });
         } catch (error) {
             await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried lifting a warning for ${targetUser.username}, but I could not DM them!`);

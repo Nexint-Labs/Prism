@@ -1,0 +1,42 @@
+
+const { ActivityType, GatewayIntentBits, Partials } = require("discord.js")
+
+const emoji = {
+    typeEmoji: "<a:typing1461349746945032276:1461349746945032276>",
+    loadEmoji: "<a:loading_rainbow:1570285524315410592>",
+    pfpEmoji: "<:neru:1570285461643989033>"
+}
+
+module.exports = {
+    moduleName: "neru",
+    appName: "Neru",
+    appVer: "0.7.2-dev",
+    pluginFile: "neru.png",
+    singular: "Baka",
+    plural: "Bakas",
+    symbol: "✦",
+    defaultColor: 0xFFFF00,
+    emoji,
+
+    botActivity: "Baka! | /help",
+    botStatus: "online",
+    botURL: "",
+    botType: ActivityType.Playing,
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.DirectMessages,
+    ],
+    partials: [
+        Partials.Channel,
+        Partials.Message
+    ],
+
+    modules: [
+        "essential",
+        "shared",
+        "neru"
+    ]
+}
