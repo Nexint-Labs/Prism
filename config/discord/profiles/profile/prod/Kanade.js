@@ -36,7 +36,6 @@ module.exports = {
     modules: [
         "essential",
         "shared",
-        "testing",
         "kanade",
         "silly",
         "sekai",
