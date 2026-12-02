@@ -38,6 +38,9 @@ module.exports = {
         "shared",
         "testing",
         "manager",
+        // Kanade specific tests
         "kanade",
+        "silly",
+        "sekai",
     ]
 }

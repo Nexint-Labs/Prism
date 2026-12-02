@@ -37,8 +37,8 @@ module.exports = {
         "essential",
         "shared",
         "testing",
-        "silly",
         "kanade",
+        "silly",
         "sekai",
     ]
 }
