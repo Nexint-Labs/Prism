@@ -21,5 +21,12 @@ module.exports = {
     botStatus: "online",
     botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
     botType: ActivityType.Playing,
-
+    modules: [
+        "essential",
+        "shared",
+        "miku",
+        "neru",
+        "teto",
+        "testing"
+    ]
 }
