@@ -9,7 +9,7 @@ const emoji = {
 module.exports = {
     moduleName: "prism", // This has to be lowercase.
     appName: "Prism", // Plugin Name lol
-    appVer: "0.7.3-dev",
+    appVer: "0.0.0-dev",
     pluginFile: "Prism_PFP.webp",
     singular: "Stardust",
     plural: "Stardust",
@@ -43,5 +43,7 @@ module.exports = {
         "silly",
         "sekai",
         "marry",
+        "gifsv2",
+        "voca",
     ]
 }
