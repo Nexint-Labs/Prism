@@ -7,7 +7,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const delay = require('#functions/core/delay');
 
 module.exports = {
-    module: "miku",
+    module: "fun",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('8ball')

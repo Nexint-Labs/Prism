@@ -4,7 +4,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 
 module.exports = {
-    module: "miku",
+    module: "fun",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('bean')

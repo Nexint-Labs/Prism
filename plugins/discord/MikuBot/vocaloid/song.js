@@ -182,7 +182,7 @@ function recordUsage(interaction) {
 }
 
 module.exports = {
-    module: "miku",
+    module: "voca",
     cooldown: 5,
     data,
 

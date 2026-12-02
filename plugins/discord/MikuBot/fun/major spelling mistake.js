@@ -4,7 +4,7 @@ const { replyGifContainer } = require('#functions/discord/container/replyContain
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
-    module: "miku",
+    module: "fun",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('major')

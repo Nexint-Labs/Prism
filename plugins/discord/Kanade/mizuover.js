@@ -4,14 +4,14 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 
 module.exports = {
-    module: "miku",
-	cooldown: 5,
-	data: new SlashCommandBuilder()
-		.setName('kana')
-		.setDescription('Kanade from Project Sekai.')
-		.setIntegrationTypes([0,1])
-		.setContexts([0,1,2]),
-	async execute(interaction) {
+    module: "silly",
+    cooldown: 5,
+    data: new SlashCommandBuilder()
+        .setName('mizuover')
+        .setDescription('It\'s mizuover.')
+        .setIntegrationTypes([0, 1])
+        .setContexts([0, 1, 2]),
+    async execute(interaction) {
         // Defer reply
         const response = await interaction.deferReply({
             withResponse: true,
@@ -27,14 +27,14 @@ module.exports = {
         // Send reply
         await replyContainer(
             interaction,
-            "Kana - Kanade",
+            "It's so mizuover. **1003.**",
             [
-                "[Yoisaki Kanade](https://projectsekai.fandom.com/wiki/Yoisaki_Kanade) (宵よい崎さき 奏 ) is a third-year student taking online classes. She is the leader and composer of the online music circle 25-ji, Nightcord de., going by the alias \"K\".",
+                "[Akiyama Mizuki](https://projectsekai.fandom.com/wiki/Akiyama_Mizuki) (暁山 瑞希) is a second year student at Kamiyama High School. They are the animator of the online music circle 25-ji, Nightcord de., going by the alias \"Amia\".",
                 "-# This is a silly command."
             ],
             "default",
             null,
             {ephemeral: false}
         )
-	},
+    },
 };

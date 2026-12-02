@@ -8,7 +8,7 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
 	cooldown: 5,
 
 	data: new SlashCommandBuilder()

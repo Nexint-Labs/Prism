@@ -14,7 +14,7 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
     cooldown: 30,
     data: new SlashCommandBuilder()
         .setName('apply')

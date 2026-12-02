@@ -1,0 +1,44 @@
+const { ActivityType, GatewayIntentBits, Partials } = require("discord.js")
+
+const emoji = {
+    typeEmoji: "<a:typing1461349746945032276:1461349746945032276>", // Typing PFP
+    loadEmoji: "<a:loading_rainbow:1569488976904200292>", // Loading PFP
+    pfpEmoji: "<:Prism_PFP:1569591280542158898>" // Emoji representation of the bots PFP
+}
+
+module.exports = {
+    moduleName: "kanade", // This has to be lowercase.
+    appName: "Kanade", // Plugin Name lol
+    appVer: "0.0.1-dev",
+    pluginFile: "Prism_PFP.webp",
+    singular: "Note",
+    plural: "Notes",
+    symbol: "✦",
+    defaultColor: 0xFFFFFF,
+    emoji,
+
+    botActivity: "Composing | /help",
+    botStatus: "online",
+    botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
+    botType: ActivityType.Playing,
+    intents: [ // Gateway events the bot subscribes to
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.DirectMessages,
+    ],
+    partials: [ // Partial events the bot subscribes to
+        Partials.Channel,
+        Partials.Message
+    ],
+
+    modules: [
+        "essential",
+        "shared",
+        "testing",
+        "silly",
+        "kanade",
+        "sekai",
+    ]
+}

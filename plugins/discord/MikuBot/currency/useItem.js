@@ -14,7 +14,7 @@ const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('use')

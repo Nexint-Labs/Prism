@@ -8,7 +8,7 @@ const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { warning } = require('#config/discord/visual/botAssets');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('multipliers')

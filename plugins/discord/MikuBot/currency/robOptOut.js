@@ -9,7 +9,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
 	cooldown: 86400,
 	data: new SlashCommandBuilder()
 		.setName('rob-toggle')

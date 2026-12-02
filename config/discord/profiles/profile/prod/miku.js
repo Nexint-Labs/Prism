@@ -35,6 +35,11 @@ module.exports = {
     modules: [
         "essential",
         "shared",
-        "miku"
+        "miku",
+        "currency",
+        "fun",
+        "gifsv2",
+        "voca",
+        "actionv2"
     ]
 }

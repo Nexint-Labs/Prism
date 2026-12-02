@@ -79,7 +79,7 @@ function registerActions(builder, entries, depth = 0) {
 registerActions(data, actions);
 
 module.exports = {
-    module: "miku",
+    module: "actionv2",
     cooldown: 5,
     data,
 

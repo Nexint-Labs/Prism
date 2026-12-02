@@ -7,7 +7,7 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { queryAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
-    module: "miku",
+    module: "currency",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('lootbox')
