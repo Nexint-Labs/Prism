@@ -2,12 +2,12 @@ const profile = process.env.PROFILE.toLowerCase()
 
 const fs = require("node:fs");
 const path = require('path');
-const { log } = require("#functions/core/log.mjs");
-const { getConfig } = require("#functions/core/getConfig");
-const { verbose, errorPolicy } = getConfig("core/core");
-const { forceShutdown } = require("#functions/core/fatalShutdown.mjs");
 
 let exportProfile = null;
+
+if (!profile) {
+    throw new Error("No PROFILE environment variable specified.");
+}
 
 /**
  * Load profile
@@ -24,28 +24,14 @@ const loadProfile = function (dir) {
         if ([".js", ".cjs", ".mjs"].includes(path.extname(file).toLowerCase())) {
 
             // Execute the plugin?
-            try {
-                const plugin = require(path.join(process.cwd(), dir, file));
+            const plugin = require(path.join(process.cwd(), dir, file));
 
-                if (plugin?.moduleName?.toLowerCase() !== profile) {
-                    continue;
-                }
-
-                loadedProfile = plugin
-                return loadedProfile;
-            } catch (error) {
-                if (errorPolicy.uncaughtException === "continue") {
-                    continue;
-                } else if (errorPolicy.uncaughtException === "warn") {
-                    log.error("Failed to load profile.");
-                    log.error(`Problematic file: ${path.join(dir, file)}`, error);
-                    continue;
-                } else {
-                    log.error("Failed to load profile.");
-                    log.error(`Problematic file: ${path.join(dir, file)}`, error);
-                    forceShutdown("Failed to load command.");
-                }
+            if (plugin?.moduleName?.toLowerCase() !== profile) {
+                continue;
             }
+
+            loadedProfile = plugin
+            return loadedProfile;
         }
     }
     return loadedProfile
@@ -54,7 +40,7 @@ const loadProfile = function (dir) {
 exportProfile = loadProfile(path.join("config", "discord", "profiles", "profile"))
 
 if (exportProfile === null) {
-    log.fatal("No profile has been loaded", null, 0x0000, true)
+    throw new Error(`No profile matching "${profile}" has been found.`);
 }
 
 module.exports = {
