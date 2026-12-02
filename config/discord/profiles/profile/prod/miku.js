@@ -36,7 +36,6 @@ module.exports = {
         "essential",
         "shared",
         "marry",
-        "miku",
         "currency",
         "fun",
         "gifsv2",
