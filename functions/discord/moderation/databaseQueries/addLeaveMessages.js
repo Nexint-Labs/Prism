@@ -1,5 +1,10 @@
-const { leaveMessage } = require("#preload/db/moderation")
 const { PermissionFlagsBits } = require("discord.js");
+const {
+    queryAPI,
+    postAPI,
+    delAPI
+} = require("#functions/discord/api/fetch");
+
 const createLeaveMessage = async function (interaction, channelId, message) {
     try {
 
@@ -28,61 +33,38 @@ const createLeaveMessage = async function (interaction, channelId, message) {
             };
         }
 
-        // Create / update the channel.
-        await leaveMessage.upsert({
+        // Create / update the channel through NexAPI.
+        return await postAPI('/moderation/leave', {
             guildId: interaction.guildId,
             channelId: channelId,
             message: message,
         });
-        return {
-            error: false,
-            desc: `Saved the leave message in <#${channelId}>!\nMessage: ${message}`
-        };
 
     } catch (error) {
-        if (error.name === 'SequelizeUniqueConstraintError') {
-            return {
-                error: false,
-                desc: "Leave messages already exist in this channel."
-            }
-        }
         return {
             error: true,
             reason: error,
-            desc: "An unspecified error has occured. " + error.name
+            desc: "An unspecified error has occurred. " + error.name
         }
     }
 }
 
 const deleteLeaveMessage = async function (interaction) {
-    const message = await queryLeaveMessage(interaction)
-    const rowCount = await leaveMessage.destroy({
-        where: {
-            guildId: interaction.guildId,
-        }
+    return await delAPI('/moderation/leave', {
+        guildId: interaction.guildId
     });
-
-    if (!rowCount) {
-
-        return {
-            error: false,
-            desc: "Join messages does not exist in this channel."
-        }
-    }
-    return {
-        error: false,
-        desc: "Deleted the leave message: " + message + `, for the channel: <#${interaction.channelId}>`
-    }
 }
 
 const queryLeaveMessage = async function (interaction) {
-    const result = await leaveMessage.findOne({
-        where: {
-            guildId: interaction.guildId,
-        }
+    const result = await queryAPI('/moderation/leave', {
+        guildId: interaction.guildId
     });
 
-    return result ? result : null;
+    if (result.error) {
+        throw new Error(result.desc);
+    }
+
+    return result.content;
 }
 
 module.exports = {

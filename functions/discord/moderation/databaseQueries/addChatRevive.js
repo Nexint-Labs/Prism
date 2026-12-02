@@ -1,9 +1,19 @@
-
 const { PermissionFlagsBits } = require('discord.js');
-const { Op } = require('sequelize');
-const { chatRevive } = require('#preload/db/moderation');
 const { calcDuration } = require('#functions/discord/helpers/calcDuration');
+const {
+    queryAPI,
+    postAPI,
+    delAPI
+} = require('#functions/discord/api/fetch');
 
+/**
+ *
+ * @param {*} interaction
+ * @param {*} channelId
+ * @param {*} roleId
+ * @param {*} reviveTime
+ * @returns
+ */
 const createChatRevive = async function (
     interaction,
     channelId,
@@ -68,23 +78,16 @@ const createChatRevive = async function (
             };
         }
 
-        // Preserve the previous cooldown timestamp when editing.
-        const existing = await chatRevive.findByPk(guild.id);
+        // Configure chat revival through NexAPI.
+        const result = await postAPI('/moderation/revive', {
+            guildId: guild.id,
+            channelId,
+            roleId,
+            cooldownSeconds
+        });
 
-        if (existing) {
-            await existing.update({
-                channelId,
-                roleId,
-                cooldownSeconds
-            });
-        } else {
-            await chatRevive.create({
-                guildId: guild.id,
-                channelId,
-                roleId,
-                cooldownSeconds,
-                lastRevivedAt: 0
-            });
+        if (result.error) {
+            return result;
         }
 
         return {
@@ -104,99 +107,38 @@ Cooldown: ${reviveTime}`
 };
 
 const deleteChatRevive = async function (interaction) {
-    try {
-        const count = await chatRevive.destroy({
-            where: { guildId: interaction.guildId }
-        });
-
-        return {
-            error: false,
-            desc: count
-                ? 'Chat revival has been disabled.'
-                : 'Chat revival is already disabled.'
-        };
-    } catch (error) {
-        return {
-            error: true,
-            reason: error,
-            desc: `Failed to disable chat revival: ${error.name}`
-        };
-    }
+    return await delAPI('/moderation/revive', {
+        guildId: interaction.guildId
+    });
 };
 
 const queryChatRevive = async function (interaction) {
-    const config = await chatRevive.findByPk(interaction.guildId);
+    const result = await queryAPI('/moderation/revive', {
+        guildId: interaction.guildId
+    });
 
-    if (!config) return null;
+    if (result.error) {
+        throw new Error(result.desc);
+    }
 
-    return config
+    return result.content;
 };
 
-// Claim a revival only if the cooldown has expired.
-// The conditional UPDATE prevents simultaneous requests
-// from both claiming the same cooldown.
+// Claim a revival through NexAPI.
 const claimChatRevive = async function (interaction) {
-    const config = await chatRevive.findByPk(interaction.guildId);
+    const result = await postAPI('/moderation/revive/claim', {
+        guildId: interaction.guildId,
+        channelId: interaction.channelId
+    });
 
-    if (!config) {
-        return {
-            error: true,
-            desc: 'Chat revival is not enabled in this server.'
-        };
-    }
-
-    if (interaction.channelId !== config.channelId) {
-        return {
-            error: true,
-            desc: `Chat revival is only available in <#${config.channelId}>.`
-        };
-    }
-
-    const now = Math.floor(Date.now() / 1000);
-    const nextAvailable = Number(config.lastRevivedAt)
-        + config.cooldownSeconds;
-
-    if (now < nextAvailable) {
-        return {
-            error: true,
-            desc: `Chat revival is available <t:${nextAvailable}:R>.`
-        };
-    }
-
-    const [updated] = await chatRevive.update(
-        { lastRevivedAt: now },
-        {
-            where: {
-                guildId: interaction.guildId,
-                channelId: interaction.channelId,
-                lastRevivedAt: {
-                    [Op.lte]: now - config.cooldownSeconds
-                }
-            }
-        }
-    );
-
-    if (!updated) {
-        const latest = await chatRevive.findByPk(interaction.guildId);
-
-        if (!latest) {
-            return {
-                error: true,
-                desc: 'Chat revival has been disabled.'
-            };
-        }
-
-        return {
-            error: true,
-            desc: `Chat revival is available <t:${Number(latest.lastRevivedAt) + latest.cooldownSeconds
-                }:R>.`
-        };
+    if (result.error) {
+        return result;
     }
 
     return {
         error: false,
-        roleId: config.roleId,
-        nextAvailable: now + config.cooldownSeconds
+        roleId: result.content.roleId,
+        nextAvailable: result.content.nextAvailable
     };
 };
 

@@ -1,5 +1,10 @@
-const { joinMessage } = require("#preload/db/moderation")
 const { PermissionFlagsBits } = require("discord.js");
+const {
+    queryAPI,
+    postAPI,
+    delAPI
+} = require("#functions/discord/api/fetch");
+
 const createJoinMessage = async function (interaction, channelId, message) {
     try {
 
@@ -28,61 +33,38 @@ const createJoinMessage = async function (interaction, channelId, message) {
             };
         }
 
-        // Create / update the channel.
-        await joinMessage.upsert({
+        // Create / update the channel through NexAPI.
+        return await postAPI('/moderation/join', {
             guildId: interaction.guildId,
             channelId: channelId,
             message: message,
         });
-        return {
-            error: false,
-            desc: `Saved the join message in <#${channelId}>!\nMessage: ${message}`
-        };
 
     } catch (error) {
-        if (error.name === 'SequelizeUniqueConstraintError') {
-            return {
-                error: false,
-                desc: "Join messages already exist in this channel."
-            }
-        }
         return {
             error: true,
             reason: error,
-            desc: "An unspecified error has occured. " + error.name
+            desc: "An unspecified error has occurred. " + error.name
         }
     }
 }
 
 const deleteJoinMessage = async function (interaction) {
-    const message = await queryJoinMessage(interaction)
-    const rowCount = await joinMessage.destroy({
-        where: {
-            guildId: interaction.guildId,
-        }
+    return await delAPI('/moderation/join', {
+        guildId: interaction.guildId
     });
-
-    if (!rowCount) {
-
-        return {
-            error: false,
-            desc: "Join messages does not exist in this channel."
-        }
-    }
-    return {
-        error: false,
-        desc: "Deleted the join message: " + message + `, for the channel: <#${interaction.channelId}>`
-    }
 }
 
 const queryJoinMessage = async function (interaction) {
-    const result = await joinMessage.findOne({
-        where: {
-            guildId: interaction.guildId,
-        }
+    const result = await queryAPI('/moderation/join', {
+        guildId: interaction.guildId
     });
 
-    return result ? result : null;
+    if (result.error) {
+        throw new Error(result.desc);
+    }
+
+    return result.content;
 }
 
 module.exports = {
