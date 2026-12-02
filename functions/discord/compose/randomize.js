@@ -7,7 +7,7 @@ const { genres } = require("#config/discord/compose/genres");
  */
 const getBeat = function(genre){
     let index = genres[0];
-    if(!genre){
+    if(genre === undefined || genre === null){
         index = genres[Math.floor(Math.random() * genres.length)];
     } else {
         index = genres[Number(genre)]
