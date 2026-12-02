@@ -38,12 +38,14 @@ module.exports = {
         "shared",
         "testing",
         "manager",
+        // Neru Specific Tests
+        "mod",
         // Kanade specific tests
-        "kanade",
+        /*"kanade",
         "silly",
         "sekai",
         "marry",
         "gifsv2",
-        "voca",
+        "voca",*/
     ]
 }
