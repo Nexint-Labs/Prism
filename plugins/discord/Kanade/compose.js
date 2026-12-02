@@ -3,7 +3,7 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { loadAnim } = require('#functions/discord/helpers/load');
-const { getBeat, getKey } = require('#functions/discord/compose/randomize');
+const { getBeat, getKey, getProgression } = require('#functions/discord/compose/randomize');
 
 module.exports = {
     module: "kanade",
@@ -35,6 +35,7 @@ module.exports = {
 
         const info = getBeat();
         const keyInfo = getKey();
+        const chords = getProgression(keyInfo.key, keyInfo.scale);
 
         // Send reply
         await replyContainer(
@@ -44,7 +45,8 @@ module.exports = {
                 `BPM: ${info.bpm}`,
                 `Genre: ${info.name}`,
                 `Time: ${info.timeSignature}`,
-                `Key: ${keyInfo.key} ${keyInfo.scale}`
+                `Key: ${keyInfo.key} ${keyInfo.scale}`,
+                `Chord Progression: ${chords.join(" - ")}`
             ],
             "default",
             null,
