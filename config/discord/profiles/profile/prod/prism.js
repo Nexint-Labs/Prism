@@ -39,6 +39,7 @@ module.exports = {
         "miku",
         "neru",
         "teto",
-        "testing"
+        "testing",
+        "manager",
     ]
 }
