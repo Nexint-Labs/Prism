@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const { replyContainer } = require('#functions/discord/container/replyContainer');
+const { simpleMenu } = require('#functions/discord/container/menus/pageHandler');
 const { modules } = require('#config/discord/modules');
 
 module.exports = {
@@ -11,6 +11,11 @@ module.exports = {
         .setDescription('View all loaded Prism modules'),
 
     async execute(interaction) {
+        const response = await interaction.deferReply({
+            withResponse: true,
+            flags: MessageFlags.Ephemeral
+        });
+
         const client = interaction.client;
         const activeModules = client.activeModules;
         const descArray = [];
@@ -27,29 +32,30 @@ module.exports = {
         for (const module of modules) {
             const plugins = activeModules.filter(plugin => plugin.module === module);
 
-            const files = [];
+            descArray.push(
+                `\n### ${module.toUpperCase()} (${plugins.length})`
+            );
 
-            for (const plugin of plugins) {
-                files.push(`- \`${plugin.file}\``);
+            if (plugins.length === 0) {
+                descArray.push("No plugins loaded.");
+                continue;
             }
 
-            descArray.push(
-                `### ${module.toUpperCase()} (${plugins.length})\n` +
-                (files.join('\n') || "No plugins loaded.")
-            );
+            for (const plugin of plugins) {
+                descArray.push(`- \`${plugin.file}\``);
+            }
         }
 
-        await replyContainer(
+        await simpleMenu(
             interaction,
+            response,
             "Modules",
             descArray,
-            "default",
-            null,
+            ["No plugins loaded."],
             {
-                ephemeral: true,
                 advert: false,
                 checkNotif: false,
-                separate: true
+                compressed: true
             }
         );
     }
