@@ -3,7 +3,6 @@ const { profile } = require("#config/discord/profiles/index");
 const { devName } = getConfig("core/core");
 const { appName } = getConfig("cosmetic/config");
 const { date } = require("#functions/core/date")
-const { GatewayIntentBits, Partials } = require("discord.js");
 
 module.exports = {
 
