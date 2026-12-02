@@ -3,48 +3,52 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { loadAnim } = require('#functions/discord/helpers/load');
-const { getBeat } = require('#functions/discord/compose/randomize');
+const { getBeat, getKey } = require('#functions/discord/compose/randomize');
 
 module.exports = {
     module: "kanade",
-	cooldown: 5,
-	data: new SlashCommandBuilder()
-		.setName('compose')
-		.setDescription('Compose to the beat! 🎶')
-		.setIntegrationTypes([0,1])
-		.setContexts([0,1,2]),
-	async execute(interaction) {
+    cooldown: 5,
+    data: new SlashCommandBuilder()
+        .setName('compose')
+        .setDescription('Compose to the beat! 🎶')
+        .setIntegrationTypes([0, 1])
+        .setContexts([0, 1, 2]),
+    async execute(interaction) {
         // Defer reply
         const response = await interaction.deferReply({
             withResponse: true,
         });
-        
+
         if (await checkBlacklist(interaction)) {
             return;
         }
 
         // Load animation
-		await loadAnim(
-			interaction,
-			[`Obtaining your beat... 🎶`],
-			false
-		)
+        await loadAnim(
+            interaction,
+            [`Obtaining your beat... 🎶`],
+            false
+        )
 
         // Add to analytics
         await addCommandsUsed(interaction.user);
 
         const info = getBeat();
+        const keyInfo = getKey();
 
         // Send reply
         await replyContainer(
             interaction,
             "Compose",
             [
-                `BPM: ${info.bpm} | Genre: ${info.name} | Time: ${info.timeSignature}`
+                `BPM: ${info.bpm}`,
+                `Genre: ${info.name}`,
+                `Time: ${info.timeSignature}`,
+                `Key: ${keyInfo.key} ${keyInfo.scale}`
             ],
             "default",
             null,
-            {ephemeral: false}
+            { ephemeral: false }
         )
-	},
+    },
 };

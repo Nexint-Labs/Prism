@@ -24,6 +24,19 @@ const getBeat = function(genre){
     }
 }
 
+const { keys, scales } = require("#config/discord/compose/keys");
+
+const getKey = function(){
+    const key = keys[Math.floor(Math.random() * keys.length)];
+    const scale = scales[Math.floor(Math.random() * scales.length)];
+
+    return {
+        key,
+        scale
+    }
+}
+
 module.exports = {
-    getBeat
+    getBeat,
+    getKey
 }
