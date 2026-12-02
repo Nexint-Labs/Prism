@@ -1,5 +1,6 @@
 const { log } = require("#functions/core/log.mjs");
-const { joinMessage, leaveMessage } = require("#preload/db/moderation");
+const { queryJoinMessage } = require("#functions/discord/moderation/databaseQueries/addJoinMessages");
+const { queryLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 
 const channelMessage = async function (ids, member) {
 
@@ -50,53 +51,39 @@ module.exports = {
         if (!client) {
             return;
         }
+
         client.on("guildMemberAdd", async member => {
             try {
-                // Finds all whatevers of people that joined
-                const joinList = await joinMessage.findAll({
-                    where: { guildId: member.guild.id }
-                });
+                const interaction = {
+                    guildId: member.guild.id
+                };
 
-                // Map all joins onto a new results array, and execute all promises asyncronously.
-                const results = await Promise.allSettled(
-                    joinList.map(config => channelMessage(config, member))
-                );
+                const config = await queryJoinMessage(interaction);
 
-                // Log errors
-                for (const result of results) {
-                    if (result.status === "rejected") {
-                        log.error("Welcome message failed:", result.reason);
-                    }
-                }
+                if (!config) return;
+
+                await channelMessage(config, member);
+
             } catch (error) {
-                log.error("Join message error:", error)
+                log.error("Join message error:", error);
             }
         });
 
-        // this is literally the same code as the code above bro what are we doing
         client.on("guildMemberRemove", async member => {
             try {
-                // Finds all whatevers of people that left
-                const leaveList = await leaveMessage.findAll({
-                    where: {
-                        guildId: member.guild.id
-                    }
-                });
+                const interaction = {
+                    guildId: member.guild.id
+                };
 
-                // Map a list of leave memssages.
-                const results = await Promise.allSettled(
-                    leaveList.map(config => channelMessage(config, member))
-                );
+                const config = await queryLeaveMessage(interaction);
 
-                // Log errors
-                for (const result of results) {
-                    if (result.status === "rejected") {
-                        log.error("Leave message failed:", result.reason);
-                    }
-                }
+                if (!config) return;
+
+                await channelMessage(config, member);
+
             } catch (error) {
-                log.error("Leave message error:", error)
+                log.error("Leave message error:", error);
             }
-        })
+        });
     }
 }
