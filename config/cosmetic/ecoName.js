@@ -1,5 +1,7 @@
+const { profile } = require("#config/discord/profiles/index");
+
 module.exports = {
-    singular: "Stardust",
-    plural: "Stardust",
-    symbol: "✦"
+    singular: profile.singular,
+    plural: profile.plural,
+    symbol: profile.symbol
 }

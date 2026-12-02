@@ -1,4 +1,4 @@
-const { ActivityType } = require("discord.js")
+const { ActivityType, GatewayIntentBits, Partials } = require("discord.js")
 
 const emoji = {
     typeEmoji: "<a:typing1461349746945032276:1461349746945032276>", // Typing PFP
@@ -21,6 +21,18 @@ module.exports = {
     botStatus: "online",
     botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
     botType: ActivityType.Playing,
+    intents: [ // Gateway events the bot subscribes to
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.DirectMessages,
+    ],
+    partials: [ // Partial events the bot subscribes to
+        Partials.Channel,
+        Partials.Message
+    ],
+
     modules: [
         "essential",
         "shared",

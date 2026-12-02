@@ -1,10 +1,5 @@
+const { profile } = require("#config/discord/profiles/index");
+
 module.exports = {
-    modules: [
-        "essential",
-        "shared",
-        "miku",
-        "neru",
-        "teto",
-        "testing"
-    ]
+    modules: profile.modules
 }

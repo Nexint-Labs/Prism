@@ -1,9 +1,9 @@
 const { getConfig } = require("#functions/core/getConfig");
-
+const { profile } = require("#config/discord/profiles/index");
 const { devName } = getConfig("core/core");
 const { appName } = getConfig("cosmetic/config");
 const { date } = require("#functions/core/date")
-const { GatewayIntentBits, Partials, ActivityType } = require("discord.js");
+const { GatewayIntentBits, Partials } = require("discord.js");
 
 module.exports = {
 
@@ -15,22 +15,13 @@ module.exports = {
     clientId: process.env.DISCORD_CLIENT_ID, // Bot Client ID
     devId: process.env.DEV_ID, // Dev ID
     devGuild: process.env.DEV_GUILD_ID, // dev guild ID
-    intents: [ // Gateway events the bot subscribes to
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.DirectMessages,
-    ],
-    partials: [ // Partial events the bot subscribes to
-        Partials.Channel,
-        Partials.Message
-    ],
+    intents: profile.intents,
+    partials: profile.partials,
 
-    botActivity: "Thinking About You! | /help",
-    botStatus: "online",
-    botURL: "", // Bot's URL for streaming. Automatically credits me if the botType is streaming!
-    botType: ActivityType.Playing,
+    botActivity: profile.botActivity,
+    botStatus: profile.botStatus,
+    botURL: profile.botURL,
+    botType: profile.botType,
     footerText: `${appName} © ${date.getFullYear()}. · By @${devName}`,
     inviteChannelID: process.env.INVITE_CHANNEL_ID ?? "", // Optional
 }

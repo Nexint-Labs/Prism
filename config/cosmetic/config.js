@@ -1,7 +1,9 @@
+const { profile } = require("#config/discord/profiles/index");
+
 module.exports = {
-    appName: "Prism", // Plugin Name lol
-    appVer: "0.7.3-dev",
-    pluginFile: "Prism_PFP.webp",
+    appName: profile.appName, // Plugin Name lol
+    appVer: profile.appVer,
+    pluginFile: profile.pluginFile,
     updateName: "@nexints/Lumina",
     updateURL: "https://github.com/@Nexint-Labs/Lumina"
 }
