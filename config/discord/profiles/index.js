@@ -27,7 +27,7 @@ const loadProfile = function (dir) {
             try {
                 const plugin = require(path.join(process.cwd(), dir, file));
 
-                if (plugin?.module?.toLowerCase() !== profile) {
+                if (plugin?.moduleName?.toLowerCase() !== profile) {
                     continue;
                 }
 
