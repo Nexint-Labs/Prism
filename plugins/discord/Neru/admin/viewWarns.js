@@ -5,7 +5,7 @@ const { queryModerationCases } = require('#functions/discord/moderation/database
 const { pageMenu } = require("#functions/discord/container/menus/pagination");
 
 module.exports = {
-    module: "neru",
+    module: "mod",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('viewwarn')

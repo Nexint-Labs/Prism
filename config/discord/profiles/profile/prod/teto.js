@@ -35,6 +35,7 @@ module.exports = {
     modules: [
         "essential",
         "shared",
-        "teto"
+        "teto",
+        "marry",
     ]
 }

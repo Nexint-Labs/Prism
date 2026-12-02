@@ -37,6 +37,7 @@ module.exports = {
     modules: [
         "essential",
         "shared",
-        "neru"
+        "mod",
+        "marry",
     ]
 }

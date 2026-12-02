@@ -5,7 +5,7 @@ const { createConfigEngine } = require('#functions/discord/moderation/helpers/co
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
-    module: "neru",
+    module: "mod",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('config-gui')

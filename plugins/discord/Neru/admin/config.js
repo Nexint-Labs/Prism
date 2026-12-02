@@ -81,7 +81,7 @@ const ready = function () {
 };
 
 module.exports = {
-    module: "neru",
+    module: "mod",
     cooldown: 5,
     data,
     ready,

@@ -40,5 +40,6 @@ module.exports = {
         "kanade",
         "silly",
         "sekai",
+        "marry",
     ]
 }

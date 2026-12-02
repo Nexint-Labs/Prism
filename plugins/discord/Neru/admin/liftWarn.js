@@ -7,7 +7,7 @@ const { moderateContainer } = require('#functions/discord/moderation/moderateCon
 const { queryModerationCases, liftModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
 
 module.exports = {
-    module: "neru",
+    module: "mod",
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('liftwarn')

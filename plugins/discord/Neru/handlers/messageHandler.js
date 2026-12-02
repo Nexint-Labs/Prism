@@ -2,7 +2,7 @@ const { log } = require('#functions/core/log.mjs');
 const { moderateMessage } = require('#functions/discord/moderation/moderateMessage');
 
 module.exports = {
-    module: "neru",
+    module: "mod",
     async execute(client) {
         // Enforce client
         if (!client) {

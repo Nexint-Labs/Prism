@@ -8,7 +8,7 @@ const { createModerationCase } = require("#functions/discord/moderation/database
 const { calcDuration } = require('#functions/discord/helpers/calcDuration');
 
 module.exports = {
-    module: "neru",
+    module: "mod",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('mute')

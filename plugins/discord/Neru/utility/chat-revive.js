@@ -6,7 +6,7 @@ const { claimChatRevive } = require('#functions/discord/moderation/databaseQueri
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { log } = require('#functions/core/log.mjs');
 module.exports = {
-    module: "neru",
+    module: "mod",
     cooldown: 5,
 
     data: new SlashCommandBuilder()
