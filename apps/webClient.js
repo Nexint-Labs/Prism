@@ -25,9 +25,41 @@ function connect() {
     });
     const ws = socket;
 
+    const sendHeartbeat = function () {
+        if (ws.readyState !== WebSocket.OPEN) return;
+
+        const memory = process.memoryUsage();
+
+        ws.send(JSON.stringify({
+            type: "heartbeat",
+            value: {
+                name: appName,
+                version: appVer,
+
+                framework: frameName,
+                frameworkVersion: frameVer,
+                frameworkID: frameID,
+
+                pid: process.pid,
+                uptime: process.uptime(),
+
+                memory: {
+                    rss: memory.rss,
+                    heapUsed: memory.heapUsed,
+                    heapTotal: memory.heapTotal,
+                    external: memory.external
+                }
+            }
+        }));
+    };
+
+    ws.on("ping", sendHeartbeat);
+
     ws.on("open", () => {
         retryCount = 0;
         log.event(`Connected to ${frameName} API.`);
+
+        sendHeartbeat();
     });
 
     ws.on("message", async (raw) => {
