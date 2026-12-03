@@ -21,7 +21,10 @@ const requestAPI = async function (endpoint, data, type) {
             headers: {
                 'Authorization': header,
                 'Content-Type': 'application/json'
-            }
+            },
+            signal: AbortSignal.timeout(10000),
+            redirect: "error",
+            cache: "no-store"
         };
 
         if (method !== "GET" && method !== "HEAD") {
@@ -31,7 +34,7 @@ const requestAPI = async function (endpoint, data, type) {
         }
 
         const update = await fetch(apiServer + apiExt + endpoint, options);
-        if(method == "HEAD"){
+        if (method == "HEAD") {
             return update
         }
         return await update.json();

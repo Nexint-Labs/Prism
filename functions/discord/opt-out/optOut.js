@@ -6,7 +6,9 @@ const optOutChk = async function (firstMember, secondMember) {
         firstId: firstMember.id,
         secondId: secondMember.id
     })
-    return result.content
+    if (result.error) return true;
+
+    return result.content !== false;
 }
 
 // Returns true if opted out, false if not.
@@ -14,7 +16,9 @@ const optOutChkSingle = async function (firstMember) {
     const result = await queryAPI("/opt-out", {
         firstId: firstMember.id
     })
-    return result.content
+    if (result.error) return true;
+
+    return result.content !== false;
 }
 
 module.exports = {
