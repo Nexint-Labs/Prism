@@ -10,6 +10,8 @@ const syncGuilds = async function (manager) {
 
     const clusterCount = manager.clusters.size;
 
+    const observedAt = Date.now();
+
     const results = await manager.broadcastEval(client => ({
         ready: client.isReady(),
         botId: client.user?.id,
@@ -52,7 +54,8 @@ const syncGuilds = async function (manager) {
 
     const result = await syncGuildDirectory(
         botId,
-        guilds
+        guilds,
+        observedAt
     );
 
     if (result?.error !== false) {

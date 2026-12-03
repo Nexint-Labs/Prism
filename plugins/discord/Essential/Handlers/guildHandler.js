@@ -20,11 +20,9 @@ const handleGuildCreate = async function (client, guild) {
 
     if (guild.name === undefined) return;
 
-    try {
-        await recordGuildJoin(client, guild);
-    } catch (error) {
+    void recordGuildJoin(client, guild).catch(error => {
         log.error("Could not record guild join.", error);
-    }
+    });
 
     const container = await createAdvancedContainer({
         color: "info",
@@ -81,11 +79,9 @@ const handleGuildDelete = async function (client, guild) {
 
     if (guild.name === undefined) return;
 
-    try {
-        await recordGuildLeave(client, guild);
-    } catch (error) {
+    void recordGuildLeave(client, guild).catch(error => {
         log.error("Could not record guild leave.", error);
-    }
+    });
 
     if (inviteChannelID === undefined) return;
 

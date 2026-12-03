@@ -14,6 +14,7 @@ const formatGuild = function (guild) {
 const recordGuildJoin = async function (client, guild) {
     const result = await postAPI("/guilds/join", {
         botId: client.user.id,
+        observedAt: Date.now(),
         ...formatGuild(guild)
     });
 
@@ -27,6 +28,7 @@ const recordGuildJoin = async function (client, guild) {
 const recordGuildLeave = async function (client, guild) {
     const result = await postAPI("/guilds/leave", {
         botId: client.user.id,
+        observedAt: Date.now(),
         ...formatGuild(guild)
     });
 
@@ -37,10 +39,13 @@ const recordGuildLeave = async function (client, guild) {
     return result;
 };
 
-const syncGuildDirectory = async function (botId, guilds) {
+const syncGuildDirectory = async function (
+    botId, guilds, observedAt
+) {
     return await postAPI("/guilds/sync", {
         botId,
-        guilds
+        guilds,
+        observedAt
     });
 };
 
