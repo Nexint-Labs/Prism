@@ -67,15 +67,22 @@ module.exports = {
     async execute(client) {
         if (!client) return;
 
-        client.once("clientReady", () => {
-            if (!client.guilds.cache.has(guildId)) return;
+        if (!client.guilds.cache.has(guildId)) {
+            log.warn("Monitoring guild not found.");
+            return;
+        }
 
-            const monitor = async function () {
-                await checkServices(client);
-                setTimeout(monitor, interval);
-            };
+        if (client.monitoringHTTPStarted) return;
 
-            void monitor();
-        });
+        client.monitoringHTTPStarted = true;
+
+        log.success("HTTP monitoring started.");
+
+        const monitor = async function () {
+            await checkServices(client);
+            setTimeout(monitor, interval);
+        };
+
+        void monitor();
     }
 };
