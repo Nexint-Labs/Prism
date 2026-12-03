@@ -1,6 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { sekaingToken } = require('#config/discord/api/SekaingAPI');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { simpleMenu } = require('#functions/discord/container/menus/pageHandler');
@@ -29,7 +29,7 @@ module.exports = {
         ], true)
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         // fetch
         const update = await fetch('https://seka.ing/api/leaderboard', {

@@ -1,7 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { convNameToID } = require('#functions/discord/currency/userInfo');
-const { queryUser, addCommandsUsed } = require('#functions/discord/analytics/usageData');
+const { queryUser } = require('#functions/discord/analytics/usageData');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { warning } = require('#config/discord/visual/botAssets');
@@ -246,7 +246,7 @@ module.exports = {
 		}
 
 		// analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// embed and short toggle
 		await short(interaction, response, containerBuild, true);

@@ -3,7 +3,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { warning } = require('#config/discord/visual/botAssets');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { log } = require('#functions/core/log.mjs');
@@ -78,7 +78,7 @@ module.exports = {
 		}
 
 		// analytics
-		addCommandsUsed(interaction.user);
+
 
 		// send reply
 

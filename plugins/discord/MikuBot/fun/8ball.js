@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { getAnswer } = require('#config/discord/fun/8ball');
@@ -32,7 +32,7 @@ module.exports = {
 		const answer = getAnswer();
 
 		// Add to analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// Artificial Embed
 		await loadAnim(

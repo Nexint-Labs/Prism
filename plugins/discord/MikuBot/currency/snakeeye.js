@@ -3,7 +3,7 @@ const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 const { getUsername } = require('#functions/discord/core/getUsername');
 const { expGain } = require('#functions/discord/currency/xp');
 const { short } = require('#functions/discord/container/menus/short');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { emoji } = require('#config/discord/visual/emoji');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
@@ -200,7 +200,7 @@ module.exports = {
 		}
 
 		// analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// embed and short toggle
 		await short(interaction, response, containerBuild);

@@ -10,7 +10,7 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { createContainer } = require('#functions/discord/container/container');
 const { short } = require('#functions/discord/container/menus/short');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const delay = require('#functions/core/delay');
 const { prefix } = require('#functions/discord/core/pluralValues');
@@ -231,7 +231,7 @@ module.exports = {
 		}
 
 		// analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// embed and short toggle
 		await short(interaction, response, containerBuild);

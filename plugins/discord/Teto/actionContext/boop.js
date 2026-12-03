@@ -1,6 +1,6 @@
 const { ContextMenuCommandBuilder } = require('discord.js');
 const { searchActionGif } = require('#functions/discord/api/gifs');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { warning } = require('#config/discord/visual/botAssets');
@@ -35,7 +35,7 @@ module.exports = {
         let optedOut = await optOutChk(interaction.user, interaction.targetMessage.author);
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         // Search for gif
         const results = await searchActionGif({

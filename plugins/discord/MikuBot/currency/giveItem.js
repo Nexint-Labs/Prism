@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
@@ -280,7 +280,7 @@ module.exports = {
         let msg = `Gave ${guildMember.username} ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)}.\nYour new balance: ${(abbrevBalance(itemList.value)).displayValue} ${item.name}${pluralValues(itemList.value)}.\nTheir new balance: ${(abbrevBalance(itemReceive.value)).displayValue} ${item.name}${pluralValues(itemReceive.value)}.`;
 
         // Analytics
-        await addCommandsUsed(interaction.user);
+
 
         // Send message + dmNotify
         await replyContainer(

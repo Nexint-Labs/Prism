@@ -1,6 +1,7 @@
 const { Collection, Events, MessageFlags } = require('discord.js');
 const { followUpContainer } = require('#functions/discord/container/followUpContainer');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
+const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { log } = require('#functions/core/log.mjs');
 
 const handleInteraction = async function (client, interaction) {
@@ -61,6 +62,8 @@ const handleInteraction = async function (client, interaction) {
 
 	try {
 		await command.execute(interaction);
+
+		void addCommandsUsed(interaction, command.module);
 	} catch (error) {
 		log.error(`An error happened while processing a command!`, error)
 		if (interaction.replied || interaction.deferred) {
@@ -100,7 +103,7 @@ const handleInteraction = async function (client, interaction) {
 }
 
 module.exports = {
-    module: "essential",
+	module: "essential",
 	async execute(client) {
 		// Enforce client
 		if (!client) {

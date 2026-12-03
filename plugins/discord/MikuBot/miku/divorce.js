@@ -5,7 +5,7 @@ const { confirm } = require('#functions/discord/container/menus/confirm');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { searchActionGif } = require('#functions/discord/api/gifs');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { replyContainer, replyGifContainer } = require('#functions/discord/container/replyContainer');
 const { followUpContainer } = require('#functions/discord/container/followUpContainer');
@@ -33,7 +33,7 @@ module.exports = {
         }
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         const userId = interaction.user.id;
 

@@ -6,7 +6,7 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { createAdvancedContainer, createContainer } = require('#functions/discord/container/container');
 const { handleInteractionError } = require('#functions/discord/helpers/handleInteractionError');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
 const { postAPI, getAPI, queryAPI } = require('#functions/discord/api/fetch');
@@ -389,7 +389,7 @@ module.exports = {
                     }
 
                     // analytics
-                    addCommandsUsed(interaction.user);
+
 
                     // buy item
                     const result = await postAPI('/currency/shop/buy', {

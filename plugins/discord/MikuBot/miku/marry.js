@@ -2,7 +2,7 @@ const { SlashCommandBuilder } = require('discord.js');
 
 // Adjust this path to your existing API client.
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { replyContainer, replyGifContainer } = require('#functions/discord/container/replyContainer');
 const { warning } = require('#config/discord/visual/botAssets');
 const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
@@ -49,7 +49,7 @@ module.exports = {
         }
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         const subcommand = interaction.options.getSubcommand();
         const userId = interaction.user.id;

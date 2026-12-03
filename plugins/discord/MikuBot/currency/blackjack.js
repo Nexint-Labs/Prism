@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, MessageFlags } = require('discord.js');
 const { expGain } = require('#functions/discord/currency/xp');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
@@ -433,7 +433,7 @@ module.exports = {
 		let row = await rowBuild();
 
 		// analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// send reply
 		await interaction.editReply({
