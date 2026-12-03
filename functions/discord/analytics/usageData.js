@@ -57,16 +57,19 @@ const queryUser = async function (userId, botId = null, module = null) {
  * @param {String} botId
  * @param {String} module
  * @param {String} period
+ * @param {String} groupBy 
  */
 const queryUsageHistory = async function (
     botId = null,
     module = null,
-    period = "24h"
+    period = "24h",
+    groupBy = "total"
 ) {
     return await queryAPI("/analytics/history", {
         botId,
         module,
-        period
+        period,
+        groupBy
     });
 };
 
