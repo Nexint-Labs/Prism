@@ -1,4 +1,5 @@
 const { log } = require("#functions/core/log.mjs");
+const { getUsername } = require("#functions/discord/core/getUsername");
 const { queryJoinMessage } = require("#functions/discord/moderation/databaseQueries/addJoinMessages");
 const { queryLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 
@@ -11,7 +12,7 @@ const channelMessage = async function (ids, member) {
 
     // hmm interesting
     let user = member.toString();
-    let userName = member.user?.username ?? member.displayName ?? member.id;
+    let userName = getUsername(member);
     let server = member.guild.name;
     let memberCount = member.guild.memberCount;
     let msg = "";

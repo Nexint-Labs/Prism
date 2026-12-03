@@ -3,6 +3,7 @@ const { followUpContainer } = require('#functions/discord/container/followUpCont
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
 const { log } = require('#functions/core/log.mjs');
+const { performance } = require("node:perf_hooks");
 
 const handleInteraction = async function (client, interaction) {
 
@@ -60,11 +61,30 @@ const handleInteraction = async function (client, interaction) {
 	timestamps.set(interaction.user.id, now);
 	setTimeout(() => timestamps.delete(interaction.user.id), cooldownAmount);
 
+	const start = performance.now();
+
 	try {
 		await command.execute(interaction);
 
-		void addCommandsUsed(interaction, command.module);
+		const duration = Math.round(performance.now() - start);
+
+		void addCommandsUsed(
+			interaction,
+			command.module,
+			duration,
+			false
+		);
+
 	} catch (error) {
+
+		const duration = Math.round(performance.now() - start);
+
+		void addCommandsUsed(
+			interaction,
+			command.module,
+			duration,
+			true
+		);
 		log.error(`An error happened while processing a command!`, error)
 		if (interaction.replied || interaction.deferred) {
 			await followUpContainer(

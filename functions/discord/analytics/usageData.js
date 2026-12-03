@@ -7,13 +7,20 @@ const { log } = require("#functions/core/log.mjs");
  * @param {import("discord.js").Interaction} interaction
  * @param {String} module
  */
-const addCommandsUsed = async function (interaction, module) {
+const addCommandsUsed = async function (
+    interaction,
+    module,
+    duration = null,
+    failed = false
+) {
     try {
         const result = await postAPI("/analytics/usage", {
             botId: interaction.client.user.id,
             userId: interaction.user.id,
             name: interaction.user.username,
-            module
+            module,
+            duration,
+            failed
         });
 
         if (result.error) {
@@ -21,8 +28,12 @@ const addCommandsUsed = async function (interaction, module) {
         }
 
         return result;
+
     } catch (error) {
-        log.error("A serious bug happened while tracking analytics.", error);
+        log.error(
+            "A serious bug happened while tracking analytics.",
+            error
+        );
     }
 };
 

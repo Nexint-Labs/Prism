@@ -2,9 +2,6 @@ const { MessageFlags } = require('discord.js');
 const { createAdvancedContainer } = require('#functions/discord/container/container');
 const { blacklistServerCheck } = require('#functions/discord/auth/checkServerBlacklist');
 
-const { sendMessage } = require('#functions/discord/container/shardInfo');
-const { inviteChannelID } = require('#config/discord/discord');
-
 const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
@@ -61,38 +58,15 @@ const handleGuildCreate = async function (client, guild) {
     } catch (error) {
         log.error("Could not send message", error);
     }
-
-    if (inviteChannelID === undefined) return;
-
-    try {
-        await sendMessage(
-            inviteChannelID,
-            `Joined a new guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`,
-            client
-        );
-    } catch (error) {
-        log.error("Could not send message", error);
-    }
 };
 
 const handleGuildDelete = async function (client, guild) {
 
+    if (guild.name === undefined) return;
+
     void recordGuildLeave(client, guild).catch(error => {
         log.error("Could not record guild leave.", error);
     });
-
-    if (guild.name === undefined) return;
-    if (inviteChannelID === undefined) return;
-
-    try {
-        await sendMessage(
-            inviteChannelID,
-            `Left guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`,
-            client
-        );
-    } catch (error) {
-        log.error("Could not send message", error);
-    }
 };
 
 module.exports = {
