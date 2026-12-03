@@ -8,7 +8,7 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { loadAnim } = require('#functions/discord/helpers/load');
 
 module.exports = {
-    module: "shared",
+	module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('userinfo')
@@ -72,7 +72,16 @@ module.exports = {
 		], true)
 
 		// Query the user data
-		let currentUser = await queryUser(guildMember);
+		const result = await queryUser(
+			guildMember.id,
+			interaction.client.user.id
+		);
+
+		let currentUser = null;
+
+		if (!result.error) {
+			currentUser = result.content;
+		}
 		let registerDate;
 		if (currentUser != null) {
 			registerDate = Math.round(currentUser.registerDate / 1000);
@@ -91,7 +100,7 @@ module.exports = {
 				interaction,
 				"User Info",
 				[
-					"There are no personal stats available.\n\nThis account is likely opted out of data tracking.",
+					"There are no personal stats available.\n\nThis account is likely opted out of data tracking, or NexAPI may be unavailable..",
 				],
 				"warn",
 				warning,

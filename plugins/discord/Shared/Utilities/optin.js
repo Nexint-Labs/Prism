@@ -1,25 +1,9 @@
 const { SlashCommandBuilder, MessageFlags } = require('discord.js');
-const Sequelize = require('sequelize');
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { warning } = require('#config/discord/visual/botAssets');
 const { delAPI } = require('#functions/discord/api/fetch');
-
-const sequelize = new Sequelize('database', 'user', 'password', {
-    host: 'localhost',
-    dialect: 'sqlite',
-    logging: false,
-    // SQLite only
-    storage: 'database.sqlite',
-});
-
-const optOut = sequelize.define('optout', {
-    author: {
-        type: Sequelize.STRING,
-        unique: true,
-    }
-});
 
 module.exports = {
     module: "shared",

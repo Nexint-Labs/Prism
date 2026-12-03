@@ -1,7 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 
 // Query
-const { queryCommand, queryAllUsers, queryCmds } = require('#functions/discord/analytics/usageData');
+const { queryUsage } = require('#functions/discord/analytics/usageData');
 const { getLeaderboard } = require('#functions/discord/currency/userInfo');
 
 // Helpers
@@ -18,7 +18,7 @@ const { appName, appVer } = getConfig("cosmetic/config");
 const { getUpdateVersion } = require('#functions/core/update');
 
 module.exports = {
-    module: "shared",
+	module: "shared",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('info')
@@ -53,18 +53,30 @@ module.exports = {
 		let guilds = await interaction.client.cluster.broadcastEval(`this.guilds.cache.size`);
 		let members = await interaction.client.cluster.broadcastEval((c) => c.guilds.cache.reduce((acc, guild) => acc + guild.memberCount, 0));
 		const lb = await getLeaderboard();
-		let commands = await queryCommand();
-		let totalMembers = await queryAllUsers();
-		let balances = lb.content.balance
-		let banks = lb.content.bank
-		let cmdsDay = await queryCmds("day");
+		const analytics = await queryUsage(interaction.client.user.id);
+
+		if (analytics.error || !analytics.content) {
+			await replyContainer(
+				interaction,
+				"Info",
+				["Failed to retrieve analytics."],
+				"warn",
+				null,
+				{
+					checkNotif: false,
+					advert: false,
+				}
+			);
+			return;
+		}
+
+		let balances = lb.content.balance;
+		let banks = lb.content.bank;
 		let shardGuilds = interaction.client.guilds.cache.size;
 
 		// setup balances
 		let totalBalance = 0;
 		let totalBank = 0;
-		let activeUsers = 0;
-		let realCommands = 0;
 
 		// find balances, etc
 		await balances.forEach(async (balance) => {
@@ -75,12 +87,6 @@ module.exports = {
 		await banks.forEach((bank) => {
 			if (bank.value >= 0) {
 				totalBank += bank.value;
-			}
-		});
-		await totalMembers.forEach(async (user) => {
-			if ((Date.now() - user.lastUsed) / (60 * 60 * 24 * 1000) < 14) {
-				activeUsers += 1;
-				realCommands += user.value;
 			}
 		});
 
@@ -108,11 +114,11 @@ module.exports = {
 		stats += `Members: ${members}\n`;
 		stats += `Guilds: ${guilds.reduce((prev, val) => prev + val, 0)}\n`
 		stats += `Current Shard Guilds: ${shardGuilds}\n`;
-		stats += `"Real" members: ${totalMembers.length}\n`;
-		stats += `Active members (14d): ${activeUsers}\n`;
-		stats += `Total commands used: ${commands.value}\n`;
-		stats += `Real commands used: ${realCommands}\n`;
-		stats += `Commands used (past day): ${cmdsDay}\n`;
+		stats += `"Real" members: ${analytics.content.totalUsers}\n`;
+		stats += `Active members (14d): ${analytics.content.activeUsers}\n`;
+		stats += `Total commands used: ${analytics.content.totalCommands}\n`;
+		stats += `Tracked user commands: ${analytics.content.realCommands}\n`;
+		stats += `Commands used (past day): ${analytics.content.commands24h}\n`;
 
 		// Reply
 		await replyContainer(

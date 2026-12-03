@@ -13,7 +13,7 @@ const { getUser } = require('#functions/discord/container/shardInfo');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
-    module: "currency",
+	module: "currency",
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('profile')
@@ -109,7 +109,10 @@ module.exports = {
 			const bankBalanceUser = abbrevBalance(bank.value);
 			const bankMax = abbrevBalance(bank.maxValue);
 
-			const currentUser = await queryUser(guildMember);
+			const analytics = await queryUser(
+				guildMember.id,
+				interaction.client.user.id
+			);
 			const displayName =
 				guildMember.displayName ?? guildMember.globalName ?? guildMember.username;
 
@@ -171,7 +174,11 @@ module.exports = {
 			} else {
 				msgMisc += `\nMultiplier: ${multiplier.value}x`
 			}
-			msgMisc += `\nRegistry Date: <t:${Math.round(currentUser.registerDate / 1000)}:f>`
+			if (!analytics.error && analytics.content) {
+				msgMisc += `\nRegistry Date: <t:${Math.round(analytics.content.registerDate / 1000)}:f>`;
+			} else {
+				msgMisc += `\nRegistry Date: Unknown`;
+			}
 
 
 			// robbable status
