@@ -22,5 +22,4 @@ module.exports = {
     botURL: profile.botURL,
     botType: profile.botType,
     footerText: `${appName} © ${date.getFullYear()}. · By @${devName}`,
-    inviteChannelID: process.env.INVITE_CHANNEL_ID ?? "", // Optional
 }
