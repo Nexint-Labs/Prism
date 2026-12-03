@@ -21,11 +21,6 @@ module.exports = {
         client.monitoringPresenceStarted = true;
 
         client.on("presenceUpdate", async (oldPresence, newPresence) => {
-            log.info(
-                `[Monitoring] Presence: ${newPresence.userId} | ` +
-                `${oldPresence?.status} -> ${newPresence.status} | ` +
-                `Guild: ${newPresence.guild?.id}`
-            );
             try {
                 if (newPresence.guild.id !== guildId) return;
 
