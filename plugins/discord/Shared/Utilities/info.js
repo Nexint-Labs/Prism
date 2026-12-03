@@ -28,6 +28,7 @@ const { abbrevBalance } = require("#functions/discord/helpers/abbrevValues");
 const { checkBlacklist } = require("#functions/discord/auth/checkBlacklist");
 const { loadAnim } = require("#functions/discord/helpers/load");
 const { log } = require("#functions/core/log.mjs");
+const { getBotName } = require("#functions/discord/helpers/botNames");
 
 // Config
 const {
@@ -43,11 +44,6 @@ const { getUpdateVersion } = require("#functions/core/update");
 const { appName, appVer } = getConfig("cosmetic/config");
 
 const hasCurrency = modules.includes("currency");
-
-const botNames = {
-    "1459057307215331359": "MikuBot",
-    "1502561636513480724": "TetoBot"
-};
 
 const pageNames = {
     overview: "Overview",
@@ -298,14 +294,14 @@ const renderActivity = async function (
         history.groupBy === "bot" &&
         Array.isArray(history.series)
     ) {
-        for (const series of history.series) {
-            if (series.key === interaction.client.user.id) {
-                series.label = appName;
-            } else {
-                series.label =
-                    botNames[series.key] ?? series.key;
-            }
-        }
+        await Promise.all(
+            history.series.map(async series => {
+                series.label = await getBotName(
+                    interaction.client,
+                    series.key
+                );
+            })
+        );
     }
 
     let activity = "### Command Activity\n";
@@ -825,7 +821,7 @@ module.exports = {
                 void component.reply({
                     content: "The dashboard is currently updating.",
                     flags: MessageFlags.Ephemeral
-                }).catch(() => {});
+                }).catch(() => { });
 
                 return;
             }
@@ -855,12 +851,12 @@ module.exports = {
                         await component.followUp({
                             content: "Failed to update the dashboard.",
                             flags: MessageFlags.Ephemeral
-                        }).catch(() => {});
+                        }).catch(() => { });
                     } else {
                         await component.reply({
                             content: "Failed to update the dashboard.",
                             flags: MessageFlags.Ephemeral
-                        }).catch(() => {});
+                        }).catch(() => { });
                     }
                 } finally {
                     busy = false;
