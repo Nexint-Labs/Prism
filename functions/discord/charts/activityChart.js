@@ -1,21 +1,23 @@
-
 const { renderChart } = require("#functions/discord/charts/renderChart");
 
 const {
     primary,
     secondary,
     grid,
-    text
+    text,
+    palette
 } = require("#config/discord/visual/charts");
 
 /**
  * Creates a command activity chart.
+ * Supports combined, per-module and per-bot activity.
  * @param {Object} analytics
  * @returns {Promise<Buffer>}
  */
 const activityChart = async function (analytics) {
     const labels = [];
     const values = [];
+    const datasets = [];
 
     for (const entry of analytics.history) {
         const date = new Date(entry.date);
@@ -33,17 +35,77 @@ const activityChart = async function (analytics) {
         values.push(Number(entry.value));
     }
 
+    // Grouped activity
+    if (
+        Array.isArray(analytics.series) &&
+        analytics.series.length > 0
+    ) {
+        let index = 0;
+
+        for (const series of analytics.series) {
+            const color = palette[index % palette.length];
+            const seriesValues = [];
+
+            for (const entry of series.history) {
+                seriesValues.push(Number(entry.value));
+            }
+
+            datasets.push({
+                label: series.label ?? series.key,
+                data: seriesValues,
+
+                borderColor: color,
+                backgroundColor: `${color}25`,
+
+                borderWidth: 3,
+                pointRadius: 3,
+
+                tension: 0.25,
+                fill: false
+            });
+
+            index++;
+        }
+    } else {
+        // Combined activity
+        datasets.push({
+            label: "Commands",
+            data: values,
+
+            borderColor: primary,
+            backgroundColor: `${primary}25`,
+
+            borderWidth: 3,
+            pointRadius: 3,
+
+            tension: 0.25,
+            fill: true
+        });
+    }
+
     let title = "Command Activity";
 
     switch (analytics.period) {
         case "24h":
             title += " - 24 Hours";
             break;
+
         case "7d":
             title += " - 7 Days";
             break;
+
         case "30d":
             title += " - 30 Days";
+            break;
+    }
+
+    switch (analytics.groupBy) {
+        case "module":
+            title += " (By Module)";
+            break;
+
+        case "bot":
+            title += " (By Bot)";
             break;
     }
 
@@ -52,21 +114,7 @@ const activityChart = async function (analytics) {
 
         data: {
             labels,
-            datasets: [
-                {
-                    label: "Commands",
-                    data: values,
-
-                    borderColor: primary,
-                    backgroundColor: `${primary}25`,
-
-                    borderWidth: 3,
-                    pointRadius: 3,
-
-                    tension: 0.25,
-                    fill: true
-                }
-            ]
+            datasets
         },
 
         options: {
@@ -76,7 +124,20 @@ const activityChart = async function (analytics) {
 
             plugins: {
                 legend: {
-                    display: false
+                    display: analytics.groupBy === "module" ||
+                        analytics.groupBy === "bot",
+
+                    position: "bottom",
+
+                    labels: {
+                        color: text,
+                        usePointStyle: true,
+                        padding: 16,
+
+                        font: {
+                            size: 14
+                        }
+                    }
                 },
 
                 title: {

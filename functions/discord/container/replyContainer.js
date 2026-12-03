@@ -110,16 +110,25 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
  * @param {Boolean} ephemeral
  * @param {Boolean} checkNotif
  * @param {Array} files
+ * @param {Array} footerComponents
+ * @returns
  */
-const handleContainer = async function (interaction, container, ephemeral, checkNotif, files = []) {
+const handleContainer = async function (interaction, container, ephemeral, checkNotif, files = [], footerComponents = []) {
     const options = {
-        components: [container],
+        components: [
+            container,
+            ...footerComponents
+        ],
         flags: MessageFlags.IsComponentsV2,
         files
     };
 
+    let message;
+
     if (interaction.deferred || interaction.replied) {
-        await interaction.editReply(options);
+        options.attachments = [];
+
+        message = await interaction.editReply(options);
     } else {
         if (ephemeral) {
             options.flags = [
@@ -129,11 +138,14 @@ const handleContainer = async function (interaction, container, ephemeral, check
         }
 
         await interaction.reply(options);
+        message = await interaction.fetchReply();
     }
 
     if (checkNotif) {
         await followUpNotif(interaction);
     }
+
+    return message;
 }
 
 /**
@@ -143,12 +155,7 @@ const handleContainer = async function (interaction, container, ephemeral, check
  * @param {Array} files
  * @param {Object} options
  */
-const replyAdvancedContainer = async function (
-    interaction,
-    config,
-    files = [],
-    options = {}
-) {
+const replyAdvancedContainer = async function (interaction, config, files = [], options = {}) {
     assertObject(options, "Container Options");
 
     const ephemeral = assertBoolean(
@@ -161,14 +168,23 @@ const replyAdvancedContainer = async function (
         "Reply Check Notifications"
     );
 
+    const footerComponents = options.footerComponents ?? [];
+
+    if (!Array.isArray(footerComponents)) {
+        throw new TypeError(
+            "Footer components must be an array."
+        );
+    }
+
     const container = await createAdvancedContainer(config);
 
-    await handleContainer(
+    return await handleContainer(
         interaction,
         container,
         ephemeral,
         checkNotif,
-        files
+        files,
+        footerComponents
     );
 };
 
