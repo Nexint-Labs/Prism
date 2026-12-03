@@ -77,12 +77,11 @@ const handleGuildCreate = async function (client, guild) {
 
 const handleGuildDelete = async function (client, guild) {
 
-    if (guild.name === undefined) return;
-
     void recordGuildLeave(client, guild).catch(error => {
         log.error("Could not record guild leave.", error);
     });
 
+    if (guild.name === undefined) return;
     if (inviteChannelID === undefined) return;
 
     try {
