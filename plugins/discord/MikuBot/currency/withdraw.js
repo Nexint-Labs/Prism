@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { short } = require('#functions/discord/container/menus/short');
 const { warning } = require('#config/discord/visual/botAssets');
@@ -156,7 +156,7 @@ module.exports = {
 		}
 
 		// analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// embed and short toggle
 		await short(interaction, response, containerBuild);

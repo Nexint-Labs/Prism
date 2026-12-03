@@ -1,4 +1,4 @@
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { warning } = require('#config/discord/visual/botAssets');
 const { loadAnim } = require('#functions/discord/helpers/load');
@@ -233,7 +233,7 @@ const useItem = async function (itemList, interaction, qty, guildMember, respons
         }
     }
 
-    await addCommandsUsed(interaction.user);
+
     await replyContainer(
         interaction,
         "Item used!",

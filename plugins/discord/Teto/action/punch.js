@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const { searchActionGif } = require('#functions/discord/api/gifs');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { expGain } = require('#functions/discord/currency/xp');
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -46,7 +46,7 @@ module.exports = {
         let optedOut = await optOutChk(interaction.user, interaction.options.getUser("user"));
 
         // Add to analytics
-        addCommandsUsed(interaction.user);
+
 
         // Level Gain (50/50)
         if (interaction.guild != null && Math.random() > 0.5) {

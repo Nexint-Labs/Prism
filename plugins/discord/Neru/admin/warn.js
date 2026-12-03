@@ -41,6 +41,13 @@ module.exports = {
 			return;
 		}
 
+		const result = await createModerationCase(interaction, "warn", targetUser.id, reason);
+
+		if (result.error) {
+			await replyContainer(interaction, "Warns", [`An error happened while trying to warn ${targetUser.username}.\nError: ${result.desc}`], "warn");
+			return;
+		}
+
 		const container = await containerMaker(interaction, reason, "warn");
 		try {
 			await targetUser.send({
@@ -49,13 +56,6 @@ module.exports = {
 			});
 		} catch (error) {
 			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried warning ${targetUser.username}, but I could not DM them!`);
-		}
-
-		const result = await createModerationCase(interaction, "warn", targetUser.id, reason);
-
-		if (result.error) {
-			await replyContainer(interaction, "Warns", [`An error happened while trying to warn ${targetUser.username}.\nError: ${result.desc}`], "warn");
-			return;
 		}
 
 		await replyContainer(interaction, "Warns", [`Warned ${targetUser.displayName}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "warn");

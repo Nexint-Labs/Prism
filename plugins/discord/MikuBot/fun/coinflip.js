@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -52,7 +52,7 @@ module.exports = {
 		await delay(2000);
 
 		// Add to analytics
-		await addCommandsUsed(interaction.user);
+
 
 		// Send reply
 		await replyContainer(

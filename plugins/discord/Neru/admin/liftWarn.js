@@ -72,6 +72,16 @@ module.exports = {
             return;
         }
 
+        // Lift the warning.
+        const result = await liftModerationCase(interaction, caseId);
+
+        if (result.error) {
+            await replyContainer(interaction, "Lift Warn", [`An error happened while trying to lift a warn for ${targetUser.username}.\nCase ID: #${caseId}\nError: ${result.desc}`], "warn");
+            return;
+        } else {
+            await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${targetUser.username}\nCase ID: #${caseId}.`], "info");
+        }
+
         const container = await containerMaker(interaction, reason, "liftwarn");
         try {
             await targetUser.send({
@@ -80,15 +90,6 @@ module.exports = {
             });
         } catch (error) {
             await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried lifting a warning for ${targetUser.username}, but I could not DM them!`);
-        }
-
-        // Lift the warning.
-        const result = await liftModerationCase(interaction, caseId);
-
-        if (result.error) {
-            await replyContainer(interaction, "Lift Warn", [`An error happened while trying to lift a warn for ${targetUser.username}.\nCase ID: #${caseId}\nError: ${result.desc}`], "warn");
-        } else {
-            await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${targetUser.username}\nCase ID: #${caseId}.`], "info");
         }
 
         await moderateContainer(interaction.client, interaction.guild.id, "liftwarn", `${reason}.`, null, interaction.user, targetUser, caseId);

@@ -4,7 +4,7 @@ const { queryAPI } = require('#functions/discord/api/fetch');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { warning } = require('#config/discord/visual/botAssets');
 
 module.exports = {
@@ -86,7 +86,7 @@ module.exports = {
             }
         }
 
-        await addCommandsUsed(interaction.user);
+
 
         await replyContainer(
             interaction,

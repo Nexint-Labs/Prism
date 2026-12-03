@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, MessageFlags } = require('discord.js');
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -291,7 +291,7 @@ module.exports = {
                     }
 
                     // analytics
-                    await addCommandsUsed(interaction.user);
+
 
                     // Send message
                     container = await createContainer(

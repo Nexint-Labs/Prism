@@ -1,5 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
@@ -240,7 +240,7 @@ module.exports = {
         let msg = `Gave ${newBalanceUser.name} ${transfer.displayValue} ${prefix(transfer.value)}.\nYour new balance: ${(abbrevBalance(oldBalanceUser.value)).displayValue} ${prefix(oldBalanceUser.value)}.\nTheir new balance: ${(abbrevBalance(newBalanceUser.value)).displayValue} ${prefix(newBalanceUser.value)}.`;
 
         // Analytics
-        await addCommandsUsed(interaction.user);
+
 
         // Send message + dmNotify
         await replyContainer(

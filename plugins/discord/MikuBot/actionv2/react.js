@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
 const { searchActionGif } = require('#functions/discord/api/gifs');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { warning } = require('#config/discord/visual/botAssets');
@@ -153,7 +153,7 @@ module.exports = {
         ], true)
 
         // Tracking
-        await addCommandsUsed(interaction.user);
+
 
         await expGain(interaction.user);
 

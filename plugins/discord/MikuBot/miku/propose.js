@@ -9,7 +9,7 @@ const { postAPI } = require('#functions/discord/api/fetch');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { warning } = require('#config/discord/visual/botAssets');
 const { simpleMenu } = require('#functions/discord/container/menus/pageHandler');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 
 module.exports = {
     module: "marry",
@@ -55,7 +55,7 @@ module.exports = {
         }
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         const subcommand = interaction.options.getSubcommand();
         const userId = interaction.user.id;

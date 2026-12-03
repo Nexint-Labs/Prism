@@ -13,7 +13,7 @@ const {
     getSongsByProducer,
 } = require('#functions/discord/api/vocadb/vocadb');
 
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { expGain } = require('#functions/discord/currency/xp');
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
@@ -175,7 +175,7 @@ async function sendSongList(interaction, response, songs, title) {
 }
 
 function recordUsage(interaction) {
-    addCommandsUsed(interaction.user);
+
     if (interaction.guild && Math.random() > 0.5) {
         void Promise.resolve(expGain(interaction.user));
     }

@@ -7,7 +7,7 @@ const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { emoji } = require('#config/discord/visual/emoji');
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const delay = require('#functions/core/delay');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { prefix } = require('#functions/discord/core/pluralValues');
@@ -203,7 +203,7 @@ module.exports = {
 		msg += "\n-# Legal disclaimer: **I do not endorse actual crimes.**";
 
 		// analytics tracking
-		await addCommandsUsed(interaction.user);
+
 
 		// send message
 

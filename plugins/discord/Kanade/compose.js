@@ -1,7 +1,7 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { loadAnim } = require('#functions/discord/helpers/load');
 const { getBeat, getKey, getProgression } = require('#functions/discord/compose/randomize');
 
@@ -31,7 +31,7 @@ module.exports = {
         )
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         const info = getBeat();
         const keyInfo = getKey();

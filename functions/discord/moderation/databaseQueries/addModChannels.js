@@ -1,5 +1,10 @@
-const { modChannels } = require("#preload/db/moderation")
 const { PermissionFlagsBits } = require("discord.js");
+const {
+    queryBulkConfig,
+    postBulkConfig,
+    deleteBulkConfig
+} = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
+
 const createModChannels = async function (interaction, channelId, category) {
     try {
 
@@ -28,62 +33,33 @@ const createModChannels = async function (interaction, channelId, category) {
             };
         }
 
-        // Create / update the channel.
-        await modChannels.upsert({
+        // Create / update the channel through NexAPI.
+        return await postBulkConfig('/moderation/channels', {
             guildId: interaction.guildId,
             channelId: channelId,
             category
         });
-        return {
-            error: false,
-            desc: `${category} has been set to <#${channelId}>!`
-        };
 
     } catch (error) {
-        if (error.name === 'SequelizeUniqueConstraintError') {
-            return {
-                error: false,
-                desc: `${category} logging is already configured for this channel.`
-            }
-        }
         return {
             error: true,
             reason: error,
-            desc: "An unspecified error has occured. " + error.name
+            desc: "An unspecified error has occurred. " + error.name
         }
     }
 }
 
 const deleteModChannels = async function (interaction, category) {
-    const rowCount = await modChannels.destroy({
-        where: {
-            guildId: interaction.guildId,
-            category
-        }
+    return await deleteBulkConfig('/moderation/channels', {
+        guildId: interaction.guildId,
+        category
     });
-
-    if (!rowCount) {
-
-        return {
-            error: false,
-            desc: `${category} logging is not configured for this channel.`
-        }
-    }
-    return {
-        error: false,
-        desc: `${category} has been disabled for the channel: <#${interaction.channelId}>`
-    }
 }
 
 const queryModChannels = async function (interaction, category) {
-    const result = await modChannels.findOne({
-        where: {
-            guildId: interaction.guildId,
-            category
-        }
-    });
+    const config = await queryBulkConfig(interaction);
 
-    return result ? result.channelId : null;
+    return config.channels[category] ?? null;
 };
 
 module.exports = {

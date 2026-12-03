@@ -6,7 +6,7 @@ Version ID: 3.0
 
 const { SlashCommandBuilder } = require('discord.js');
 const { pageMenu } = require('#functions/discord/container/menus/pagination');
-const { addCommandsUsed } = require('#functions/discord/analytics/usageData');
+
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { listUnreadNotifs, listAllNotifs } = require('#functions/discord/notify/listNotifs');
 const { warning } = require('#config/discord/visual/botAssets');
@@ -51,7 +51,7 @@ module.exports = {
         ], true)
 
         // Add to analytics
-        await addCommandsUsed(interaction.user);
+
 
         // Get the notifications
         const fetchNotifs = async () => {
