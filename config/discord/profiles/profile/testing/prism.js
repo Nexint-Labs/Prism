@@ -27,6 +27,7 @@ module.exports = {
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.GuildModeration,
     ],
     partials: [ // Partial events the bot subscribes to
         Partials.Channel,

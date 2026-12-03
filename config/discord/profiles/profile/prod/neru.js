@@ -28,6 +28,7 @@ module.exports = {
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.GuildModeration,
     ],
     partials: [
         Partials.Channel,
