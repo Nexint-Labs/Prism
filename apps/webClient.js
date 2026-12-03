@@ -35,8 +35,6 @@ const updateBotStats = async function () {
         const { manager } = require("./discord.js");
 
         botStats = await getBotStats(manager);
-
-        log.info("Discord stats: " + botStats);
     } catch (error) {
         log.error("Failed to collect Discord statistics.", error);
         botStats = null;
