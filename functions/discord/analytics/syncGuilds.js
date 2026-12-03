@@ -4,70 +4,101 @@ const {
 
 const { log } = require("#functions/core/log.mjs");
 
-const syncGuilds = async function (manager) {
-    if (!manager) return false;
-    if (!manager.clusters.size) return false;
+const syncGuilds = async function (
+    botId, entries, observedAt
+) {
+    return await guildDB.transaction({
+        type: Transaction.TYPES.IMMEDIATE
+    }, async transaction => {
+        const existing = await guilds.findAll({
+            where: { botId },
+            transaction,
+            raw: true
+        });
 
-    const clusterCount = manager.clusters.size;
+        const existingGuilds = {};
+        const seenGuilds = {};
+        const records = [];
 
-    const observedAt = Date.now();
+        for (const guild of existing) {
+            existingGuilds[guild.guildId] = guild;
+        }
 
-    const results = await manager.broadcastEval(client => ({
-        ready: client.isReady(),
-        botId: client.user?.id,
+        for (const entry of entries) {
+            seenGuilds[entry.guildId] = true;
 
-        guilds: client.guilds.cache.map(guild => ({
-            guildId: guild.id,
-            name: guild.name,
-            icon: guild.icon ?? null,
-            memberCount: guild.memberCount ?? 0,
-            joinedAt: guild.joinedTimestamp ?? null
-        }))
-    }));
+            const previous = existingGuilds[entry.guildId];
 
-    if (!Array.isArray(results)) return false;
-    if (!results.length) return false;
-    if (results.length !== clusterCount) return false;
-    if (manager.clusters.size !== clusterCount) return false;
-
-    const botId = results[0].botId;
-
-    if (!botId) return false;
-
-    const guilds = [];
-    const seen = new Set();
-
-    for (const result of results) {
-        if (!result.ready) return false;
-        if (result.botId !== botId) return false;
-        if (!Array.isArray(result.guilds)) return false;
-
-        for (const guild of result.guilds) {
-            if (seen.has(guild.guildId)) {
-                return false;
+            if (
+                previous &&
+                Number(previous.lastSeen) >= observedAt
+            ) {
+                continue;
             }
 
-            seen.add(guild.guildId);
-            guilds.push(guild);
+            records.push({
+                botId,
+                guildId: entry.guildId,
+                name: entry.name,
+                icon: entry.icon ?? null,
+                memberCount: entry.memberCount,
+                joinedAt: entry.joinedAt ?? null,
+                leftAt: null,
+                lastSeen: observedAt,
+                active: true
+            });
         }
-    }
 
-    const result = await syncGuildDirectory(
-        botId,
-        guilds,
-        observedAt
-    );
+        if (records.length) {
+            await guilds.bulkCreate(records, {
+                updateOnDuplicate: [
+                    "name",
+                    "icon",
+                    "memberCount",
+                    "joinedAt",
+                    "leftAt",
+                    "lastSeen",
+                    "active",
+                    "updatedAt"
+                ],
+                transaction
+            });
+        }
 
-    if (result?.error !== false) {
-        log.warn("Could not synchronize guild directory.");
-        return false;
-    }
+        let reconciled = 0;
 
-    log.success(
-        `Synchronized ${guilds.length} guilds with NexAPI.`
-    );
+        for (const guild of existing) {
+            if (!guild.active) continue;
+            if (seenGuilds[guild.guildId]) continue;
 
-    return true;
+            if (
+                Number(guild.lastSeen) >= observedAt
+            ) {
+                continue;
+            }
+
+            await guilds.update({
+                active: false,
+                leftAt: observedAt,
+                lastSeen: observedAt
+            }, {
+                where: {
+                    botId,
+                    guildId: guild.guildId
+                },
+                transaction
+            });
+
+            reconciled += 1;
+        }
+
+        return {
+            botId,
+            synchronized: entries.length,
+            updated: records.length,
+            reconciled
+        };
+    });
 };
 
 module.exports = {
