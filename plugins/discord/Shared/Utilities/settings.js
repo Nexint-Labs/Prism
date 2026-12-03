@@ -1,0 +1,228 @@
+const { SlashCommandBuilder, MessageFlags } = require("discord.js");
+const { checkBlacklist } = require("#functions/discord/auth/checkBlacklist");
+const { replyContainer } = require("#functions/discord/container/replyContainer");
+
+const {
+    getSettingsDefinitions,
+    getUserSettings,
+    setUserSettings
+} = require("#functions/discord/settings/userSettings");
+
+module.exports = {
+    module: "shared",
+    cooldown: 5,
+
+    data: new SlashCommandBuilder()
+        .setName("settings")
+        .setDescription("Manage your personal settings.")
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName("view")
+                .setDescription("View your current settings.")
+        )
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName("set")
+                .setDescription("Change a setting.")
+                .addStringOption(option =>
+                    option
+                        .setName("setting")
+                        .setDescription("Setting to change.")
+                        .setAutocomplete(true)
+                        .setRequired(true)
+                )
+                .addStringOption(option =>
+                    option
+                        .setName("value")
+                        .setDescription("New value.")
+                        .setRequired(true)
+                )
+        ),
+
+    async autocomplete(interaction) {
+        const result = await getSettingsDefinitions();
+
+        if (result.error) {
+            return await interaction.respond([]);
+        }
+
+        const focused = interaction.options
+            .getFocused()
+            .toLowerCase();
+
+        const choices = [];
+
+        for (const key in result.content) {
+            const setting = result.content[key];
+
+            if (
+                key.toLowerCase().includes(focused) ||
+                setting.name.toLowerCase().includes(focused)
+            ) {
+                choices.push({
+                    name: setting.name,
+                    value: key
+                });
+            }
+        }
+
+        await interaction.respond(choices.slice(0, 25));
+    },
+
+    async execute(interaction) {
+        await interaction.deferReply({
+            flags: MessageFlags.Ephemeral
+        });
+
+        if (await checkBlacklist(interaction)) {
+            return;
+        }
+
+        const definitions = await getSettingsDefinitions();
+
+        if (definitions.error) {
+            return await replyContainer(
+                interaction,
+                "Settings Error",
+                [definitions.desc],
+                "warn"
+            );
+        }
+
+        const subcommand = interaction.options.getSubcommand();
+
+        if (subcommand === "view") {
+            const result = await getUserSettings(
+                interaction.user.id
+            );
+
+            if (result.error) {
+                return await replyContainer(
+                    interaction,
+                    "Settings Error",
+                    [result.desc],
+                    "warn"
+                );
+            }
+
+            const description = [];
+
+            for (const key in definitions.content) {
+                const setting = definitions.content[key];
+                let value = result.content[key];
+
+                if (setting.type === "boolean") {
+                    if (value) {
+                        value = "Enabled";
+                    } else {
+                        value = "Disabled";
+                    }
+                }
+
+                description.push(
+                    `**${setting.name}:** ${value}\n-# ${setting.desc}`
+                );
+            }
+
+            return await replyContainer(
+                interaction,
+                "Your Settings",
+                description,
+                "default",
+                null,
+                {
+                    advert: false
+                }
+            );
+        }
+
+        if (subcommand === "set") {
+            const key = interaction.options.getString("setting");
+            const setting = definitions.content[key];
+
+            if (!setting || !setting.type) {
+                return await replyContainer(
+                    interaction,
+                    "Settings Error",
+                    ["Unknown setting."],
+                    "warn"
+                );
+            }
+
+            let value = interaction.options.getString("value");
+
+            switch (setting.type) {
+                case "boolean":
+                    value = value.toLowerCase();
+
+                    if (value !== "true" && value !== "false") {
+                        return await replyContainer(
+                            interaction,
+                            "Settings Error",
+                            ["Value must be true or false."],
+                            "warn"
+                        );
+                    }
+
+                    value = value === "true";
+                    break;
+
+                case "number":
+                    value = Number(value);
+
+                    if (!Number.isFinite(value)) {
+                        return await replyContainer(
+                            interaction,
+                            "Settings Error",
+                            ["Value must be a valid number."],
+                            "warn"
+                        );
+                    }
+
+                    break;
+
+                case "string":
+                    break;
+
+                default:
+                    return await replyContainer(
+                        interaction,
+                        "Settings Error",
+                        ["Unsupported setting type."],
+                        "warn"
+                    );
+            }
+
+            const result = await setUserSettings(
+                interaction.user.id,
+                {
+                    [key]: value
+                }
+            );
+
+            if (result.error) {
+                return await replyContainer(
+                    interaction,
+                    "Settings Error",
+                    [result.desc],
+                    "warn",
+                    null,
+                    {
+                        advert: false
+                    }
+                );
+            }
+
+            return await replyContainer(
+                interaction,
+                "Settings Updated",
+                [`**${setting.name}** has been set to **${value}**.`],
+                "default",
+                null,
+                {
+                    advert: false
+                }
+            );
+        }
+    }
+};
