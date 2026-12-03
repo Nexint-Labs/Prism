@@ -1,7 +1,26 @@
 const { User, MessageFlags } = require("discord.js");
-const { notify } = require("#preload/db/funDBs");
+const { getUserSettings } = require("#functions/discord/settings/userSettings");
 const { createContainer, createAdvancedContainer } = require('#functions/discord/container/container');
 const { assertString } = require("#functions/discord/core/assert");
+
+/**
+ * can you DM?
+ * @param {User} user 
+ * @returns 
+ */
+const canDMNotify = async function (user) {
+    if (user.bot) {
+        return false;
+    }
+
+    const result = await getUserSettings(user.id);
+
+    if (result.error || !result.content) {
+        return false;
+    }
+
+    return result.content.dmNotify === true;
+};
 
 /**
  * DMNotify lol
@@ -45,13 +64,13 @@ const dmNotify = async function (user, description, thumbnail = null, override) 
         }
     )
     try {
-        const rowCount = await notify.findOne({ where: { userId: user.id } })
-        if (rowCount === null && !user.bot) {
+        if (await canDMNotify(user)) {
             await user.send({
                 components: [container],
                 flags: MessageFlags.IsComponentsV2,
             });
         }
+
         return 0;
     } catch (error) {
         return error;
@@ -117,13 +136,13 @@ const dmGifNotify = async function (user, description, url, shortURL, anime = nu
         copyright: provider === 'klipy'
     })
     try {
-        const rowCount = await notify.findOne({ where: { userId: user.id } })
-        if (rowCount === null && !user.bot) {
+        if (await canDMNotify(user)) {
             await user.send({
                 components: [container],
                 flags: MessageFlags.IsComponentsV2,
             });
         }
+
         return 0;
     } catch (error) {
         return error;
