@@ -22,7 +22,7 @@ const formatDuration = function (duration) {
 };
 
 const notify = async function (client, transition) {
-    if (!transition?.previous) return;
+    if (!transition) return;
 
     const { current } = transition;
 
