@@ -8,7 +8,18 @@ module.exports = {
 
     async execute(client) {
         if (!client) return;
-        
+
+        const guild = client.guilds.cache.get(guildId);
+
+        if (!guild) {
+            log.warn("Monitoring guild not found.");
+            return;
+        }
+
+        if (client.monitoringPresenceStarted) return;
+
+        client.monitoringPresenceStarted = true;
+
         client.on("presenceUpdate", async (oldPresence, newPresence) => {
             try {
                 if (newPresence.guild.id !== guildId) return;
@@ -36,5 +47,29 @@ module.exports = {
                 log.error("Presence monitoring failed.", error);
             }
         });
+
+        for (const bot of bots) {
+            const presence = guild.presences.cache.get(bot.id);
+
+            if (!presence) continue;
+
+            let status = "online";
+
+            if (presence.status === "offline") {
+                status = "offline";
+            }
+
+            const transition = recordStatus(
+                `discord:${bot.id}`,
+                bot.name,
+                status
+            );
+
+            await notify(client, transition).catch(error => {
+                log.error("Initial presence notification failed.", error);
+            });
+        }
+
+        log.success("Discord presence monitoring started.");
     }
 };
