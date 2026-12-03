@@ -20,19 +20,10 @@ const checkService = async function (service) {
             redirect: "follow"
         });
 
-        log.info(
-            `[Monitoring] ${service.name}: HTTP ${response.status}`
-        );
-
         await response.body?.cancel();
 
         return response.ok;
-    } catch (error) {
-        log.error(
-            `[Monitoring] ${service.name}: Request failed.`,
-            error
-        );
-
+    } catch {
         return false;
     }
 };
