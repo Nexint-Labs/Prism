@@ -17,7 +17,7 @@ const checkService = async function (service) {
         const response = await fetch(service.url, {
             signal: AbortSignal.timeout(timeout),
             cache: "no-store",
-            redirect: "error"
+            redirect: "follow"
         });
 
         await response.body?.cancel();

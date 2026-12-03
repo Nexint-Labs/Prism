@@ -47,11 +47,7 @@ module.exports = {
             url: "https://sono.nexint.ca"
         },
         {
-            name: "Nexint Website",
-            url: "https://nexint.org"
-        },
-        {
-            name: "Nexint Website",
+            name: "Main Nexint Website",
             url: "https://nexint.ca"
         },
     ]
