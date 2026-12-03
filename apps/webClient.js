@@ -24,7 +24,7 @@ let retryCount = 0;
 const updateBotStats = async function () {
     if (statsPending) return;
 
-    if (Date.now() - lastStatsAttempt < 60000) {
+    if (botStats && Date.now() - lastStatsAttempt < 60000) {
         return;
     }
 
@@ -32,10 +32,13 @@ const updateBotStats = async function () {
     lastStatsAttempt = Date.now();
 
     try {
-        const { manager } = require("../apps/discord.js");
+        const { manager } = require("./discord.js");
 
         botStats = await getBotStats(manager);
-    } catch {
+
+        log.info("Discord stats: " + botStats);
+    } catch (error) {
+        log.error("Failed to collect Discord statistics.", error);
         botStats = null;
     } finally {
         statsPending = false;
