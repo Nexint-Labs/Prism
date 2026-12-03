@@ -8,11 +8,40 @@ const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powe
 const WebSocket = require("ws");
 const delay = require("#functions/core/delay")
 const { spawn } = require("node:child_process");
+const {
+    getBotStats
+} = require("#functions/discord/analytics/botStats");
+
+let botStats = null;
+let statsPending = false;
+let lastStatsAttempt = 0;
 
 let socket = null;
 let reconnectTimer = null;
 let shuttingDown = false;
 let retryCount = 0;
+
+const updateBotStats = async function () {
+    if (statsPending) return;
+
+    if (botStats && Date.now() - lastStatsAttempt < 60000) {
+        return;
+    }
+
+    statsPending = true;
+    lastStatsAttempt = Date.now();
+
+    try {
+        const { manager } = require("./discord.js");
+
+        botStats = await getBotStats(manager);
+    } catch (error) {
+        log.error("Failed to collect Discord statistics.", error);
+        botStats = null;
+    } finally {
+        statsPending = false;
+    }
+};
 
 function connect() {
     if (shuttingDown) return;
@@ -28,6 +57,8 @@ function connect() {
     const sendHeartbeat = function () {
         if (ws.readyState !== WebSocket.OPEN) return;
 
+        void updateBotStats();
+
         const memory = process.memoryUsage();
 
         ws.send(JSON.stringify({
@@ -42,6 +73,8 @@ function connect() {
 
                 pid: process.pid,
                 uptime: process.uptime(),
+
+                discord: botStats,
 
                 memory: {
                     rss: memory.rss,
