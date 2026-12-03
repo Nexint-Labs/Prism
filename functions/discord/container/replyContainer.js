@@ -109,32 +109,71 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
  * @param {ContainerBuilder} container
  * @param {Boolean} ephemeral
  * @param {Boolean} checkNotif
+ * @param {Array} files
  */
-const handleContainer = async function (interaction, container, ephemeral, checkNotif) {
+const handleContainer = async function (interaction, container, ephemeral, checkNotif, files = []) {
+    const options = {
+        components: [container],
+        flags: MessageFlags.IsComponentsV2,
+        files
+    };
+
     if (interaction.deferred || interaction.replied) {
-        await interaction.editReply({
-            components: [container],
-            flags: MessageFlags.IsComponentsV2,
-        })
+        await interaction.editReply(options);
     } else {
         if (ephemeral) {
-            await interaction.reply({
-                components: [container],
-                flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral]
-            })
-        } else {
-            await interaction.reply({
-                components: [container],
-                flags: MessageFlags.IsComponentsV2,
-            })
+            options.flags = [
+                MessageFlags.IsComponentsV2,
+                MessageFlags.Ephemeral
+            ];
         }
+
+        await interaction.reply(options);
     }
+
     if (checkNotif) {
-        await followUpNotif(interaction); // Follow up reply
+        await followUpNotif(interaction);
     }
 }
 
+/**
+ * Reply using an advanced container.
+ * @param {import("discord.js").Interaction} interaction
+ * @param {Object} config
+ * @param {Array} files
+ * @param {Object} options
+ */
+const replyAdvancedContainer = async function (
+    interaction,
+    config,
+    files = [],
+    options = {}
+) {
+    assertObject(options, "Container Options");
+
+    const ephemeral = assertBoolean(
+        options.ephemeral ?? false,
+        "Reply Ephemeral"
+    );
+
+    const checkNotif = assertBoolean(
+        options.checkNotif ?? true,
+        "Reply Check Notifications"
+    );
+
+    const container = await createAdvancedContainer(config);
+
+    await handleContainer(
+        interaction,
+        container,
+        ephemeral,
+        checkNotif,
+        files
+    );
+};
+
 module.exports = {
     replyContainer,
-    replyGifContainer
-}
+    replyGifContainer,
+    replyAdvancedContainer
+};

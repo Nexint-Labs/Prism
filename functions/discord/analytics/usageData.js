@@ -1,3 +1,4 @@
+
 const { postAPI, queryAPI } = require("#functions/discord/api/fetch");
 const { log } = require("#functions/core/log.mjs");
 
@@ -51,8 +52,38 @@ const queryUser = async function (userId, botId = null, module = null) {
     });
 };
 
+/**
+ * Query historical analytics.
+ * @param {String} botId
+ * @param {String} module
+ * @param {String} period
+ */
+const queryUsageHistory = async function (
+    botId = null,
+    module = null,
+    period = "24h"
+) {
+    return await queryAPI("/analytics/history", {
+        botId,
+        module,
+        period
+    });
+};
+
+/**
+ * Query module analytics.
+ * @param {String} botId
+ */
+const queryModuleUsage = async function (botId = null) {
+    return await queryAPI("/analytics/modules", {
+        botId
+    });
+};
+
 module.exports = {
     addCommandsUsed,
     queryUsage,
-    queryUser
+    queryUser,
+    queryUsageHistory,
+    queryModuleUsage
 };
