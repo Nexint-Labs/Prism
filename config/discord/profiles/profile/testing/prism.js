@@ -40,6 +40,7 @@ module.exports = {
         "manager",
         // Neru Specific Tests
         "mod",
+        "actionv2",
         // Kanade specific tests
         /*"kanade",
         "silly",
