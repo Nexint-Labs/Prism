@@ -113,15 +113,9 @@ const deleteChatRevive = async function (interaction) {
 };
 
 const queryChatRevive = async function (interaction) {
-    const result = await queryAPI('/moderation/revive', {
-        guildId: interaction.guildId
-    });
+    const config = await queryBulkConfig(interaction);
 
-    if (result.error) {
-        throw new Error(result.desc);
-    }
-
-    return result.content;
+    return config.revive;
 };
 
 // Claim a revival through NexAPI.

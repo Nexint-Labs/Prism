@@ -4,6 +4,10 @@ const {
     postAPI,
     delAPI
 } = require("#functions/discord/api/fetch");
+const {
+    queryBulkConfig,
+    invalidateBulkConfig
+} = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
 
 const createJoinMessage = async function (interaction, channelId, message) {
     try {
@@ -56,16 +60,10 @@ const deleteJoinMessage = async function (interaction) {
 }
 
 const queryJoinMessage = async function (interaction) {
-    const result = await queryAPI('/moderation/join', {
-        guildId: interaction.guildId
-    });
+    const config = await queryBulkConfig(interaction);
 
-    if (result.error) {
-        throw new Error(result.desc);
-    }
-
-    return result.content;
-}
+    return config.join;
+};
 
 module.exports = {
     createJoinMessage,

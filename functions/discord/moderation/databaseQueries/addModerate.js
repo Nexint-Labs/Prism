@@ -3,6 +3,10 @@ const {
     postAPI,
     delAPI
 } = require("#functions/discord/api/fetch");
+const {
+    queryBulkConfig,
+    invalidateBulkConfig
+} = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
 
 const allowModeration = async function (interaction, category) {
     return await delAPI('/moderation/config', {
@@ -19,16 +23,9 @@ const denyModeration = async function (interaction, category) {
 };
 
 const queryModeration = async function (interaction, category) {
-    const result = await queryAPI('/moderation/config', {
-        guildId: interaction.guildId,
-        category,
-    });
+    const config = await queryBulkConfig(interaction);
 
-    if (result.error) {
-        throw new Error(result.desc);
-    }
-
-    return result.content;
+    return config.moderation[category] === true;
 };
 
 module.exports = {
