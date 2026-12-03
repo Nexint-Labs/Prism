@@ -31,7 +31,7 @@ module.exports = {
     ],
     partials: [ // Partial events the bot subscribes to
         Partials.Channel,
-        Partials.Message
+        Partials.Message,
     ],
 
     modules: [
