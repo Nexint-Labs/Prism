@@ -27,6 +27,7 @@ module.exports = {
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.GuildPresences,
     ],
     partials: [ // Partial events the bot subscribes to
         Partials.Channel,
@@ -37,5 +38,6 @@ module.exports = {
         "essential",
         "testing",
         "manager",
+        "monitoring",
     ]
 }
