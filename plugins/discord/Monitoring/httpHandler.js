@@ -65,6 +65,8 @@ module.exports = {
     module: "monitoring",
 
     async execute(client) {
+        if (!client) return;
+
         client.once("clientReady", () => {
             if (!client.guilds.cache.has(guildId)) return;
 
