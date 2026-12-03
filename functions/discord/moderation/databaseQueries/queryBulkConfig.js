@@ -1,4 +1,8 @@
-const { queryAPI } = require("#functions/discord/api/fetch");
+const {
+    queryAPI,
+    postAPI,
+    delAPI
+} = require("#functions/discord/api/fetch");
 
 // Moderation configuration cache.
 const configCache = {};
@@ -57,7 +61,29 @@ const invalidateBulkConfig = function (guildId) {
     delete pendingRequests[guildId];
 };
 
+const postBulkConfig = async function (endpoint, data) {
+    const result = await postAPI(endpoint, data);
+
+    if (!result.error) {
+        invalidateBulkConfig(data.guildId);
+    }
+
+    return result;
+};
+
+const deleteBulkConfig = async function (endpoint, data) {
+    const result = await delAPI(endpoint, data);
+
+    if (!result.error) {
+        invalidateBulkConfig(data.guildId);
+    }
+
+    return result;
+};
+
 module.exports = {
     queryBulkConfig,
-    invalidateBulkConfig
+    invalidateBulkConfig,
+    postBulkConfig,
+    deleteBulkConfig
 };

@@ -1,12 +1,8 @@
 const { PermissionFlagsBits } = require("discord.js");
 const {
-    queryAPI,
-    postAPI,
-    delAPI
-} = require("#functions/discord/api/fetch");
-const {
     queryBulkConfig,
-    invalidateBulkConfig
+    postBulkConfig,
+    deleteBulkConfig
 } = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
 
 const createJoinMessage = async function (interaction, channelId, message) {
@@ -38,7 +34,7 @@ const createJoinMessage = async function (interaction, channelId, message) {
         }
 
         // Create / update the channel through NexAPI.
-        return await postAPI('/moderation/join', {
+        return await postBulkConfig('/moderation/join', {
             guildId: interaction.guildId,
             channelId: channelId,
             message: message,
@@ -54,7 +50,7 @@ const createJoinMessage = async function (interaction, channelId, message) {
 }
 
 const deleteJoinMessage = async function (interaction) {
-    return await delAPI('/moderation/join', {
+    return await deleteBulkConfig('/moderation/join', {
         guildId: interaction.guildId
     });
 }

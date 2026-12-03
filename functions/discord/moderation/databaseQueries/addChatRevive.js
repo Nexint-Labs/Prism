@@ -1,10 +1,10 @@
 const { PermissionFlagsBits } = require('discord.js');
 const { calcDuration } = require('#functions/discord/helpers/calcDuration');
 const {
-    queryAPI,
-    postAPI,
-    delAPI
-} = require('#functions/discord/api/fetch');
+    queryBulkConfig,
+    postBulkConfig,
+    deleteBulkConfig
+} = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
 
 /**
  *
@@ -79,7 +79,7 @@ const createChatRevive = async function (
         }
 
         // Configure chat revival through NexAPI.
-        const result = await postAPI('/moderation/revive', {
+        const result = await postBulkConfig('/moderation/revive', {
             guildId: guild.id,
             channelId,
             roleId,
@@ -107,7 +107,7 @@ Cooldown: ${reviveTime}`
 };
 
 const deleteChatRevive = async function (interaction) {
-    return await delAPI('/moderation/revive', {
+    return await deleteBulkConfig('/moderation/revive', {
         guildId: interaction.guildId
     });
 };
@@ -120,7 +120,7 @@ const queryChatRevive = async function (interaction) {
 
 // Claim a revival through NexAPI.
 const claimChatRevive = async function (interaction) {
-    const result = await postAPI('/moderation/revive/claim', {
+    const result = await postBulkConfig('/moderation/revive/claim', {
         guildId: interaction.guildId,
         channelId: interaction.channelId
     });
