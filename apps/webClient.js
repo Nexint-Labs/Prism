@@ -11,10 +11,20 @@ const { spawn } = require("node:child_process");
 const {
     getBotStats
 } = require("#functions/discord/analytics/botStats");
+const {
+    syncGuilds
+} = require("#functions/discord/analytics/syncGuilds");
 
 let botStats = null;
 let statsPending = false;
 let lastStatsAttempt = 0;
+
+let guildSyncPending = false;
+let lastGuildSync = 0;
+let lastGuildSyncAttempt = 0;
+
+const guildSyncInterval = 300000;
+const guildSyncRetryInterval = 30000;
 
 let socket = null;
 let reconnectTimer = null;
@@ -43,6 +53,44 @@ const updateBotStats = async function () {
     }
 };
 
+const updateGuildDirectory = async function () {
+    if (shuttingDown) return;
+    if (guildSyncPending) return;
+
+    const now = Date.now();
+
+    if (now - lastGuildSync < guildSyncInterval) {
+        return;
+    }
+
+    if (
+        now - lastGuildSyncAttempt <
+        guildSyncRetryInterval
+    ) {
+        return;
+    }
+
+    guildSyncPending = true;
+    lastGuildSyncAttempt = now;
+
+    try {
+        const { manager } = require("./discord.js");
+
+        const success = await syncGuilds(manager);
+
+        if (success) {
+            lastGuildSync = Date.now();
+        }
+    } catch (error) {
+        log.error(
+            "Failed to synchronize guild directory.",
+            error
+        );
+    } finally {
+        guildSyncPending = false;
+    }
+};
+
 function connect() {
     if (shuttingDown) return;
 
@@ -58,6 +106,7 @@ function connect() {
         if (ws.readyState !== WebSocket.OPEN) return;
 
         void updateBotStats();
+        void updateGuildDirectory();
 
         const memory = process.memoryUsage();
 

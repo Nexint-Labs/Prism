@@ -9,12 +9,20 @@ const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
 
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const {
+    recordGuildJoin,
+    recordGuildLeave
+} = require("#functions/discord/analytics/guilds");
 
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const handleGuildCreate = async function (client, guild) {
 
     if (guild.name === undefined) return;
+
+    void recordGuildJoin(client, guild).catch(error => {
+        log.error("Could not record guild join.", error);
+    });
 
     const container = await createAdvancedContainer({
         color: "info",
@@ -29,6 +37,7 @@ const handleGuildCreate = async function (client, guild) {
     });
 
     const blacklisted = await blacklistServerCheck(guild.id);
+
     if (blacklisted) {
         await delay(1000);
         await guild.leave();
@@ -43,6 +52,7 @@ const handleGuildCreate = async function (client, guild) {
             });
         } else {
             const owner = await guild.fetchOwner();
+
             await owner.send({
                 components: [container],
                 flags: MessageFlags.IsComponentsV2
@@ -55,28 +65,40 @@ const handleGuildCreate = async function (client, guild) {
     if (inviteChannelID === undefined) return;
 
     try {
-        await sendMessage(inviteChannelID, `Joined a new guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`, client);
+        await sendMessage(
+            inviteChannelID,
+            `Joined a new guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`,
+            client
+        );
     } catch (error) {
         log.error("Could not send message", error);
     }
-}
+};
 
 const handleGuildDelete = async function (client, guild) {
+
+    void recordGuildLeave(client, guild).catch(error => {
+        log.error("Could not record guild leave.", error);
+    });
+
     if (guild.name === undefined) return;
     if (inviteChannelID === undefined) return;
 
     try {
-        await sendMessage(inviteChannelID, `Left guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`, client);
+        await sendMessage(
+            inviteChannelID,
+            `Left guild: ${guild.name} (ID: ${guild.id}) - Members: ${guild.memberCount}`,
+            client
+        );
     } catch (error) {
         log.error("Could not send message", error);
     }
-
-}
+};
 
 module.exports = {
     module: "essential",
+
     async execute(client) {
-        // Enforce client
         if (!client) {
             return;
         }
