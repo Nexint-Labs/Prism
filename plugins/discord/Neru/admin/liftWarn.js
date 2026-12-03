@@ -77,6 +77,7 @@ module.exports = {
 
         if (result.error) {
             await replyContainer(interaction, "Lift Warn", [`An error happened while trying to lift a warn for ${targetUser.username}.\nCase ID: #${caseId}\nError: ${result.desc}`], "warn");
+            return;
         } else {
             await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${targetUser.username}\nCase ID: #${caseId}.`], "info");
         }
