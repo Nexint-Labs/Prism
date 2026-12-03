@@ -2,7 +2,7 @@ const { getConfig } = require("#functions/core/getConfig");
 const { frameName, frameVer, frameID } = require("@nexint/lumina/framework");
 const { restart } = getConfig("core/core");
 const { appName, appVer } = getConfig("cosmetic/config");
-const { apiServer } = require("#config/discord/api/NexAPI");
+const { apiServer, apiToken } = require("#config/discord/api/NexAPI");
 const { log } = require("#functions/core/log.mjs");
 const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powerCycle");
 const WebSocket = require("ws");
@@ -17,12 +17,49 @@ let retryCount = 0;
 function connect() {
     if (shuttingDown) return;
 
-    socket = new WebSocket(apiServer);
+    socket = new WebSocket(apiServer, {
+        headers: {
+            Authorization: `Bearer ${apiToken}`
+        },
+        handshakeTimeout: 10000
+    });
     const ws = socket;
+
+    const sendHeartbeat = function () {
+        if (ws.readyState !== WebSocket.OPEN) return;
+
+        const memory = process.memoryUsage();
+
+        ws.send(JSON.stringify({
+            type: "heartbeat",
+            value: {
+                name: appName,
+                version: appVer,
+
+                framework: frameName,
+                frameworkVersion: frameVer,
+                frameworkID: frameID,
+
+                pid: process.pid,
+                uptime: process.uptime(),
+
+                memory: {
+                    rss: memory.rss,
+                    heapUsed: memory.heapUsed,
+                    heapTotal: memory.heapTotal,
+                    external: memory.external
+                }
+            }
+        }));
+    };
+
+    ws.on("ping", sendHeartbeat);
 
     ws.on("open", () => {
         retryCount = 0;
         log.event(`Connected to ${frameName} API.`);
+
+        sendHeartbeat();
     });
 
     ws.on("message", async (raw) => {
