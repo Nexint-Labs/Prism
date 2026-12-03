@@ -7,6 +7,8 @@ module.exports = {
     module: "monitoring",
 
     async execute(client) {
+        if (!client) return;
+        
         client.on("presenceUpdate", async (oldPresence, newPresence) => {
             try {
                 if (newPresence.guild.id !== guildId) return;
