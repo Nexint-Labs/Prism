@@ -7,6 +7,7 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { log } = require('#functions/core/log.mjs');
+const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
