@@ -44,7 +44,6 @@ module.exports = {
 
             const entries = interaction.client.helpMenu
                 .filter(entry => entry.module === module)
-                .sort((a, b) => a.content.localeCompare(b.content));
 
             for (const entry of entries) {
                 helpArray.push(entry.content);
