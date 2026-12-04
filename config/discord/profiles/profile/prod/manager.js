@@ -14,7 +14,7 @@ module.exports = {
     singular: "Stardust",
     plural: "Stardust",
     symbol: "✦",
-    defaultColor: 0x000000,
+    defaultColor: 0x8494AB,
     emoji,
 
     botActivity: "Managing Nexint!",

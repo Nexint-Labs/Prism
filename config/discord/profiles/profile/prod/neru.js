@@ -15,7 +15,7 @@ module.exports = {
     singular: "Baka",
     plural: "Bakas",
     symbol: "✦",
-    defaultColor: 0xFFFF00,
+    defaultColor: 0xDFC35A,
     emoji,
 
     botActivity: "Baka! | /help",

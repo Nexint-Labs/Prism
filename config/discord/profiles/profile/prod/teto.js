@@ -15,7 +15,7 @@ module.exports = {
     singular: "Baguette",
     plural: "Baguettes",
     symbol: "🥖",
-    defaultColor: 0xFF0000,
+    defaultColor: 0xE85D75,
     emoji,
 
     botActivity: "Teto-chan! | /help",

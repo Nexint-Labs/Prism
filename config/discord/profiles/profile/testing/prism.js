@@ -14,7 +14,7 @@ module.exports = {
     singular: "Stardust",
     plural: "Stardust",
     symbol: "✦",
-    defaultColor: 0x00FFFF,
+    defaultColor: 0xA78BDA,
     emoji,
 
     botActivity: "Thinking About You! | /help",
