@@ -14,7 +14,7 @@ module.exports = {
     singular: "Note",
     plural: "Notes",
     symbol: "✦",
-    defaultColor: 0xFFFFFF,
+    defaultColor: 0xD2D5E0,
     emoji,
 
     botActivity: "Composing | /help",

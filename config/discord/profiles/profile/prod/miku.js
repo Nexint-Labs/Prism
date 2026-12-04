@@ -15,7 +15,7 @@ module.exports = {
     singular: "Coin",
     plural: "Coins",
     symbol: "🪙",
-    defaultColor: 0x00FFFF,
+    defaultColor: 0x39C5BB,
     emoji,
 
     botActivity: "Miku~ | /help",
