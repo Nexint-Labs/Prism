@@ -16,7 +16,7 @@ module.exports = {
     module: "currency",
 
     helpMenu: [
-        `- /giveItem: Gives items to others!`
+        `- /give: Gives items to others!`
     ],
 
     cooldown: 5,

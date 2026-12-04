@@ -18,7 +18,7 @@ module.exports = {
     module: "shared",
 
     helpMenu: [
-        `- /viewnotif: Views your notifications!`,
+        `- /view-notif: Views your notifications!`,
     ],
 
     cooldown: 5,
