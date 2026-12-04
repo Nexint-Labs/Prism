@@ -50,7 +50,7 @@ module.exports = {
         if (await checkBlacklist(interaction)) {
             return;
         }
-        
+
         await loadAnim(interaction, [
             "Fetching Notifications...",
         ], true)
@@ -89,7 +89,7 @@ module.exports = {
             await replyContainer(
                 interaction,
                 "Notifications",
-                ["This Discord bot is not connected to the Nexint API.","Notifications are not available."],
+                ["This Discord bot is not connected to the Nexint API.", "Notifications are not available."],
                 "warn",
                 warning,
                 { checkNotif: false, advert: false }
@@ -105,7 +105,9 @@ module.exports = {
                 : "All Notifications:",
             items,
             null,
-            fetchNotifs
+            notifs === "unread"
+                ? async () => items
+                : fetchNotifs
         );
     }
 };
