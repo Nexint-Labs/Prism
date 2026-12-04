@@ -6,6 +6,11 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /config-gui: Configure the server with a GUI!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('config-gui')

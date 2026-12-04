@@ -7,6 +7,11 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { log } = require('#functions/core/log.mjs');
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /chat-revive: Revive chat.`
+    ],
+
     cooldown: 5,
 
     data: new SlashCommandBuilder()

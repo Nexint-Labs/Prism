@@ -2,6 +2,11 @@ const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 
 module.exports = {
     module: "testing",
+
+    helpMenu: [
+        `- /shardtest: Test what shards this bot is in.`
+    ],
+
     data: new SlashCommandBuilder()
         .setName('shardtest')
         .setDescription('Test shard command routing'),

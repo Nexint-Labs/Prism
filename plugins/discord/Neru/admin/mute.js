@@ -9,6 +9,11 @@ const { calcDuration } = require('#functions/discord/helpers/calcDuration');
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /mute: Mutes someone.`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('mute')

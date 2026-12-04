@@ -12,6 +12,11 @@ const { searchActionGif } = require('#functions/discord/api/gifs');
 
 module.exports = {
     module: "marry",
+
+    helpMenu: [
+        `- /marriage <args>: Manage your marriage!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('marriage')

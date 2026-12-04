@@ -9,10 +9,15 @@ const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /source: Source code for ${appName}!`,
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('source')
-        .setDescription(`Source code of ${appName}bot.`)
+        .setDescription(`Source code of ${appName}.`)
         .setIntegrationTypes([0, 1])
         .setContexts([0, 1, 2]),
     async execute(interaction) {

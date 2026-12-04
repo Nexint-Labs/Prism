@@ -7,6 +7,11 @@ const opts = { advert: false, checkNotif: false, ephemeral: true };
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-notif-add: Add notifications!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('nex-notif-add')

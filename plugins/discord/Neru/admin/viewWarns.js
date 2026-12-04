@@ -6,6 +6,11 @@ const { pageMenu } = require("#functions/discord/container/menus/pagination");
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /viewwarn: View warnings or cases for a user.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('viewwarn')

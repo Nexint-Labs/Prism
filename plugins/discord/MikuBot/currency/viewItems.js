@@ -15,6 +15,11 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /inv: View your (or anyone elses) inventory!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('inv')

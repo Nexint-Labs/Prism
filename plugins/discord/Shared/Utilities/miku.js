@@ -5,6 +5,11 @@ const { miku } = require('#config/discord/visual/botAssets');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /miku-bot: Advertisement for MikuBot!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('miku-bot')

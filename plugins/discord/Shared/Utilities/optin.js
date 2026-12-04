@@ -7,6 +7,11 @@ const { delAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /data-opt-in: Opt in to data tracking!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('data-opt-in')

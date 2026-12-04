@@ -5,6 +5,11 @@ const { miku } = require('#config/discord/visual/botAssets');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /teto-bot: Advertisement for TetoBot!`,
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('teto-bot')

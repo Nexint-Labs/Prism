@@ -8,6 +8,11 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 
 module.exports = {
     module: "sekai",
+
+    helpMenu: [
+        `- /tierlb: Tiering leaderboard for Project Sekai.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('tierlb')

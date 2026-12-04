@@ -7,6 +7,12 @@ const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /updatelog: Update log! (Deprecated in favor of notifications)`,
+		"-# This should really be deleted someday..."
+    ],
+
 	cooldown: 3,
 	data: new SlashCommandBuilder()
 		.setName('updatelog')

@@ -18,6 +18,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /blackjack: GAMBLE FOR ${prefix(0, true, false)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('blackjack')

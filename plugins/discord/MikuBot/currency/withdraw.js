@@ -13,6 +13,11 @@ const { pluralValues, prefix } = require('#functions/discord/core/pluralValues')
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /withdraw: Withdraw some (or all of your) ${prefix(1)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('withdraw')

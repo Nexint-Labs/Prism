@@ -31,6 +31,11 @@ const actions = {
 
 module.exports = {
     module: "teto",
+
+    helpMenu: [
+        `- /action <args>: Perform an action. (Deprecated).`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('action')

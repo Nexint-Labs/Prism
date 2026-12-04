@@ -7,6 +7,11 @@ const opts = { advert: false, checkNotif: false, ephemeral: true };
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-advert-add: Creates advertisements!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('nex-advert-add')

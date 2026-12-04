@@ -5,6 +5,11 @@ const opts = { advert: false, checkNotif: false, ephemeral: true };
 const { queryAPI } = require('#functions/discord/api/fetch');
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-optout-check: Check opt out status of others!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder().setName('nex-optout-check').setDescription('Inspect NexAPI opt-out state for a user pair.')
         .addStringOption(option => option.setName('first-id').setDescription('First user ID').setRequired(true))

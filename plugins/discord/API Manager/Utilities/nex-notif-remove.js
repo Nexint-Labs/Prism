@@ -6,6 +6,11 @@ const { delAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-notif-remove: Remove notifications!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder().setName('nex-notif-remove').setDescription('Remove a developer notification from NexAPI.')
         .addIntegerOption(option => option.setName('id').setDescription('Developer notification ID').setMinValue(1).setRequired(true))

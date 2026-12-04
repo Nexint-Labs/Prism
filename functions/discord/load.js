@@ -79,6 +79,7 @@ const loadCommands = async function (dir, client) {
     client.cooldowns = new Collection();
     client.commands = new Collection();
     client.activeModules = [];
+    client.helpMenu = [];
 
     const files = fs.readdirSync(path.join(process.cwd(), dir), { recursive: true });
     let count = 0;
@@ -97,6 +98,15 @@ const loadCommands = async function (dir, client) {
 
                 if ('ready' in plugin) {
                     await plugin.ready();
+                }
+
+                if ('helpMenu' in plugin) {
+                    for(let i = 0; i < plugin.helpMenu.length; i++){
+                        client.helpMenu.push({
+                            module: plugin.module,
+                            content: plugin.helpMenu[i]
+                        })
+                    }
                 }
 
                 if ('data' in plugin && 'execute' in plugin) {

@@ -5,6 +5,11 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
     module: "fun",
+
+    helpMenu: [
+        `- /minori: Minori spelling mistake..`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('minori')

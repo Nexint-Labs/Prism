@@ -14,6 +14,11 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
 	module: "currency",
+
+    helpMenu: [
+        `- /profile: Views anyones eco profile!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('profile')

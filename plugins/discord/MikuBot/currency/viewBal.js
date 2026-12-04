@@ -15,6 +15,11 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /bal: View your (or anyone elses) ${prefix(0)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('bal')

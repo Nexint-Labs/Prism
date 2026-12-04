@@ -15,6 +15,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /rob: Rob someone of ${prefix(0, true, false)}!`
+    ],
+
 	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('rob')

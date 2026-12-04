@@ -771,6 +771,10 @@ module.exports = {
     module: "shared",
     cooldown: 5,
 
+    helpMenu: [
+        `- /info: Information about this bot!`
+    ],
+
     data: new SlashCommandBuilder()
         .setName("info")
         .setDescription(`Info about ${appName}bot!`)

@@ -15,6 +15,11 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        "- /apply: Apply to a job!"
+    ],
+
     cooldown: 30,
     data: new SlashCommandBuilder()
         .setName('apply')

@@ -8,6 +8,11 @@ const { queryAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /lootbox: View lootbox odds!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('lootbox')

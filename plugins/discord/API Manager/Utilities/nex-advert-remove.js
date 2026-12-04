@@ -5,6 +5,11 @@ const opts = { advert: false, checkNotif: false, ephemeral: true };
 const { delAPI } = require('#functions/discord/api/fetch');
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-advert-remove: Removes advertisements!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder().setName('nex-advert-remove').setDescription('Remove an advertisement from NexAPI.')
         .addStringOption(option => option.setName('text').setDescription('Exact advertisement text').setRequired(true))

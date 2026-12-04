@@ -601,6 +601,11 @@ registerActions(data, actions);
 
 module.exports = {
     module: "gifsv2",
+
+    helpMenu: [
+        `- /gif <args>: Pulls a gif with arguments!`
+    ],
+
     cooldown: 5,
     data,
 

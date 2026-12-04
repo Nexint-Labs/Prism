@@ -12,6 +12,10 @@ module.exports = {
     module: "shared",
     cooldown: 5,
 
+    helpMenu: [
+        `- /settings <args>: Your settings!!`
+    ],
+
     data: new SlashCommandBuilder()
         .setName("settings")
         .setDescription("Manage your personal settings.")

@@ -5,6 +5,10 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-blacklist-id: Blacklist someone by ID!"
+    ],
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('nex-blacklist-id')

@@ -7,9 +7,15 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { log } = require('#functions/core/log.mjs');
+const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /rob-toggle: Opt out of getting your ${prefix(0, true, false)} stolen!`
+    ],
+
 	cooldown: 86400,
 	data: new SlashCommandBuilder()
 		.setName('rob-toggle')

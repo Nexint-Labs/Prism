@@ -9,6 +9,11 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 
 module.exports = {
 	module: "shared",
+
+    helpMenu: [
+        `- /userinfo: Info about a specific Discord user!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('userinfo')

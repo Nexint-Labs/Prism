@@ -6,6 +6,11 @@ const { getAPI } = require('#functions/discord/api/fetch');
 const { simpleMenu } = require('#functions/discord/container/menus/pageHandler');
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-advert-list: Lists advertisements!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder().setName('nex-advert-list').setDescription('List NexAPI advertisements.')
         .setIntegrationTypes([0, 1]).setContexts([0, 1, 2]),

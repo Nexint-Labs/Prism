@@ -14,10 +14,15 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /give: Gives items to others!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('give')
-        .setDescription('Gives an item to someone! (WIP)')
+        .setDescription('Gives an item to someone!')
         .addUserOption(option =>
             option
                 .setName('user')

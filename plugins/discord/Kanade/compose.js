@@ -7,6 +7,11 @@ const { getBeat, getKey, getProgression } = require('#functions/discord/compose/
 
 module.exports = {
     module: "kanade",
+
+    helpMenu: [
+        "- /compose: Compose to the beat!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('compose')

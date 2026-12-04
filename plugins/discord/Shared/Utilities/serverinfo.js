@@ -6,6 +6,12 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /serverinfo: Information about the server!`,
+		"-# This should really be under testing, should it... I'm lazy though."
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('serverinfo')

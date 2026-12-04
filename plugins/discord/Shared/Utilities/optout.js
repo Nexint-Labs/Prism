@@ -11,6 +11,11 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /data-opt-out: Opt out to data tracking!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('data-opt-out')

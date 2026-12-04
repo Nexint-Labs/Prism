@@ -16,6 +16,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /view-notif: Views your notifications!`,
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('view-notif')
