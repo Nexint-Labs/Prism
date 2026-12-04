@@ -1,7 +1,11 @@
 const { getConfig } = require("#functions/core/getConfig");
 const { frameName, frameVer, frameID } = require("@nexint/lumina/framework");
 const { restart } = getConfig("core/core");
-const { appName, appVer } = getConfig("cosmetic/config");
+const {
+    appName,
+    appVer,
+    defaultColor
+} = getConfig("cosmetic/config");
 const { apiServer, apiToken } = require("#config/discord/api/NexAPI");
 const { log } = require("#functions/core/log.mjs");
 const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powerCycle");
@@ -14,6 +18,16 @@ const {
 const {
     syncGuilds
 } = require("#functions/discord/analytics/syncGuilds");
+
+let color = null;
+
+if (
+    Number.isInteger(defaultColor) &&
+    defaultColor >= 0 &&
+    defaultColor <= 0xFFFFFF
+) {
+    color = "#" + defaultColor.toString(16).padStart(6, "0");
+}
 
 let botStats = null;
 let statsPending = false;
@@ -115,6 +129,7 @@ function connect() {
             value: {
                 name: appName,
                 version: appVer,
+                color,
 
                 framework: frameName,
                 frameworkVersion: frameVer,
