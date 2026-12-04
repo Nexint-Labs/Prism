@@ -4,6 +4,11 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /bypass <args>: Deprecated command.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('bypass')

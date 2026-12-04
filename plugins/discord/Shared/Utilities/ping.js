@@ -8,6 +8,12 @@ const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /ping: Ping pong check the shard ping!`,
+		"-# This should really be under testing, should it... I'm lazy though."
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('ping')

@@ -36,6 +36,10 @@ function classify(result) {
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-api-status: Gets the API status!"
+    ],
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('nex-api-status')

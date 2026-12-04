@@ -14,6 +14,11 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /beg: Beg to gain ${prefix(0, true, false)}.`
+    ],
+
 	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('beg')

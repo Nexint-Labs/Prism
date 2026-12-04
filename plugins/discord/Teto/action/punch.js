@@ -13,6 +13,11 @@ const { pluralValues } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "teto",
+
+    helpMenu: [
+        `- /punch: Punches someone!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('punch')

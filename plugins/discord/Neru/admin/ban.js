@@ -8,6 +8,11 @@ const { createModerationCase } = require('#functions/discord/moderation/database
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /ban: Bans someone.`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('ban')

@@ -5,6 +5,11 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
     module: "silly",
+
+    helpMenu: [
+        "- /mizuover: It's over."
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('mizuover')

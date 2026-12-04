@@ -3,6 +3,11 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /gospel: The Christian Gospel!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
 		.setName('gospel')

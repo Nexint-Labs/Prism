@@ -4,11 +4,16 @@ const { modules } = require('#config/discord/modules');
 
 module.exports = {
     module: "testing",
+
+    helpMenu: [
+        `- /modules: View all loaded modules for this bot.`
+    ],
+
     cooldown: 5,
 
     data: new SlashCommandBuilder()
         .setName('modules')
-        .setDescription('View all loaded Prism modules'),
+        .setDescription('View all loaded modules'),
 
     async execute(interaction) {
         const response = await interaction.deferReply({

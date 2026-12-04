@@ -16,6 +16,11 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /coinflip: GAMBLE FOR ${prefix(0, true, false)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('coinflip')

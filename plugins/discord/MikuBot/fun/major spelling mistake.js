@@ -5,6 +5,11 @@ const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 
 module.exports = {
     module: "fun",
+
+    helpMenu: [
+        `- /major: MAJOR SPELLING MISETAKE.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('major')

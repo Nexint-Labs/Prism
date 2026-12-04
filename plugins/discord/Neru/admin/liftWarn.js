@@ -8,6 +8,11 @@ const { queryModerationCases, liftModerationCase } = require('#functions/discord
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /liftwarn: Lifts a warning.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('liftwarn')

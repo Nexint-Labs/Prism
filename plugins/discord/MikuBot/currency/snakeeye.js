@@ -17,6 +17,11 @@ const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /snakeeye: GAMBLE FOR ${prefix(0, true, false)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('snakeeye')

@@ -5,6 +5,11 @@ const { appName } = getConfig("cosmetic/config");
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /credits: Credits for this bot!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
 		.setName('credits')

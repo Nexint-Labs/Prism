@@ -82,6 +82,11 @@ const ready = function () {
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /config <args>: Configure the server.`
+    ],
+
     cooldown: 5,
     data,
     ready,

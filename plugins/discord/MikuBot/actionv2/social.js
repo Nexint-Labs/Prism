@@ -80,6 +80,11 @@ registerActions(data, actions);
 
 module.exports = {
     module: "actionv2",
+
+    helpMenu: [
+        "- /social <args>: Express yourself on Discord!"
+    ],
+
     cooldown: 5,
     data,
 

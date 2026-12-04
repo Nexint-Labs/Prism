@@ -6,6 +6,11 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-viewlist: Views the blacklist!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('nex-viewlist')

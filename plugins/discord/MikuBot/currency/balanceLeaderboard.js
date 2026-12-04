@@ -11,6 +11,10 @@ module.exports = {
     module: "currency",
 	cooldown: 5,
 
+    helpMenu: [
+        "- /top: Views the top leaderboard balance!"
+    ],
+
 	data: new SlashCommandBuilder()
 		.setName('top')
 		.setDescription(`Views the leaderboard of the top people on economy.`)

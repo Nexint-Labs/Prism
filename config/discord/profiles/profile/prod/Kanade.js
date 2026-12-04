@@ -1,16 +1,16 @@
 const { ActivityType, GatewayIntentBits, Partials } = require("discord.js")
 
 const emoji = {
-    typeEmoji: "<a:typing1461349746945032276:1461349746945032276>", // Typing PFP
-    loadEmoji: "<a:loading_rainbow:1569488976904200292>", // Loading PFP
-    pfpEmoji: "<:Prism_PFP:1569591280542158898>" // Emoji representation of the bots PFP
+    typeEmoji: "<a:typing:1578213626853073046>", // Typing PFP
+    loadEmoji: "<a:loading_rainbow:1578213376956440736>", // Loading PFP
+    pfpEmoji: "<:kanadepfp:1578213327065186457>" // Emoji representation of the bots PFP
 }
 
 module.exports = {
     moduleName: "kanade", // This has to be lowercase.
     appName: "Kanade", // Plugin Name lol
     appVer: "0.0.1-dev",
-    pluginFile: "Prism_PFP.webp",
+    pluginFile: "kanade pfp.jpg",
     singular: "Note",
     plural: "Notes",
     symbol: "✦",

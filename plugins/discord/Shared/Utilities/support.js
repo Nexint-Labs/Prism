@@ -3,6 +3,11 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 
 module.exports = {
     module: "shared",
+
+    helpMenu: [
+        `- /support: Join our Discord for support!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
 		.setName('support')

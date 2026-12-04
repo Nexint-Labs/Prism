@@ -14,6 +14,11 @@ const { pluralValues } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
     module: "teto",
+
+    helpMenu: [
+        `- /kill: Death command - not serious`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('kill')

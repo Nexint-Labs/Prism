@@ -7,6 +7,11 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 
 module.exports = {
     module: "manager",
+
+    helpMenu: [
+        "- /nex-notif-list: List notifications!"
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder().setName('nex-notif-list').setDescription('List NexAPI developer notifications.')
         .setIntegrationTypes([0, 1]).setContexts([0, 1, 2]),

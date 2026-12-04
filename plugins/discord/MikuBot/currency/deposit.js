@@ -13,6 +13,11 @@ const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /deposit: Deposit your ${prefix(0, true, false)}!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('deposit')

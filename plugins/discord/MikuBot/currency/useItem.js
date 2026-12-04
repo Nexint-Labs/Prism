@@ -15,6 +15,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /use: Use your items!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('use')

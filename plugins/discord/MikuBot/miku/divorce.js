@@ -16,6 +16,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "marry",
+
+    helpMenu: [
+        `- /divorce: Break off your marriage.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('divorce')

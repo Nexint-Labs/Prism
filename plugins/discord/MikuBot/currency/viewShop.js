@@ -14,10 +14,15 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /shop: View or buy items!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('shop')
-        .setDescription('View the items on the shop! (Version 2)')
+        .setDescription('View the items on the shop!')
         .addIntegerOption(option =>
             option
                 .setName('qty')

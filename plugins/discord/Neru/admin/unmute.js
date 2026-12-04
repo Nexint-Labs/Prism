@@ -8,6 +8,11 @@ const { createModerationCase } = require("#functions/discord/moderation/database
 
 module.exports = {
     module: "mod",
+
+    helpMenu: [
+        `- /unmute: Removes timeouts.`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName("unmute")

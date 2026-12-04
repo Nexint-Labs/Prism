@@ -13,6 +13,11 @@ const { simpleMenu } = require('#functions/discord/container/menus/pageHandler')
 
 module.exports = {
     module: "marry",
+
+    helpMenu: [
+        `- /propose <args>: Manage your proposals!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('propose')

@@ -9,6 +9,11 @@ const { warning } = require('#config/discord/visual/botAssets');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /multipliers: View multipliers!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('multipliers')

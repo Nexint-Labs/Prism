@@ -8,6 +8,11 @@ const delay = require('#functions/core/delay');
 
 module.exports = {
     module: "fun",
+
+    helpMenu: [
+        `- /8ball: Totally legit 8ball.`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('8ball')

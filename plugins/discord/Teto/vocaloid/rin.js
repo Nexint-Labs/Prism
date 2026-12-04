@@ -18,6 +18,11 @@ const searchTerm = `${fullName} vocaloid`;
 
 module.exports = {
     module: "teto",
+
+    helpMenu: [
+        `- /${name}: ${capsName} gif!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName(name)

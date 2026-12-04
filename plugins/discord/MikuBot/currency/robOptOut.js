@@ -10,6 +10,11 @@ const { log } = require('#functions/core/log.mjs');
 
 module.exports = {
     module: "currency",
+
+    helpMenu: [
+        `- /rob-toggle: Opt out of getting your ${prefix(0, true, false)} stolen!`
+    ],
+
 	cooldown: 86400,
 	data: new SlashCommandBuilder()
 		.setName('rob-toggle')

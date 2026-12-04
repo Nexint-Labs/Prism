@@ -183,6 +183,11 @@ function recordUsage(interaction) {
 
 module.exports = {
     module: "voca",
+
+    helpMenu: [
+        `- /song <args>: Discover music from the most talented creators!`
+    ],
+
     cooldown: 5,
     data,
 

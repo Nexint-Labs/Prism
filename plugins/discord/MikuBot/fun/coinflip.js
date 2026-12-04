@@ -7,6 +7,11 @@ const delay = require('#functions/core/delay');
 
 module.exports = {
     module: "fun",
+
+    helpMenu: [
+        `- /cf: Coinflip without any stakes!`
+    ],
+
 	cooldown: 5,
 	data: new SlashCommandBuilder()
 		.setName('cf')

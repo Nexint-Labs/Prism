@@ -5,6 +5,11 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 
 module.exports = {
     module: "fun",
+
+    helpMenu: [
+        `- /tsundere: Baka!`
+    ],
+
     cooldown: 5,
     data: new SlashCommandBuilder()
         .setName('tsundere')
