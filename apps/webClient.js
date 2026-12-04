@@ -5,9 +5,7 @@ const {
     appName,
     appVer
 } = getConfig("cosmetic/config");
-const {
-    defaultColor
-} = getConfig("core/core");
+const { defaultColor } = require("#config/discord/core/colors");
 const { apiServer, apiToken } = require("#config/discord/api/NexAPI");
 const { log } = require("#functions/core/log.mjs");
 const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powerCycle");
