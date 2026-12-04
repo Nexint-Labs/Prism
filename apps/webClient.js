@@ -3,9 +3,11 @@ const { frameName, frameVer, frameID } = require("@nexint/lumina/framework");
 const { restart } = getConfig("core/core");
 const {
     appName,
-    appVer,
-    defaultColor
+    appVer
 } = getConfig("cosmetic/config");
+const {
+    defaultColor
+} = getConfig("core/core");
 const { apiServer, apiToken } = require("#config/discord/api/NexAPI");
 const { log } = require("#functions/core/log.mjs");
 const { gracefulShutdown, refreshCycle, reload } = require("#functions/core/powerCycle");
