@@ -24,7 +24,7 @@ const buildMsgArray = function (page, msgArray, noResultArray, compressed) {
             msg.push(msgArray[i]);
         }
     }
-    msgString.trim();
+    msgString = msgString.trim();
     if (compressed) {
         msg.push(msgString)
     }
