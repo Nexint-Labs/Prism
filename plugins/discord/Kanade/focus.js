@@ -2,6 +2,9 @@ const { SlashCommandBuilder } = require('discord.js');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { calcDuration } = require('#functions/discord/helpers/calcDuration');
+const delay = require('@nexint/lumina/core/delay');
+const { dmNotify } = require('#functions/discord/notify/dmNotify');
+const { pfp } = require('#config/discord/visual/botAssets');
 
 
 module.exports = {
@@ -56,11 +59,22 @@ module.exports = {
             "Focus",
             [
                 "Lock in twin.",
-                `Focus till: <t:${Math.floor((Date.now() + duration) / 1000)}:R>`
+                `Your focus session ends <t:${Math.floor((Date.now() + duration) / 1000)}:R>.`
             ],
             "default",
             null,
             { ephemeral: false }
+        )
+
+        await delay(duration);
+        
+        await dmNotify(
+            interaction.user,
+            [
+                "Your focus session has ended.",
+                "Thank you for using Kanade."
+            ],
+            pfp
         )
     },
 };
