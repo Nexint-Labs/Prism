@@ -39,16 +39,18 @@ module.exports = {
         "essential",
         "shared",
         "testing",
-        "manager",
+        // "manager",
         // Neru Specific Tests
+        /*
         "mod",
         "actionv2",
+        */
         // Kanade specific tests
-        /*"kanade",
+        "kanade",
         "silly",
         "sekai",
         "marry",
         "gifsv2",
-        "voca",*/
+        "voca",
     ]
 }
