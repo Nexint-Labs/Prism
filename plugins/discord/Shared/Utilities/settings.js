@@ -41,7 +41,9 @@ module.exports = {
                         .setDescription("New value.")
                         .setRequired(true)
                 )
-        ),
+        )
+		.setIntegrationTypes([0, 1])
+		.setContexts([0, 1, 2]),
 
     async autocomplete(interaction) {
         const result = await getSettingsDefinitions();
