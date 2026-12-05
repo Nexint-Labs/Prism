@@ -60,14 +60,14 @@ module.exports = {
             "Focus",
             [
                 "Lock in twin.",
-                `Your focus session ends <t:${Math.floor((Date.now() + duration) / 1000)}:R>.`
+                `Your focus session ends <t:${Math.floor((Date.now() + duration * 1000) / 1000)}:R>.`
             ],
             "default",
             null,
             { ephemeral: false }
         )
 
-        await delay(duration);
+        await delay(duration * 1000);
 
         const result = await dmNotify(
             interaction.user,
