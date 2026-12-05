@@ -1,6 +1,7 @@
 const { getAPI } = require('#functions/discord/api/fetch');
 const { delay, advertChance } = require('#config/discord/api/NexAPI');
 const { log } = require('#functions/core/log.mjs');
+const { profile } = require('#config/discord/profiles/index');
 
 let adverts = null;
 let date = Math.floor(Date.now() / 1000);
@@ -11,6 +12,8 @@ let date = Math.floor(Date.now() / 1000);
  */
 const getAdvert = async function () {
     let advertisement = "";
+    
+    if (profile.api === false) return "";
 
     // cached advertisement data
     // this limits the API requests to MAX once every 5 minutes

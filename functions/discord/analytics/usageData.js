@@ -1,6 +1,7 @@
 
 const { postAPI, queryAPI } = require("#functions/discord/api/fetch");
 const { log } = require("#functions/core/log.mjs");
+const { profile } = require("#config/discord/profiles/index");
 
 /**
  * Add commands used.
@@ -13,6 +14,7 @@ const addCommandsUsed = async function (
     duration = null,
     failed = false
 ) {
+    if (profile.api === false) return;
     try {
         const result = await postAPI("/analytics/usage", {
             botId: interaction.client.user.id,

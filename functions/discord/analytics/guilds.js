@@ -1,5 +1,6 @@
 const { postAPI } = require("#functions/discord/api/fetch");
 const { log } = require("#functions/core/log.mjs");
+const { profile } = require("#config/discord/profiles/index");
 
 const formatGuild = function (guild) {
     return {
@@ -12,6 +13,8 @@ const formatGuild = function (guild) {
 };
 
 const recordGuildJoin = async function (client, guild) {
+    
+    if (profile.api === false) return;
     const result = await postAPI("/guilds/join", {
         botId: client.user.id,
         observedAt: Date.now(),
@@ -26,6 +29,8 @@ const recordGuildJoin = async function (client, guild) {
 };
 
 const recordGuildLeave = async function (client, guild) {
+    
+    if (profile.api === false) return;
     const result = await postAPI("/guilds/leave", {
         botId: client.user.id,
         observedAt: Date.now(),

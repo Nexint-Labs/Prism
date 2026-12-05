@@ -34,6 +34,9 @@ module.exports = {
         Partials.Message,
     ],
 
+    // API access?
+    api: false, // Whether or not the bot should use the Decentralised API
+
     modules: [
         "essential",
         "testing",
