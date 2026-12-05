@@ -75,7 +75,8 @@ module.exports = {
                 "Your focus session has ended.",
                 "Thank you for using Kanade."
             ],
-            pfp
+            pfp,
+            false
         )
         if (result !== 0 && result.rawError.message != "Cannot send messages to this user") {
             log.error("An error has occured", result)
