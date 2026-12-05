@@ -72,8 +72,7 @@ module.exports = {
         const result = await dmNotify(
             interaction.user,
             [
-                "Your focus session has ended.",
-                "Thank you for using Kanade."
+                "Your focus session has ended.\n\nThank you for using Kanade."
             ],
             pfp,
             false
