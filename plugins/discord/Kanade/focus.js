@@ -56,7 +56,7 @@ module.exports = {
             "Focus",
             [
                 "Lock in twin.",
-                `Focus till: <t:${Math.floor(Date.now() + duration)}:R>`
+                `Focus till: <t:${Math.floor((Date.now() + duration) / 1000)}:R>`
             ],
             "default",
             null,
