@@ -10,11 +10,11 @@ const { loadAnim } = require('#functions/discord/helpers/load');
 
 // Name
 // Configured at the top lol
-const capsName = "Kanade";
-const fullName = "Yoisaki Kanade"
+const capsName = "Mafuyu";
+const fullName = "Asahina Mafuyu"
 const name = capsName.toLowerCase();
 const pluralName = `a ${capsName}`;
-const searchTerm = `${fullName} kanade`;
+const searchTerm = `${fullName} pjsk`;
 
 module.exports = {
     module: "kanade",
