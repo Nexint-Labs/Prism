@@ -14,7 +14,7 @@ const host = baseURL + endpoint + key
 module.exports = {
     pfp: {
         desc: `${appName}bot PFP`,
-        url: `${host}${pluginFile}${modifiers}`,
+        url: `${host}${encodeURIComponent(pluginFile)}${modifiers}`,
     },
     warning: {
         desc: `Warning`,
