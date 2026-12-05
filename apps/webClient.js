@@ -18,6 +18,7 @@ const {
 const {
     syncGuilds
 } = require("#functions/discord/analytics/syncGuilds");
+const { profile } = require("#config/discord/profiles/index");
 
 let color = null;
 
@@ -251,6 +252,8 @@ module.exports = {
     },
 
     async execute() {
+        if (profile.api === false) return;
+
         shuttingDown = false;
         connect();
     },

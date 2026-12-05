@@ -4,6 +4,7 @@ const { pfp } = require("#config/discord/visual/botAssets");
 const { notifChance } = require("#config/discord/api/NexAPI");
 const { queryAPI } = require("../api/fetch");
 const { listUnreadNotifs } = require("./listNotifs");
+const { profile } = require("#config/discord/profiles/index");
 
 /**
  * Creates a follow up notification
@@ -11,6 +12,8 @@ const { listUnreadNotifs } = require("./listNotifs");
  * @returns {String}
  */
 const followUpNotif = async function (interaction) {
+    
+    if (profile.api === false) return;
 
     //if (Math.random() >= notifChance) return;
 

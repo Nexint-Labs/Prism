@@ -6,6 +6,7 @@ const { devName } = getConfig("core/core");
 const { warning } = require('#config/discord/visual/botAssets');
 const { getAPI } = require('#functions/discord/api/fetch');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
+const { profile } = require('#config/discord/profiles/index');
 
 /**
  * Are you blacklisted?
@@ -13,6 +14,8 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
  * @returns 
  */
 const isBlacklisted = async function (id) {
+
+    if (profile.api === false) return false;
     const activeServer = apiServer;
 
     if ((blacklist === null || Math.floor(Date.now() / 1000) > Number(date) + delay) && (activeServer != null && activeServer != "")) {
