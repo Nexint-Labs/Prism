@@ -5,6 +5,7 @@ const { calcDuration } = require('#functions/discord/helpers/calcDuration');
 const delay = require('@nexint/lumina/core/delay');
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { pfp } = require('#config/discord/visual/botAssets');
+const { log } = require('@nexint/lumina/core/log.mjs');
 
 
 module.exports = {
@@ -67,8 +68,8 @@ module.exports = {
         )
 
         await delay(duration);
-        
-        await dmNotify(
+
+        const result = await dmNotify(
             interaction.user,
             [
                 "Your focus session has ended.",
@@ -76,5 +77,8 @@ module.exports = {
             ],
             pfp
         )
+        if (result !== 0 && result.rawError.message != "Cannot send messages to this user") {
+            log.error("An error has occured", result)
+        }
     },
 };
