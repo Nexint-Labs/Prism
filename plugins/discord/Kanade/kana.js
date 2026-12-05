@@ -17,7 +17,7 @@ const pluralName = `a ${capsName}`;
 const searchTerm = `${fullName} kanade`;
 
 module.exports = {
-    module: "Kanade",
+    module: "kanade",
 
     helpMenu: [
         `- /${name}: ${capsName} gif!`
