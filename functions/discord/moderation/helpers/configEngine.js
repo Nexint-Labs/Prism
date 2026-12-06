@@ -3,7 +3,7 @@ const { queryJoinMessage, deleteJoinMessage, createJoinMessage } = require("#fun
 const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
-const { ChannelType, MessageFlags } = require("discord.js");
+const { ChannelType, MessageFlags, PermissionFlagsBits } = require("discord.js");
 const { createContainer } = require("#functions/discord/container/container");
 const { pfp } = require("#config/discord/visual/botAssets");
 const sendHoneypotWarning = async function (interaction, channelId) {
@@ -128,6 +128,16 @@ const createConfigEngine = (interaction) => {
             case "honeypot":
             case "msglog":
             case "modlog": {
+
+                if (
+                    item.id === "honeypot" &&
+                    !interaction.memberPermissions.has(PermissionFlagsBits.BanMembers)
+                ) {
+                    return {
+                        error: true,
+                        desc: "You must have the Ban Members permission to configure a honeypot."
+                    };
+                }
 
                 if (values[0] === false) {
                     return await deleteModChannels(interaction, item.id);
