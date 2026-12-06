@@ -15,11 +15,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName('config-gui')
         .setDescription('Configuration commands. Only accessable to server admins.')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .setContexts(InteractionContextType.Guild),
     async execute(interaction) {
 
-        // Configuration menus should only be visible to the administrator.
+        // Configuration menus should only be visible to manage guild
         const response = await interaction.deferReply({
             withResponse: true,
             flags: MessageFlags.Ephemeral

@@ -8,7 +8,7 @@ const { log } = require('#functions/core/log.mjs');
 const data = new SlashCommandBuilder()
     .setName("config")
     .setDescription("Configure server settings.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setContexts(InteractionContextType.Guild);
 
 
