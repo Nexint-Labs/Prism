@@ -14,7 +14,7 @@ const sendHoneypotWarning = async function (interaction, channelId) {
         [
             "This channel is used to detect spam bots and compromised accounts.",
             "**DO NOT SEND MESSAGES IN THIS CHANNEL.**",
-            "Sending a message here will result in an automatic ban."
+            "Sending a message here will result in an automatic softban."
         ],
         "warn",
         pfp,
