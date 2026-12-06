@@ -325,6 +325,27 @@ const honeypotModerate = async function (interaction, msg) {
             result.error ? null : result.case.caseId
         );
 
+        const unbanResult = await createModerationCase(
+            {
+                guildId: msg.guildId,
+                user: msg.client.user
+            },
+            "unban",
+            msg.author.id,
+            "Honeypot automatic unban."
+        );
+
+        await moderateContainer(
+            msg.client,
+            msg.guildId,
+            "unban",
+            "Honeypot automatic unban.",
+            null,
+            msg.client.user,
+            msg.author,
+            unbanResult.error ? null : unbanResult.case.caseId
+        );
+
         return true;
 
     } finally {
