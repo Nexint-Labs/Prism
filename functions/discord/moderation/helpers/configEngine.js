@@ -11,6 +11,7 @@ const { queryModeration, allowModeration, denyModeration } = require("#functions
  * @property {string} desc
  * @property {string} id
  * @property {boolean} required
+ * @property {string|boolean|null} [currentValue]
  */
 
 /**
@@ -220,8 +221,11 @@ const createConfigEngine = (interaction) => {
 
         const joinMessage = {
             value: "No Join Message configured",
-            status: "No Join Message configured"
-        }
+            status: "No Join Message configured",
+            enabled: false,
+            message: null,
+            channelId: null
+        };
 
         const leaveMessage = {
             value: "No Leave Message configured",
@@ -281,9 +285,14 @@ const createConfigEngine = (interaction) => {
             }
 
             let queryJoinMessages = await queryJoinMessage(interaction);
+
             if (queryJoinMessages !== null) {
                 joinMessage.value = `\`${queryJoinMessages.message}\` in <#${queryJoinMessages.channelId}>`;
-                joinMessage.status = "Current Join Message:\n" + joinMessage.value
+                joinMessage.status = "Current Join Message:\n" + joinMessage.value;
+
+                joinMessage.enabled = true;
+                joinMessage.message = queryJoinMessages.message;
+                joinMessage.channelId = queryJoinMessages.channelId;
             }
 
             let queryLeaveMessages = await queryLeaveMessage(interaction);

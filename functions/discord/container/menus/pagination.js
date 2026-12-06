@@ -1,7 +1,8 @@
 /*
 Pagination
 This file helps you view Discord notifications
-Version ID: 3.0
+Version ID: 3.1
+- added type defs lol
 */
 
 const { ButtonBuilder, ButtonStyle, ActionRowBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, Component } = require('discord.js');
@@ -10,6 +11,53 @@ const { handleInteractionError } = require("#functions/discord/helpers/handleInt
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
 const { createContainer, createAdvancedContainer } = require('#functions/discord/container/container');
 const { log } = require('#functions/core/log.mjs');
+
+/**
+ * A value accepted by the menu submission handler.
+ *
+ * null: input was omitted.
+ * undefined: input was invalid and must not be submitted.
+ *
+ * @typedef {string|boolean|number|null} MenuValue
+ */
+
+/**
+ * A field displayed inside a configuration modal.
+ *
+ * @typedef {Object} MenuField
+ * @property {"bool"|"str"|"int"|"num"} type
+ * @property {string} label
+ * @property {string} [desc]
+ * @property {string} [id]
+ * @property {boolean} [required=true]
+ * @property {MenuValue} [currentValue]
+ */
+
+/**
+ * An editable item in a paginated menu.
+ *
+ * @typedef {Object} MenuConfigItem
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} displayValue
+ * @property {MenuField[]} value
+ * @property {string} [id]
+ * @property {string|Object<string, string>} [status]
+ * @property {{desc: string, url: string}} [thumbnail]
+ */
+
+/**
+ * A read-only item that opens a detail view instead of a modal.
+ *
+ * @typedef {Object} MenuCarryItem
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} content
+ * @property {string} type
+ * @property {"carry"} value
+ * @property {string} [displayValue]
+ * @property {{desc: string, url: string}} [thumbnail]
+ */
 
 /**
  * Build a modal lol
@@ -56,10 +104,12 @@ const buildModalInput = (type, index) => {
 };
 
 /**
- * Build a config model?
- * @param {Object} confirmation 
- * @param {Object} selectedItem 
- * @returns {ModalBuilder} 
+ * Builds a modal from an editable menu item.
+ * Existing field values are prefilled when provided.
+ *
+ * @param {import("discord.js").StringSelectMenuInteraction} confirmation
+ * @param {MenuConfigItem} selectedItem
+ * @returns {ModalBuilder}
  */
 const buildConfigModal = (confirmation, selectedItem) => {
     const modal = new ModalBuilder()
@@ -70,6 +120,11 @@ const buildConfigModal = (confirmation, selectedItem) => {
         const field = selectedItem.value[i];
         const input = buildModalInput(field.type, i)
             .setRequired(field.required ?? true);
+
+        // Prefill the input if the caller supplied an existing value.
+        if (field.currentValue !== undefined && field.currentValue !== null) {
+            input.setValue(String(field.currentValue));
+        }
 
         const label = new LabelBuilder()
             .setLabel(field.label)
@@ -185,8 +240,6 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
             description += `${item.displayValue}\n`;
         }
 
-        description += `(Select Item ${i + 1})`;
-
         if (item.thumbnail) {
             components.push({
                 type: "section",
@@ -202,9 +255,9 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
         }
 
         itemArray.push({
-            label: `Item ${i + 1}`,
+            label: item.title.slice(0, 100),
             value: `${i}`,
-            description: `help ${i + 1}`
+            description: item.desc.slice(0, 100)
         });
     }
 
@@ -230,7 +283,12 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
         copyright: true
     });
 
-    const row = await buildOptionsMenu();
+    // Navigation buttons are unnecessary for single-page menus.
+    let row;
+
+    if (maxPage > 1) {
+        row = await buildOptionsMenu();
+    }
 
     const selectRow = itemArray.length > 0
         ? await buildOptionSelectMenu(
@@ -377,12 +435,39 @@ const handleConfigContainer = async ({
     });
 };
 
-// Menu controller
+/**
+ * Displays an interactive paginated menu.
+ *
+ * Supports:
+ * - Editable configuration items.
+ * - Read-only items with value set to "carry".
+ * - Plain strings when displayOnly is enabled.
+ *
+ * @param {import("discord.js").ChatInputCommandInteraction} interaction
+ * @param {import("discord.js").InteractionCallbackResponse} response
+ * @param {string} title
+ * @param {(MenuConfigItem|MenuCarryItem|string)[]} items
+ * @param {Function} onSubmit Handles submitted configuration values.
+ * @param {Function} updateItems Retrieves the latest menu items.
+ * @param {boolean} [displayOnly=false]
+ * @param {number|null} [pageSize=null]
+ * @returns {Promise<void>}
+ */
+const pageMenu = async function (interaction, response, title, items, onSubmit, updateItems, displayOnly = false, pageSize = null) {
 
-// Item should be structured like:
-// i'm not sure lol
-const pageMenu = async function (interaction, response, title, items, onSubmit, updateItems, displayOnly = false) {
-    const pageSize = displayOnly ? 10 : 2;
+    // Preserve the default page sizes for existing callers.
+    if (pageSize === null) {
+        if (displayOnly) {
+            pageSize = 10;
+        } else {
+            pageSize = 2;
+        }
+    }
+
+    // Discord string select menus support up to 25 options.
+    if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 25) {
+        throw new RangeError("Invalid pagination page size.");
+    }
 
     const state = {
         page: 1,
