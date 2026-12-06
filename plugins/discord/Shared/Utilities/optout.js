@@ -36,7 +36,7 @@ module.exports = {
         ], true)
 
         if (await optOutChkSingle(interaction.user)) {
-            replyContainer(
+            await replyContainer(
                 interaction,
                 "Opt Out",
                 ["You are already opted out. This command does not work."],
