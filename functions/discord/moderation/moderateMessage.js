@@ -13,7 +13,6 @@ const { queryModChannels } = require(
 const { createModerationCase } = require(
     "#functions/discord/moderation/databaseQueries/addModCase"
 );
-const { PermissionFlagsBits } = require("discord.js");
 const pendingHoneypotActions = new Set();
 
 const whitelist = new Set([
@@ -270,15 +269,6 @@ const honeypotModerate = async function (interaction, msg) {
     }
 
     const member = msg.member;
-
-    if (!member || !member.bannable) {
-        return false;
-    }
-
-    if (member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return false;
-    }
-
     const key = `${msg.guildId}:${msg.author.id}`;
 
     if (pendingHoneypotActions.has(key)) {
@@ -290,14 +280,45 @@ const honeypotModerate = async function (interaction, msg) {
     try {
         const reason = "Triggered the server honeypot. Hmph!";
 
-        await member.ban({
-            reason,
-            deleteMessageSeconds: 86400
-        });
+        try {
+            if (!member || !member.bannable) {
+                throw new Error("Member is not bannable.");
+            }
 
-        await msg.guild.bans.remove(
-            msg.author.id,
-            "Honeypot automatic unban."
+            await member.ban({
+                reason,
+                deleteMessageSeconds: 86400
+            });
+
+        } catch (error) {
+            log.error("Honeypot ban failed:", error);
+
+            await moderateContainer(
+                msg.client,
+                msg.guildId,
+                "info",
+                `I tried banning ${msg.author.username} for triggering the honeypot, but I could not ban them!`
+            );
+
+            return false;
+        }
+
+        let unbanned = false;
+
+        try {
+            await msg.guild.bans.remove(
+                msg.author.id,
+                "Honeypot automatic unban."
+            );
+
+            unbanned = true;
+
+        } catch (error) {
+            log.error("Honeypot automatic unban failed:", error);
+        }
+
+        const banReason = reason + (
+            unbanned ? " (Softban)" : " (Automatic unban failed)"
         );
 
         const result = await createModerationCase(
@@ -307,7 +328,7 @@ const honeypotModerate = async function (interaction, msg) {
             },
             "ban",
             msg.author.id,
-            reason + " (Softban)"
+            banReason
         );
 
         if (result.error) {
@@ -318,12 +339,23 @@ const honeypotModerate = async function (interaction, msg) {
             msg.client,
             msg.guildId,
             "ban",
-            reason + " (Softban)",
+            banReason,
             msg,
             msg.client.user,
             msg.author,
             result.error ? null : result.case.caseId
         );
+
+        if (!unbanned) {
+            await moderateContainer(
+                msg.client,
+                msg.guildId,
+                "info",
+                `I banned ${msg.author.username} for triggering the honeypot, but I could not automatically unban them! Manual intervention is required.`
+            );
+
+            return true;
+        }
 
         const unbanResult = await createModerationCase(
             {
@@ -334,6 +366,10 @@ const honeypotModerate = async function (interaction, msg) {
             msg.author.id,
             "Honeypot automatic unban."
         );
+
+        if (unbanResult.error) {
+            log.error("Honeypot unban case creation failed:", unbanResult.desc);
+        }
 
         await moderateContainer(
             msg.client,
