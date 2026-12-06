@@ -7,6 +7,13 @@ const { Message } = require('discord.js');
 const delay = require('#functions/core/delay');
 const { log } = require("#functions/core/log.mjs");
 const linkify = new LinkifyIt({ fuzzyLink: true });
+const { queryModChannels } = require(
+    "#functions/discord/moderation/databaseQueries/addModChannels"
+);
+const { createModerationCase } = require(
+    "#functions/discord/moderation/databaseQueries/addModCase"
+);
+const { PermissionFlagsBits } = require("discord.js");
 
 const whitelist = new Set([
     'tenor.com',
@@ -107,12 +114,15 @@ const sendWarning = async function (msg, reason) {
  * @param {Message} msg 
  * @returns 
  */
-const moderateMessage = async function (msg) {
+const moderateMessage = async function (msg, isEdit = false) {
     if (msg.author.id != msg.client.user.id && msg.guild != null && msg.author.bot == false) {
         // compatibility shim
         const interaction = {
             guildId: msg.guildId,
             channelId: msg.channelId
+        }
+        if (!isEdit && await honeypotModerate(interaction, msg)) {
+            return;
         }
         if (await inviteModerate(interaction, msg)) {
             return;
@@ -143,7 +153,7 @@ const inviteModerate = async function (interaction, msg) {
             const hostname = url.hostname.toLowerCase();
             const pathname = url.pathname.toLowerCase();
             if (hostname === "discord.gg" || ((hostname === "discord.com" || hostname === "discordapp.com") && pathname.startsWith("/invite/")
-                )) {
+            )) {
                 return true
             } else {
                 return false
@@ -241,6 +251,64 @@ const slurModerate = async function (interaction, msg) {
 
     return false;
 }
+
+/**
+ * Moderate Honeypot
+ * @param {import("discord.js").Interaction} interaction 
+ * @param {Message} msg 
+ * @returns 
+ */
+const honeypotModerate = async function (interaction, msg) {
+    const channelId = await queryModChannels(
+        interaction,
+        "honeypot"
+    );
+
+    if (!channelId || msg.channelId !== channelId) {
+        return false;
+    }
+
+    const member = msg.member;
+
+    if (!member || !member.bannable) {
+        return false;
+    }
+
+    if (member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+        return false;
+    }
+
+    const reason = "Triggered the server honeypot.";
+
+    await member.ban({ reason });
+
+    const result = await createModerationCase(
+        {
+            guildId: msg.guildId,
+            user: msg.client.user
+        },
+        "ban",
+        msg.author.id,
+        reason
+    );
+
+    if (result.error) {
+        log.error("Honeypot case creation failed:", result.desc);
+    }
+
+    await moderateContainer(
+        msg.client,
+        msg.guildId,
+        "ban",
+        reason,
+        msg,
+        msg.client.user,
+        msg.author,
+        result.error ? null : result.case.caseId
+    );
+
+    return true;
+};
 
 module.exports = {
     inviteModerate,
