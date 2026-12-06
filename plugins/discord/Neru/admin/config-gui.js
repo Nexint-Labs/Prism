@@ -42,7 +42,7 @@ module.exports = {
             onSubmit,
             updateValues,
             false,
-            6
+            3
         );
     }
 };
