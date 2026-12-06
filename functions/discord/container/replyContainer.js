@@ -120,7 +120,11 @@ const handleContainer = async function (interaction, container, ephemeral, check
             ...footerComponents
         ],
         flags: MessageFlags.IsComponentsV2,
-        files
+        files,
+        allowedMentions: {
+            parse: [],
+            repliedUser: false
+        }
     };
 
     let message;
