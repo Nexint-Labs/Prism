@@ -37,6 +37,15 @@ const createContainer = async function (title, description = [], color = "defaul
         copyright = assertBoolean(options.copyright ?? copyright, "Container Copyright");
         separate = assertBoolean(options.separate ?? separate, "Container Seperator");
     }
+
+    for (let i = 0; i < description.length; i++) {
+        if (description[i].trim().length === 0) {
+            throw new RangeError(
+                `Container description at index ${i} cannot be empty.`
+            );
+        }
+    }
+    
     // Titles
     if (thumbnail !== null) {
 

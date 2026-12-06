@@ -60,7 +60,6 @@ module.exports = {
             [
                 `**Minimum:** ${min.toLocaleString("en-US")}`,
                 `**Maximum:** ${max.toLocaleString("en-US")}`,
-                "",
                 `**Result:** ${result.toLocaleString("en-US")}`
             ],
             "info"

@@ -72,7 +72,6 @@ module.exports = {
             "Choose",
             [
                 `**Options:** ${options.join(", ")}`,
-                "",
                 `**Selected:** ${selected}`,
                 `-# Selected randomly from ${options.length} options.`
             ],

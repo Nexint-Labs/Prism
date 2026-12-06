@@ -116,8 +116,7 @@ module.exports = {
 
         const description = [
             `**Unix Timestamp:** \`${timestamp}\``,
-            `**UTC Offset:** ${offset}`,
-            ""
+            `**UTC Offset:** ${offset}`
         ];
 
         // Display each timestamp format.
