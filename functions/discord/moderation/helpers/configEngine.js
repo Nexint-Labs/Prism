@@ -4,7 +4,45 @@ const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
 
+/**
+ * @typedef {Object} ConfigField
+ * @property {"bool"|"str"} type
+ * @property {string} label
+ * @property {string} desc
+ * @property {string} id
+ * @property {boolean} required
+ */
+
+/**
+ * @typedef {Object} ConfigItem
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} id
+ * @property {ConfigField[]} value
+ * @property {string} displayValue
+ * @property {string|Object<string, string>} status
+ */
+
+/**
+ * @typedef {Object} ConfigResult
+ * @property {boolean} error
+ * @property {string} desc
+ * @property {Error} [reason]
+ */
+
+/**
+ * Creates a server configuration engine.
+ * @param {import("discord.js").ChatInputCommandInteraction|null} interaction
+ */
 const createConfigEngine = (interaction) => {
+
+    /**
+     * Applies submitted configuration values.
+     * Null values represent omitted inputs.
+     * @param {ConfigItem} item
+     * @param {(string|boolean|null)[]} values
+     * @returns {Promise<ConfigResult>}
+     */
     const onSubmit = async (item, values) => {
 
         switch (item.id) {
@@ -15,7 +53,7 @@ const createConfigEngine = (interaction) => {
 
                     // Null check
                     if (values[i] === null) {
-                        listValues += `${item.value[i].id} has been left unchanged. Existing value: ${(await queryModeration(interaction, item.value[i].id)) ? "Blocked" : "Allowed"}\n`;
+                        listValues += `Hmph. ${item.value[i].id} has been left unchanged. Existing value: ${(await queryModeration(interaction, item.value[i].id)) ? "Blocked" : "Allowed"}\n`;
                         continue;
                     }
 
@@ -26,8 +64,9 @@ const createConfigEngine = (interaction) => {
                     } else {
                         changedValue = await allowModeration(interaction, item.value[i].id);
                     }
-                    listValues += changedValue.desc
-                    listValues += "\n"
+
+                    listValues += changedValue.desc + "\n";
+
                     if (changedValue.error) {
                         error = true;
                     }
@@ -39,10 +78,19 @@ const createConfigEngine = (interaction) => {
             }
             case "msglog":
             case "modlog": {
+
+                if (values[0] === false) {
+                    return await deleteModChannels(interaction, item.id);
+                }
                 const enabled = values[0];
                 let channelId = values[1];
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    channelId = await queryModChannels(interaction, item.id);
+
+                    if (channelId === null) {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createModChannels(interaction, channelId, item.id);
@@ -52,13 +100,25 @@ const createConfigEngine = (interaction) => {
             }
             case "join": {
                 const enabled = values[0];
+                const existing = await queryJoinMessage(interaction);
+
                 let message = values[1];
-                if (message === null) {
-                    message = "Welcome ${user}!"
-                }
                 let channelId = values[2];
+
+                if (message === null) {
+                    if (existing !== null) {
+                        message = existing.message;
+                    } else {
+                        message = "Welcome ${user}!";
+                    }
+                }
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createJoinMessage(interaction, channelId, message);
@@ -82,13 +142,25 @@ const createConfigEngine = (interaction) => {
             }
             case "leave": {
                 const enabled = values[0];
+                const existing = await queryLeaveMessage(interaction);
                 let message = values[1];
-                if (message === null) {
-                    message = "Goodbye ${user}. (${username})"
-                }
                 let channelId = values[2];
+
+
+                if (message === null) {
+                    if (existing !== null) {
+                        message = existing.message;
+                    } else {
+                        message = "Goodbye ${user}. (${username})"
+                    }
+                }
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createLeaveMessage(interaction, channelId, message);
@@ -104,6 +176,13 @@ const createConfigEngine = (interaction) => {
         }
     }
 
+    /**
+    * Applies submitted configuration values.
+     * Null values represent omitted inputs.
+     * @param {ConfigItem} item
+     * @param {(string|boolean|null)[]} values
+     * @returns {Promise<ConfigResult>}
+     */
     const updateValues = async (definitionsOnly = false) => {
 
         // Statuses (placeholders for new users)
@@ -214,6 +293,8 @@ const createConfigEngine = (interaction) => {
                 chatRevive.status = "Current Revive Ping:\n" + chatRevive.value
             }
         }
+
+        /** @type {ConfigItem[]} */
         let itemArray = [
             {
                 title: "Moderation",
@@ -402,6 +483,10 @@ const createConfigEngine = (interaction) => {
     return { onSubmit, updateValues };
 };
 
+/**
+ * Retrieves configuration definitions without querying NexAPI.
+ * @returns {Promise<ConfigItem[]>}
+ */
 const getConfigDefinitions = async function () {
     const { updateValues } = createConfigEngine(null);
     return await updateValues(true);

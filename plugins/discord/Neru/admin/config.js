@@ -11,6 +11,13 @@ const data = new SlashCommandBuilder()
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .setContexts(InteractionContextType.Guild);
 
+
+/**
+ * Configures a slash subcommand from a configuration definition.
+ * @param {import("discord.js").SlashCommandSubcommandBuilder} subcommand
+ * @param {import("#functions/discord/moderation/helpers/configEngine").ConfigItem} item
+ * @returns {import("discord.js").SlashCommandSubcommandBuilder}
+ */
 function configureSubcommand(subcommand, item) {
     subcommand
         .setName(item.id.toLowerCase())
