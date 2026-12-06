@@ -46,6 +46,7 @@ module.exports = {
         }
 
         const user = interaction.user;
+        const name = getUsername(user);
 
         const fail = async function (desc) {
             await replyContainer(
@@ -77,9 +78,30 @@ module.exports = {
         const format = function (value) {
             const result = abbrevBalance(value);
 
-            return shortened
-                ? result.displayValue
-                : result.value;
+            if (shortened) {
+                return result.displayValue;
+            }
+
+            return result.value;
+        };
+
+        const showWarning = async function (desc) {
+            const container = await createContainer(
+                "Shop",
+                [
+                    desc,
+                    "-# Select either button to return to the shop."
+                ],
+                "warn",
+                warning,
+                { advert: false }
+            );
+
+            await confirm(
+                interaction,
+                response,
+                container
+            );
         };
 
         const updateValues = async function () {
@@ -91,20 +113,29 @@ module.exports = {
                 );
             }
 
-            return result.content
-                .filter(item => item.available === true)
-                .map(item => ({
+            const items = [];
+
+            for (const item of result.content) {
+                if (item.available !== true) {
+                    continue;
+                }
+
+                const total = item.value * qty;
+
+                items.push({
                     id: item.id,
                     title: item.name,
                     desc: item.desc,
                     displayValue:
-                        `Price: ${format(item.value * qty)} ` +
-                        `${prefix(item.value * qty)} ` +
-                        `(${format(item.value)} x ${format(qty)})\n` +
+                        `Price: ${format(total)} ${prefix(total)}\n` +
+                        `-# (${format(item.value)} x ${format(qty)})\n` +
                         `-# ID: ${item.id}`,
                     value: "action",
                     item
-                }));
+                });
+            }
+
+            return items;
         };
 
         const purchaseItem = async function (selectedItem) {
@@ -112,25 +143,32 @@ module.exports = {
             const total = item.value * qty;
 
             if (!Number.isSafeInteger(total) || total < 0) {
-                return await fail("Invalid purchase value.");
+                await showWarning("Invalid purchase value.");
+                return;
             }
 
             const balanceResult = await queryAPI(
                 "/currency/update/balance",
                 {
                     userId: user.id,
-                    name: getUsername(user)
+                    name
                 }
             );
 
-            if (balanceResult.error) {
-                return await fail(
+            if (balanceResult.error || !balanceResult.content) {
+                await showWarning(
                     balanceResult.desc ?? "Could not query your balance."
                 );
+
+                return;
             }
 
             if (balanceResult.content.value < total) {
-                return await fail("You do not have enough money.");
+                await showWarning(
+                    "You do not have enough money."
+                );
+
+                return;
             }
 
             const prompt = await createContainer(
@@ -159,19 +197,29 @@ module.exports = {
                 "/currency/shop/buy",
                 {
                     userId: user.id,
-                    name: getUsername(user),
+                    name,
                     id: item.id,
                     qty
                 }
             );
 
             if (result.error || !result.content) {
-                return await fail(
+                await showWarning(
                     result.desc ?? "Could not buy items."
                 );
+
+                return;
             }
 
             const bought = result.content;
+
+            if (!bought.itemUser || !bought.user) {
+                await showWarning(
+                    "Could not verify the purchase. Check your inventory before trying again."
+                );
+
+                return;
+            }
 
             await replyContainer(
                 interaction,
@@ -191,6 +239,23 @@ module.exports = {
             );
 
             return { close: true };
+        };
+
+        const buildShortButton = function () {
+            const button = new ButtonBuilder()
+                .setCustomId("short");
+
+            if (shortened) {
+                button
+                    .setLabel("Short? ✔")
+                    .setStyle(ButtonStyle.Success);
+            } else {
+                button
+                    .setLabel("Short? ❌")
+                    .setStyle(ButtonStyle.Danger);
+            }
+
+            return button;
         };
 
         let items;
@@ -213,22 +278,11 @@ module.exports = {
             {
                 advert: false,
                 timeout: 120_000,
-
                 onSelect: purchaseItem,
-
                 extraButtonIds: ["short"],
+                buildExtraButton: buildShortButton,
 
-                buildExtraButton: () =>
-                    new ButtonBuilder()
-                        .setCustomId("short")
-                        .setLabel(shortened ? "Short? ✔" : "Short? ❌")
-                        .setStyle(
-                            shortened
-                                ? ButtonStyle.Success
-                                : ButtonStyle.Danger
-                        ),
-
-                onExtraButton: async () => {
+                onExtraButton: async function () {
                     shortened = !shortened;
                 }
             }
