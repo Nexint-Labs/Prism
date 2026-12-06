@@ -12,9 +12,12 @@ const addCommandsUsed = async function (
     interaction,
     module,
     duration = null,
-    failed = false
+    failed = false,
+    acknowledgementDuration = null,
+    responseDuration = null
 ) {
     if (profile.api === false) return;
+
     try {
         const result = await postAPI("/analytics/usage", {
             botId: interaction.client.user.id,
@@ -22,11 +25,16 @@ const addCommandsUsed = async function (
             name: interaction.user.username,
             module,
             duration,
-            failed
+            failed,
+            acknowledgementDuration,
+            responseDuration
         });
 
         if (result.error) {
-            log.error("Failed to record analytics.", result.desc);
+            log.error(
+                "Failed to record analytics.",
+                result.desc
+            );
         }
 
         return result;
