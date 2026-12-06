@@ -20,7 +20,7 @@ const sendHoneypotWarning = async function (interaction, channelId) {
         pfp,
         {
             advert: false,
-            copyright: true,
+            copyright: false,
             separate: true
         }
     );
