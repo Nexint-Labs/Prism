@@ -130,8 +130,15 @@ const createConfigEngine = (interaction) => {
                 const enabled = values[0];
                 const reviveRole = values[1];
                 let channelId = values[2];
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    const existing = await queryChatRevive(interaction);
+
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 const reviveTime = values[3];
                 if (enabled) {
@@ -177,11 +184,9 @@ const createConfigEngine = (interaction) => {
     }
 
     /**
-    * Applies submitted configuration values.
-     * Null values represent omitted inputs.
-     * @param {ConfigItem} item
-     * @param {(string|boolean|null)[]} values
-     * @returns {Promise<ConfigResult>}
+     * Retrieves configuration definitions and current values.
+     * @param {boolean} [definitionsOnly=false]
+     * @returns {Promise<ConfigItem[]>}
      */
     const updateValues = async (definitionsOnly = false) => {
 
@@ -348,7 +353,7 @@ const createConfigEngine = (interaction) => {
                     {
                         type: "str",
                         label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        desc: "Blank to keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
                     },
