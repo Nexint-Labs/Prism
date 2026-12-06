@@ -45,6 +45,7 @@ module.exports = {
         // "manager",
         // Neru Specific Tests
         "mod",
+        "currency",
         // Kanade specific tests
         "kanade",
         "silly",
