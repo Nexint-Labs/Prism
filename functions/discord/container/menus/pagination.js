@@ -61,6 +61,30 @@ const { log } = require('#functions/core/log.mjs');
  */
 
 /**
+ * @typedef {Object} MenuActionItem
+ * @property {string} title
+ * @property {string} desc
+ * @property {"action"} value
+ * @property {string|number} id
+ * @property {string} [displayValue]
+ * @property {{desc: string, url: string}} [thumbnail]
+ */
+
+/**
+ * @typedef {MenuConfigItem|MenuCarryItem|MenuActionItem} MenuItem
+ */
+
+/**
+ * @typedef {Object} MenuOptions
+ * @property {boolean} [advert]
+ * @property {number} [timeout]
+ * @property {string[]} [extraButtonIds]
+ * @property {() => ButtonBuilder} [buildExtraButton]
+ * @property {(interaction: import("discord.js").MessageComponentInteraction) => Promise<void>} [onExtraButton]
+ * @property {(item: MenuActionItem, interaction: import("discord.js").StringSelectMenuInteraction) => Promise<{close?: boolean}|void>} [onSelect]
+ */
+
+/**
  * Resolves legacy string fields to native selectors without changing /config.
  * @param {MenuField} field
  * @returns {MenuField["type"]}
@@ -291,15 +315,17 @@ const buildBackRow = () => new ActionRowBuilder().addComponents(
  */
 
 /**
- * Builds the list view of menu items
- * @param {String} title 
- * @param {(MenuConfigItem|MenuCarryItem)[]} items 
- * @param {Number} page 
- * @param {Number} pageSize 
- * @param {Number} maxPage 
+ * Builds the list view of menu items.
+ * @param {string} title
+ * @param {MenuItem[]} items
+ * @param {number} page
+ * @param {number} pageSize
+ * @param {number} maxPage
+ * @param {MenuOptions} [options]
+ * @param {number} [revision]
  * @returns {Promise<MenuView>}
  */
-const buildListView = async (title, items, page, pageSize, maxPage) => {
+const buildListView = async (title, items, page, pageSize, maxPage, options = {}, revision = 0) => {
     const components = [
         {
             type: "text",
@@ -316,7 +342,7 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
 
         let description = `${item.desc}\n`;
 
-        if (item.value !== "carry") {
+        if (Array.isArray(item.value)) {
             description += `Current Value: ${item.displayValue}\n`;
         } else if (item.displayValue !== undefined) {
             description += `${item.displayValue}\n`;
@@ -338,7 +364,7 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
 
         itemArray.push({
             label: item.title.slice(0, 100),
-            value: `${i}`,
+            value: `${revision}:${i}`,
             description: item.desc?.slice(0, 100)
         });
     }
@@ -361,7 +387,7 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
     const msg = await createAdvancedContainer({
         color: "default",
         components,
-        advert: true,
+        advert: options.advert ?? true,
         copyright: true
     });
 
@@ -375,6 +401,14 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
     let selectRow;
     if (itemArray.length > 0) {
         selectRow = await buildOptionSelectMenu(itemArray, "item_select", title);
+    }
+
+    if (options.buildExtraButton) {
+        row ??= new ActionRowBuilder();
+
+        row.addComponents(
+            options.buildExtraButton()
+        );
     }
 
     return { msg, row, selectRow };
@@ -518,22 +552,18 @@ const handleConfigContainer = async ({
 /**
  * Displays an interactive paginated menu.
  *
- * Supports:
- * - Editable configuration items.
- * - Read-only items with value set to "carry".
- * - Plain strings when displayOnly is enabled.
- *
  * @param {import("discord.js").ChatInputCommandInteraction} interaction
  * @param {import("discord.js").InteractionCallbackResponse} response
  * @param {string} title
- * @param {(MenuConfigItem|MenuCarryItem|string)[]} items
- * @param {(item: MenuConfigItem, values: MenuValue[]) => Promise<{error: boolean, desc: string}>} onSubmit Handles submitted configuration values.
- * @param {() => Promise<(MenuConfigItem|MenuCarryItem|string)[]>} updateItems Retrieves the latest menu items.
+ * @param {(MenuItem|string)[]} items
+ * @param {((item: MenuConfigItem, values: MenuValue[]) => Promise<{error: boolean, desc: string}>)|null} onSubmit
+ * @param {() => Promise<(MenuItem|string)[]>} updateItems
  * @param {boolean} [displayOnly=false]
  * @param {number|null} [pageSize=null]
+ * @param {MenuOptions} [options]
  * @returns {Promise<void>}
  */
-const pageMenu = async function (interaction, response, title, items, onSubmit, updateItems, displayOnly = false, pageSize = null) {
+const pageMenu = async function (interaction, response, title, items, onSubmit, updateItems, displayOnly = false, pageSize = null, options = {}) {
 
     // Preserve the default page sizes for existing callers.
     if (pageSize === null) {
@@ -542,6 +572,19 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
         } else {
             pageSize = 2;
         }
+    }
+
+    if (
+        !displayOnly &&
+        items.some(item =>
+            typeof item !== "string" &&
+            item.value === "action"
+        ) &&
+        typeof options.onSelect !== "function"
+    ) {
+        throw new TypeError(
+            "Action menu items require an onSelect handler."
+        );
     }
 
     // Discord string select menus support up to 25 options.
@@ -568,22 +611,59 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
 
     const renderList = () => {
         if (displayOnly) {
-            return buildTextView(title, state.items, state.page, state.pageSize, state.maxPage);
-        } else {
-            return buildListView(title, state.items, state.page, state.pageSize, state.maxPage);
+            return buildTextView(
+                title,
+            /** @type {string[]} */(state.items),
+                state.page,
+                state.pageSize,
+                state.maxPage
+            );
         }
+
+        return buildListView(
+            title,
+        /** @type {MenuItem[]} */(state.items),
+            state.page,
+            state.pageSize,
+            state.maxPage,
+            options,
+            state.uiRevision
+        );
     };
 
     await editMenuView(interaction, await renderList(), true);
 
-    const collectorFilter = i => i.user.id === interaction.user.id;
+    const collectorFilter = i =>
+        i.user.id === interaction.user.id &&
+        [
+            "back",
+            "prev",
+            "next",
+            "max",
+            "notif_back",
+            "item_select",
+            ...(options.extraButtonIds ?? [])
+        ].includes(i.customId);
 
     while (true) {
         try {
             const confirmation = await response.resource.message.awaitMessageComponent({
                 filter: collectorFilter,
-                time: 300_000
+                time: options.timeout ?? 300_000
             });
+
+            if (options.extraButtonIds?.includes(confirmation.customId)) {
+                await confirmation.deferUpdate();
+
+                state.uiRevision++;
+
+                await options.onExtraButton?.(confirmation);
+
+                await refreshItems();
+                await editMenuView(interaction, await renderList());
+
+                continue;
+            }
 
             // Pagination buttons
             if (confirmation.customId == "back") {
@@ -623,11 +703,59 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
 
             let view;
 
-            if (confirmation.customId === "item_select") {
-                const selectedValue = Number(confirmation.values[0]);
+            if (
+                confirmation.customId === "item_select" &&
+                confirmation.isStringSelectMenu()
+            ) {
+                const [revision, selectedValue] =
+                    confirmation.values[0].split(":").map(Number);
 
-                if (state.items[selectedValue].value !== "carry") {
-                    const selectedItem = state.items[selectedValue];
+                const selectedItem = state.items[selectedValue];
+
+                const start = (state.page - 1) * state.pageSize;
+                const end = start + state.pageSize;
+
+                if (
+                    revision !== state.uiRevision ||
+                    !Number.isSafeInteger(selectedValue) ||
+                    selectedValue < start ||
+                    selectedValue >= end ||
+                    !selectedItem ||
+                    typeof selectedItem === "string"
+                ) {
+                    await confirmation.deferUpdate();
+                    continue;
+                }
+
+                if (selectedItem.value === "action") {
+                    await confirmation.deferUpdate();
+
+                    state.uiRevision++;
+
+                    if (!options.onSelect) {
+                        throw new TypeError("Missing action handler.");
+                    }
+
+                    const result = await options.onSelect(
+                        selectedItem,
+                        confirmation
+                    );
+
+                    if (result?.close) {
+                        return;
+                    }
+
+                    await refreshItems();
+                    await editMenuView(interaction, await renderList());
+
+                    continue;
+                }
+
+                if (selectedItem.value !== "carry") {
+                    if (!onSubmit) {
+                        await confirmation.deferUpdate();
+                        throw new TypeError("Missing configuration handler.");
+                    }
                     const modal = buildConfigModal(confirmation, selectedItem);
                     const modalRevision = ++state.uiRevision;
 
@@ -651,12 +779,16 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
                     });
 
                     continue;
+                } else if (selectedItem.value === "carry") {
+                    await confirmation.deferUpdate();
+
+                    view = await buildNotificationView(
+                        selectedItem,
+                        selectedItem.thumbnail
+                    );
                 } else {
                     await confirmation.deferUpdate();
-                    view = await buildNotificationView(
-                        state.items[selectedValue],
-                        state.items[selectedValue].thumbnail
-                    );
+                    continue;
                 }
             } else {
                 await confirmation.deferUpdate();

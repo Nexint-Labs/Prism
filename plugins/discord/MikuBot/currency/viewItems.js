@@ -1,518 +1,343 @@
-const { SlashCommandBuilder, MessageFlags, ButtonBuilder, ButtonStyle, ActionRowBuilder } = require('discord.js');
-const { getAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { convNameToID } = require('#functions/discord/currency/userInfo');
-const { getUser } = require('#functions/discord/container/shardInfo');
-const { useItem } = require('#functions/discord/currency/useItems');
-const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
-const { replyContainer } = require('#functions/discord/container/replyContainer');
-const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
-const { warning } = require('#config/discord/visual/botAssets');
-const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
-const { createContainer, createAdvancedContainer } = require('#functions/discord/container/container');
-const { handleInteractionError } = require('#functions/discord/helpers/handleInteractionError');
-const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
-const { prefix } = require('#functions/discord/core/pluralValues');
+const {
+    SlashCommandBuilder,
+    ButtonBuilder,
+    ButtonStyle
+} = require("discord.js");
+
+const { getAPI, queryAPI } = require("#functions/discord/api/fetch");
+const { convNameToID } = require("#functions/discord/currency/userInfo");
+const { getUser } = require("#functions/discord/container/shardInfo");
+const { useItem } = require("#functions/discord/currency/useItems");
+const { replyContainer } = require("#functions/discord/container/replyContainer");
+const { optOutChkSingle } = require("#functions/discord/opt-out/optOut");
+const { warning } = require("#config/discord/visual/botAssets");
+const { checkBlacklist } = require("#functions/discord/auth/checkBlacklist");
+const { createContainer } = require("#functions/discord/container/container");
+const { pageMenu } = require("#functions/discord/container/menus/pagination");
+const { confirm } = require("#functions/discord/container/menus/confirm");
+const { abbrevBalance } = require("#functions/discord/helpers/abbrevValues");
+const { prefix, pluralValues } = require("#functions/discord/core/pluralValues");
 
 module.exports = {
     module: "currency",
 
     helpMenu: [
-        `- /inv: View your (or anyone elses) inventory!`
+        "- /inv: View your (or anyone else's) inventory!"
     ],
 
     cooldown: 5,
+
     data: new SlashCommandBuilder()
-        .setName('inv')
-        .setDescription('View anyone\'s inventory!')
+        .setName("inv")
+        .setDescription("View anyone's inventory!")
         .addUserOption(option =>
             option
-                .setName('user')
-                .setDescription('The person\'s inventory to check. Defaults to yourself.'))
+                .setName("user")
+                .setDescription("The person's inventory to check. Defaults to yourself.")
+        )
         .addStringOption(option =>
             option
-                .setName('name')
-                .setDescription('The person\'s inventory to check by name. Overridden by user.'))
+                .setName("name")
+                .setDescription("The person's inventory to check by name. Overridden by user.")
+        )
         .addStringOption(option =>
             option
-                .setName('id')
-                .setDescription('The person\'s inventory to check. Overridden by user.'))
+                .setName("id")
+                .setDescription("The person's inventory to check. Overridden by user.")
+        )
         .addIntegerOption(option =>
             option
-                .setName('qty')
-                .setDescription('The quantity of item to use.')),
+                .setName("qty")
+                .setDescription("The quantity of item to use.")
+                .setMinValue(1)
+        ),
+
     async execute(interaction) {
         const response = await interaction.deferReply({
-            withResponse: true,
+            withResponse: true
         });
 
         if (await checkBlacklist(interaction)) {
             return;
         }
 
-        // Get current user
-        let guildMember = interaction.options.getUser("user");
-        if (guildMember === null) {
-            let userID = interaction.options.getString("id");
-            if (interaction.options.getString("name") !== null && userID === null) {
-                userID = await convNameToID(interaction.options.getString("name"));
-            }
-            if (userID != null) {
-				guildMember = await getUser(userID, interaction.client);
-            } else if (interaction.options.getString("name") === null) {
-                guildMember = interaction.user;
-            }
-            if (guildMember == null) {
-                await replyContainer(
-                    interaction,
-                    "Inventory",
-                    ["This target does not exist."],
-                    "warn",
-                    warning,
-                    {
-                        advert: false
-                    }
-                )
-                return
-            }
-        }
-
-        // check for opt out
-
-        if (await optOutChkSingle(guildMember)) {
+        const fail = async function (desc) {
             await replyContainer(
                 interaction,
                 "Inventory",
-                ["The target is already opted out. This command will not work."],
+                [desc],
                 "warn",
                 warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
-
-        // Pull the items
-        const invResult = await queryAPI('/currency/update/items', {
-            userId: guildMember.id
-        });
-
-        if (invResult.error) {
-            await replyContainer(
-                interaction,
-                "API Error",
-                ["Could not get API."],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
+                { advert: false }
             );
-            return;
-        }
 
-        let itemList = invResult.content;
-        const catalogResult = await getAPI('/currency/shop');
+            return { close: true };
+        };
 
-        if (catalogResult.error) {
-            await replyContainer(
-                interaction,
-                "API Error",
-                ["Could not get item catalog."],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            );
-            return;
-        }
+        let guildMember = interaction.options.getUser("user");
 
-        const catalog = catalogResult.content;
+        if (!guildMember) {
+            let userId = interaction.options.getString("id");
+            const name = interaction.options.getString("name");
 
-        const convItem = function (id) {
-            for (const item of catalog) {
-                if (item.id == id) {
-                    return item;
-                }
+            if (name !== null && userId === null) {
+                userId = await convNameToID(name);
             }
 
-            return undefined;
-        }
-        let itemListLength = 1;
-        let qty = interaction.options.getInteger("qty");
-        if (qty === null) {
-            qty = 1;
+            if (userId !== null) {
+                guildMember = await getUser(
+                    userId,
+                    interaction.client
+                );
+            } else if (name === null) {
+                guildMember = interaction.user;
+            }
         }
 
-        let page = 1; // item page count
-        let maxPage = Math.ceil(itemList.length / itemListLength);
+        if (!guildMember) {
+            return await fail("This target does not exist.");
+        }
 
-        // shortened?
+        if (await optOutChkSingle(guildMember)) {
+            return await fail(
+                "The target is already opted out. This command will not work."
+            );
+        }
+
+        const ownInventory =
+            guildMember.id === interaction.user.id;
+
+        const qty = interaction.options.getInteger("qty") ?? 1;
+
+        if (!Number.isSafeInteger(qty) || qty < 1) {
+            return await fail("Quantity must be positive.");
+        }
+
         let shortened = true;
 
-        const store = async function () {
+        const format = function (value) {
+            const result = abbrevBalance(value);
 
-            // special case if you have no items
-            if (itemList.length == 0) {
-                let msg = `${guildMember.displayName} has no items in their inventory.`
-                if (guildMember.displayName == undefined) {
-                    msg = `${guildMember.globalName} has no items in their inventory.`;
-                }
-                if (guildMember.id == interaction.user.id) {
-                    msg = `You have no items in your inventory.`;
-                }
-                return await createContainer(
-                    "Inventory",
-                    [msg],
-                    "default"
+            return shortened
+                ? result.displayValue
+                : result.value;
+        };
+
+        const updateValues = async function () {
+            const [invResult, catalogResult] = await Promise.all([
+                queryAPI("/currency/update/items", {
+                    userId: guildMember.id
+                }),
+                getAPI("/currency/shop")
+            ]);
+
+            if (
+                invResult.error ||
+                !Array.isArray(invResult.content)
+            ) {
+                throw new Error("Could not get inventory.");
+            }
+
+            if (
+                catalogResult.error ||
+                !Array.isArray(catalogResult.content)
+            ) {
+                throw new Error("Could not get item catalog.");
+            }
+
+            const catalog = catalogResult.content;
+
+            return invResult.content.map(owned => {
+                const item = catalog.find(
+                    item => String(item.id) === String(owned.name)
                 );
-            }
 
-            // Build inventory
-            let msg = "";
-            let titleDescArray = [];
-            for (let i = 0; i < itemListLength; i++) {
-                if (itemList[i + (page - 1) * itemListLength] != undefined) {
-                    let item = await convItem(itemList[i + (page - 1) * itemListLength].name);
-                    if (!item) {
-                        titleDescArray.push(`Item ${i + 1 + (page - 1) * itemListLength}: Unknown`);
-                        titleDescArray.push("This item no longer exists in the catalog.");
-                        continue;
-                    }
-                    if (item != undefined) {
-                        msg = ""
-                        titleDescArray.push(`Item ${i + 1 + (page - 1) * itemListLength}: ${item.name}`);
-                        msg += `Description: ${item.desc}`;
-                        if (shortened) {
-                            msg += `\nQuantity: ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).displayValue}`;
-                            if (item.value > 0) {
-                                msg += `\nValue: ${(abbrevBalance((item.value) * (itemList[i + (page - 1) * itemListLength].value))).displayValue} ${prefix((item.value) * (itemList[i + (page - 1) * itemListLength].value))} (${(abbrevBalance(item.value)).displayValue} x ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).displayValue}) `;
-                            } else {
-                                msg += `\nThis item has no set value!`
-                            }
-                        } else {
-                            msg += `\nQuantity: ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).value}`;
-                            if (item.value > 0) {
-                                msg += `\nValue: ${(abbrevBalance((item.value) * (itemList[i + (page - 1) * itemListLength].value))).value} ${prefix((item.value) * (itemList[i + (page - 1) * itemListLength].value))} (${(abbrevBalance(item.value)).value} x ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).value})`;
-                            } else {
-                                msg += `\nThis item has no set value!`
-                            }
-                        }
+                const title = item?.name ?? `Unknown Item #${owned.name}`;
 
-                        msg += `\n-# ID: ${itemList[i + (page - 1) * itemListLength].name}`;
-                        titleDescArray.push(msg);
-                    }
+                const desc = item?.desc ??
+                    "This item no longer exists in the catalog.";
+
+                let displayValue = `Quantity: ${format(owned.value)}`;
+
+                if (item?.value > 0) {
+                    const total = item.value * owned.value;
+
+                    displayValue +=
+                        `\nValue: ${format(total)} ${prefix(total)} ` +
+                        `(${format(item.value)} x ${format(owned.value)})`;
+                } else {
+                    displayValue += "\nThis item has no set value!";
                 }
-            }
-            msg = `${guildMember.displayName}'s inventory:`;
-            if (guildMember.displayName == undefined) {
-                msg = `${guildMember.globalName}'s inventory:`;
-            }
-            if (guildMember.id == interaction.user.id) {
-                msg = `Your inventory:`;
-            }
 
-            const components = [];
-            components.push({
-                type: "text",
-                content: `### Inventory`
-            })
-            components.push({
-                type: "text",
-                content: msg
-            })
+                displayValue += `\n-# ID: ${owned.name}`;
 
-            for (let i = 0; i < titleDescArray.length; i++) {
-                components.push({
-                    type: "separator",
-                    divider: true,
-                    spacing: 1
-                })
-                components.push({
-                    type: "text",
-                    content: `**${titleDescArray[i]}**`
-                });
-                i += 1;
-                components.push({
-                    type: "text",
-                    content: titleDescArray[i]
-                });
-            }
-            let container = await createAdvancedContainer({
-                color: "default",
-                components: components,
-                advert: false,
-                copyright: true
-            })
-            return container;
-        }
+                const canUse =
+                    ownInventory &&
+                    item?.effects?.consumable === true &&
+                    owned.value > 0;
 
-        let userContainer = await store();
-        if (itemList.length === 0) {
-            await interaction.editReply({
-                components: [userContainer],
-                flags: MessageFlags.IsComponentsV2
+                return {
+                    id: owned.name,
+                    title,
+                    desc,
+                    displayValue,
+
+                    value: canUse ? "action" : "carry",
+
+                    content: `${desc}\n${displayValue}`,
+                    type: item?.effects?.consumable
+                        ? "Consumable"
+                        : "Collectible",
+
+                    item,
+                    owned
+                };
             });
-            return;
-        }
+        };
 
-        // Action row for items
-        const row = new ActionRowBuilder();
-        row.addComponents(
-            new ButtonBuilder()
-                .setCustomId("back")
-                .setLabel('<--')
-                .setStyle(ButtonStyle.Secondary)
-        );
-        row.addComponents(
-            new ButtonBuilder()
-                .setCustomId("prev")
-                .setLabel('<')
-                .setStyle(ButtonStyle.Primary)
-        );
-        row.addComponents(
-            new ButtonBuilder()
-                .setCustomId("next")
-                .setLabel('>')
-                .setStyle(ButtonStyle.Primary)
-        );
-        row.addComponents(
-            new ButtonBuilder()
-                .setCustomId("max")
-                .setLabel('-->')
-                .setStyle(ButtonStyle.Secondary)
-        );
-        if (guildMember.id == interaction.user.id) {
-            row.addComponents(
-                new ButtonBuilder()
-                    .setCustomId("use")
-                    .setLabel('Use')
-                    .setStyle(ButtonStyle.Success)
-            );
-        }
-
-        // Second row for confirm / back
-        const rowBuild2 = function (cont) {
-            let row = new ActionRowBuilder();
-            row.addComponents(
-                new ButtonBuilder()
-                    .setCustomId("back2")
-                    .setLabel('Back')
-                    .setStyle(ButtonStyle.Danger)
-            );
-            if (cont) {
-                row.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId("cont")
-                        .setLabel('Continue')
-                        .setStyle(ButtonStyle.Success)
+        const consumeItem = async function (selectedItem) {
+            if (!ownInventory) {
+                return await fail(
+                    "You cannot use another user's items."
                 );
             }
-            return row;
-        }
 
-        // Send the reply
-        await interaction.editReply({
-            components: [userContainer, row],
-            flags: MessageFlags.IsComponentsV2
-        });
+            const item = selectedItem.item;
 
-        await followUpNotif(interaction);
-
-        let row2 = rowBuild2();
-
-        // Shop function
-        const shop = async function () {
-            const collectorFilter = i => i.user.id === interaction.user.id;
-            while (true) {
-                try {
-                    const confirmation = await response.resource.message.awaitMessageComponent({ filter: collectorFilter, time: 120_000 });
-
-                    if (confirmation.customId == "back") {
-                        page = 1;
-                    }
-                    if (confirmation.customId == "prev") {
-                        page -= 1;
-                        if (page < 1) {
-                            page = maxPage;
-                        }
-                    }
-                    if (confirmation.customId == "next") {
-                        page += 1;
-                        if (page > maxPage) {
-                            page = 1;
-                        }
-                    }
-                    if (confirmation.customId == "max") {
-                        page = maxPage
-                    }
-
-                    if (confirmation.customId == "use") {
-                        if (itemList[page - 1].value > 0) {
-                            let item = await convItem(itemList[page - 1].name);
-                            if (!item) {
-                                userContainer = await createContainer(
-                                    "Inventory",
-                                    ["This item no longer exists in the catalog."],
-                                    "warn",
-                                    warning,
-                                    {
-                                        advert: false
-                                    }
-                                )
-                                row2 = await rowBuild2(false);
-                                await confirmation.update({
-                                    components: [userContainer, row2],
-                                    flags: MessageFlags.IsComponentsV2
-                                });
-                                continue;
-                            }
-                            if (item.effects?.consumable) {
-                                userContainer = await createContainer(
-                                    "Inventory",
-                                    ["Are you sure you want to use / eat this item?"],
-                                    "default"
-                                )
-                                row2 = await rowBuild2(true);
-                                await confirmation.update({
-                                    components: [userContainer, row2],
-                                    flags: MessageFlags.IsComponentsV2
-                                });
-                                continue;
-                            } else {
-                                userContainer = await createContainer(
-                                    "Inventory",
-                                    ["This item is non consumable."],
-                                    "default"
-                                )
-                                row2 = await rowBuild2(false);
-                                await confirmation.update({
-                                    components: [userContainer, row2],
-                                    flags: MessageFlags.IsComponentsV2
-                                });
-                                continue;
-                            }
-                        } else {
-                            userContainer = await createContainer(
-                                "Inventory",
-                                ["You do not have any of this item."],
-                                "default"
-                            )
-                            row2 = await rowBuild2(false);
-                            await confirmation.update({
-                                components: [userContainer, row2],
-                                flags: MessageFlags.IsComponentsV2
-                            });
-                            continue;
-                        }
-                    }
-                    if (confirmation.customId === "cont") {
-                        await confirmation.deferUpdate();
-
-                        const selected = itemList[page - 1];
-
-                        if (!selected) {
-                            await replyContainer(
-                                interaction,
-                                "Inventory",
-                                ["Item not found."],
-                                "warn",
-                                warning,
-                                {
-                                    advert: false
-                                }
-                            );
-                            return;
-                        }
-
-                        const itemResult = await queryAPI('/currency/update/items/item', {
-                            userId: interaction.user.id,
-                            id: selected.name
-                        });
-
-                        if (itemResult.error && itemResult.status !== 404) {
-                            await replyContainer(
-                                interaction,
-                                "API Error",
-                                ["Could not get detailed items."],
-                                "warn",
-                                warning,
-                                {
-                                    advert: false
-                                }
-                            );
-                            return;
-                        }
-
-                        let currentItem = null;
-                        if (!itemResult.error) {
-                            currentItem = itemResult.content;
-                        }
-
-                        if (!currentItem || currentItem.value < qty) {
-                            await replyContainer(
-                                interaction,
-                                "Inventory",
-                                ["You no longer have enough of this item."],
-                                "warn",
-                                warning,
-                                {
-                                    advert: false
-                                }
-                            );
-                            return;
-                        }
-
-                        if (!Number.isSafeInteger(qty) || qty < 1) {
-                            await replyContainer(
-                                interaction,
-                                "Inventory",
-                                ["Quantity must be positive."],
-                                "warn",
-                                warning,
-                                {
-                                    advert: false
-                                }
-                            );
-                            return;
-                        }
-
-                        const catalogItem = await convItem(selected.name);
-
-                        if (!catalogItem?.effects?.consumable) {
-                            await replyContainer(
-                                interaction,
-                                "Inventory",
-                                ["This item is no longer consumable."],
-                                "warn",
-                                warning,
-                                { advert: false }
-                            );
-                            return;
-                        }
-
-                        await useItem(currentItem, interaction, qty, guildMember, response);
-                        return;
-                    }
-                    userContainer = await store();
-                    await confirmation.update({
-                        components: [userContainer, row],
-                        flags: MessageFlags.IsComponentsV2
-                    });
-                    continue;
-                } catch (error) {
-                    await handleInteractionError(interaction, response, error)
-                    return;
-                }
-
+            if (!item?.effects?.consumable) {
+                return await fail("This item is non consumable.");
             }
+
+            if (selectedItem.owned.value < qty) {
+                return await fail(
+                    "You do not have enough of this item."
+                );
+            }
+
+            const prompt = await createContainer(
+                "Inventory",
+                [
+                    `Are you sure you want to use ` +
+                    `${format(qty)} ${item.name}${pluralValues(qty)}?`
+                ],
+                "default",
+                null,
+                { advert: false }
+            );
+
+            const decision = await confirm(
+                interaction,
+                response,
+                prompt
+            );
+
+            if (decision.decision !== "confirm") {
+                return;
+            }
+
+            // Revalidate after confirmation.
+            const itemResult = await queryAPI(
+                "/currency/update/items/item",
+                {
+                    userId: interaction.user.id,
+                    id: selectedItem.id
+                }
+            );
+
+            if (itemResult.error) {
+                return await fail(
+                    itemResult.status === 404
+                        ? "You no longer have enough of this item."
+                        : "Could not get detailed items."
+                );
+            }
+
+            const currentItem = itemResult.content;
+
+            if (!currentItem || currentItem.value < qty) {
+                return await fail(
+                    "You no longer have enough of this item."
+                );
+            }
+
+            const catalogResult = await getAPI("/currency/shop");
+
+            if (
+                catalogResult.error ||
+                !Array.isArray(catalogResult.content)
+            ) {
+                return await fail("Could not get item catalog.");
+            }
+
+            const currentDefinition = catalogResult.content.find(
+                item => String(item.id) === String(selectedItem.id)
+            );
+
+            if (!currentDefinition?.effects?.consumable) {
+                return await fail(
+                    "This item is no longer consumable."
+                );
+            }
+
+            await useItem(
+                currentItem,
+                interaction,
+                qty,
+                guildMember,
+                response
+            );
+
+            return { close: true };
+        };
+
+        let items;
+
+        try {
+            items = await updateValues();
+        } catch (error) {
+            return await fail(error.message);
         }
 
-        await shop();
-        return;
+        const username =
+            guildMember.displayName ??
+            guildMember.globalName ??
+            guildMember.username;
 
-        // Check for button input
+        const title = ownInventory
+            ? "Your Inventory"
+            : `${username}'s Inventory`;
 
-    },
+        await pageMenu(
+            interaction,
+            response,
+            title,
+            items,
+            null,
+            updateValues,
+            false,
+            5,
+            {
+                advert: false,
+                timeout: 120_000,
+
+                onSelect: consumeItem,
+
+                extraButtonIds: ["short"],
+
+                buildExtraButton: () =>
+                    new ButtonBuilder()
+                        .setCustomId("short")
+                        .setLabel(shortened ? "Short? ✔" : "Short? ❌")
+                        .setStyle(
+                            shortened
+                                ? ButtonStyle.Success
+                                : ButtonStyle.Danger
+                        ),
+
+                onExtraButton: async () => {
+                    shortened = !shortened;
+                }
+            }
+        );
+    }
 };

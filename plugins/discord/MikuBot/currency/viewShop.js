@@ -1,473 +1,237 @@
-const { SlashCommandBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, MessageFlags } = require('discord.js');
-const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
-const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
-const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
-const { warning } = require('#config/discord/visual/botAssets');
-const { replyContainer } = require('#functions/discord/container/replyContainer');
-const { createAdvancedContainer, createContainer } = require('#functions/discord/container/container');
-const { handleInteractionError } = require('#functions/discord/helpers/handleInteractionError');
+const {
+    SlashCommandBuilder,
+    ButtonBuilder,
+    ButtonStyle
+} = require("discord.js");
 
-const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
-const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
-const { postAPI, getAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
+const { checkBlacklist } = require("#functions/discord/auth/checkBlacklist");
+const { optOutChkSingle } = require("#functions/discord/opt-out/optOut");
+const { warning } = require("#config/discord/visual/botAssets");
+const { replyContainer } = require("#functions/discord/container/replyContainer");
+const { createContainer } = require("#functions/discord/container/container");
+const { pageMenu } = require("#functions/discord/container/menus/pagination");
+const { confirm } = require("#functions/discord/container/menus/confirm");
+
+const { abbrevBalance } = require("#functions/discord/helpers/abbrevValues");
+const { pluralValues, prefix } = require("#functions/discord/core/pluralValues");
+const { postAPI, getAPI, queryAPI } = require("#functions/discord/api/fetch");
+const { getUsername } = require("#functions/discord/core/getUsername");
 
 module.exports = {
     module: "currency",
 
     helpMenu: [
-        `- /shop: View or buy items!`
+        "- /shop: View or buy items!"
     ],
 
     cooldown: 5,
+
     data: new SlashCommandBuilder()
-        .setName('shop')
-        .setDescription('View the items on the shop!')
+        .setName("shop")
+        .setDescription("View the items on the shop!")
         .addIntegerOption(option =>
             option
-                .setName('qty')
-                .setDescription('The quantity of item to shop for.')),
+                .setName("qty")
+                .setDescription("The quantity of item to shop for.")
+                .setMinValue(1)
+        ),
+
     async execute(interaction) {
         const response = await interaction.deferReply({
-            withResponse: true,
+            withResponse: true
         });
 
         if (await checkBlacklist(interaction)) {
             return;
         }
-        if (await optOutChkSingle(interaction.user)) {
+
+        const user = interaction.user;
+
+        const fail = async function (desc) {
             await replyContainer(
                 interaction,
                 "Shop",
-                ["You are already opted out. This command will not work."],
+                [desc],
                 "warn",
                 warning,
-                {
-                    advert: false
-                }
-            )
-            return;
+                { advert: false }
+            );
+
+            return { close: true };
+        };
+
+        if (await optOutChkSingle(user)) {
+            return await fail(
+                "You are already opted out. This command will not work."
+            );
         }
 
-        // setup some variables
-        let guildMember = interaction.user;
+        const qty = interaction.options.getInteger("qty") ?? 1;
+
+        if (!Number.isSafeInteger(qty) || qty < 1) {
+            return await fail("Quantity must be positive.");
+        }
+
         let shortened = true;
 
-        // Pull the items
-        const result = await getAPI('/currency/shop');
+        const format = function (value) {
+            const result = abbrevBalance(value);
 
-        if (result.error || !Array.isArray(result.content)) {
-            await replyContainer(
-                interaction,
-                "API Error",
-                ["Could not query the shop."],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
+            return shortened
+                ? result.displayValue
+                : result.value;
+        };
 
-        const catalog = result.content;
-        let itemList = [];
-        let itemListLength = 2;
-        for (let i = 0; i < catalog.length; i++) {
-            if (catalog[i].available == true) {
-                itemList.push(catalog[i]);
+        const updateValues = async function () {
+            const result = await getAPI("/currency/shop");
+
+            if (result.error || !Array.isArray(result.content)) {
+                throw new Error(
+                    result.desc ?? "Could not query the shop."
+                );
             }
-        }
-        let qty = interaction.options.getInteger("qty");
-        if (qty === null) {
-            qty = 1;
-        }
-        if (qty < 1) {
+
+            return result.content
+                .filter(item => item.available === true)
+                .map(item => ({
+                    id: item.id,
+                    title: item.name,
+                    desc: item.desc,
+                    displayValue:
+                        `Price: ${format(item.value * qty)} ` +
+                        `${prefix(item.value * qty)} ` +
+                        `(${format(item.value)} x ${format(qty)})\n` +
+                        `-# ID: ${item.id}`,
+                    value: "action",
+                    item
+                }));
+        };
+
+        const purchaseItem = async function (selectedItem) {
+            const item = selectedItem.item;
+            const total = item.value * qty;
+
+            if (!Number.isSafeInteger(total) || total < 0) {
+                return await fail("Invalid purchase value.");
+            }
+
+            const balanceResult = await queryAPI(
+                "/currency/update/balance",
+                {
+                    userId: user.id,
+                    name: getUsername(user)
+                }
+            );
+
+            if (balanceResult.error) {
+                return await fail(
+                    balanceResult.desc ?? "Could not query your balance."
+                );
+            }
+
+            if (balanceResult.content.value < total) {
+                return await fail("You do not have enough money.");
+            }
+
+            const prompt = await createContainer(
+                "Shop",
+                [
+                    `Are you sure you want to purchase ` +
+                    `${format(qty)} ${item.name}${pluralValues(qty)}?\n` +
+                    `-# This purchase is worth ${format(total)} ${prefix(total)}.`
+                ],
+                "default",
+                null,
+                { advert: false }
+            );
+
+            const decision = await confirm(
+                interaction,
+                response,
+                prompt
+            );
+
+            if (decision.decision !== "confirm") {
+                return;
+            }
+
+            const result = await postAPI(
+                "/currency/shop/buy",
+                {
+                    userId: user.id,
+                    name: getUsername(user),
+                    id: item.id,
+                    qty
+                }
+            );
+
+            if (result.error || !result.content) {
+                return await fail(
+                    result.desc ?? "Could not buy items."
+                );
+            }
+
+            const bought = result.content;
+
             await replyContainer(
                 interaction,
                 "Shop",
-                ["Quantity must be positive."],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return;
-        }
+                [
+                    `You have now bought ${format(qty)} ` +
+                    `${item.name}${pluralValues(qty)} ` +
+                    `(ID: ${bought.itemUser.name})!\n\n` +
 
-        let page = 1; // store page count
-        let maxPage = Math.ceil(itemList.length / itemListLength);
+                    `You now have ${format(bought.itemUser.value)} ` +
+                    `${item.name}${pluralValues(bought.itemUser.value)}.\n` +
 
-        // Action row for items
-        const rowBuild = async function () {
-
-            // Build storefront
-            let count = 0;
-            let rows = new ActionRowBuilder();
-            for (let i = 0; i < itemListLength; i++) {
-                if (itemList[i + (page - 1) * itemListLength] != undefined) {
-                    count += 1;
-                }
-            }
-            rows.addComponents(
-                new ButtonBuilder()
-                    .setCustomId("back")
-                    .setLabel('<')
-                    .setStyle(ButtonStyle.Secondary)
-            );
-            for (let i = 0; i < count; i++) {
-                rows.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(i.toString())
-                        .setLabel((i + 1).toString())
-                        .setStyle(ButtonStyle.Primary)
-                );
-            }
-            rows.addComponents(
-                new ButtonBuilder()
-                    .setCustomId("next")
-                    .setLabel('>')
-                    .setStyle(ButtonStyle.Secondary)
+                    `Your updated balance is now ` +
+                    `${format(bought.user.value)} ${prefix(bought.user.value)}.`
+                ],
+                "default"
             );
 
-            // Shortened row actionbar?
-            if (shortened) {
-                rows.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId("short")
-                        .setLabel('Short? ✔')
-                        .setStyle(ButtonStyle.Success)
-                );
-            } else {
-                rows.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId("short")
-                        .setLabel('Short? ❌')
-                        .setStyle(ButtonStyle.Danger)
-                );
-            }
-            return rows;
+            return { close: true };
+        };
+
+        let items;
+
+        try {
+            items = await updateValues();
+        } catch (error) {
+            return await fail(error.message);
         }
-        const rowBuild2 = async function (cont) {
-            row = new ActionRowBuilder();
-            row.addComponents(
-                new ButtonBuilder()
-                    .setCustomId("back2")
-                    .setLabel('Back')
-                    .setStyle(ButtonStyle.Danger)
-            );
-            if (cont) {
-                row.addComponents(
-                    new ButtonBuilder()
-                        .setCustomId("cont")
-                        .setLabel('Continue')
-                        .setStyle(ButtonStyle.Success)
-                );
-            }
-            return row;
-        }
-        let row = await rowBuild();
 
-        const store = async function () {
-            // Build storefront
-            let msg = "";
-            let count = 0;
-            let titleDescArray = [];
-            for (let i = 0; i < itemListLength; i++) {
-                if (itemList[i + (page - 1) * itemListLength] != undefined) {
-                    msg = "";
-
-                    // title
-                    titleDescArray.push(`Item ${i + 1}: ${itemList[i + (page - 1) * itemListLength].name}`);
-
-                    // desc
-                    msg += `Description: ${itemList[i + (page - 1) * itemListLength].desc}`
-                    if (shortened) {
-                        msg += `\nPrice: ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value * qty)).displayValue} ${prefix(itemList[i + (page - 1) * itemListLength].value * qty)} (${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).displayValue} x ${(abbrevBalance(qty)).displayValue})`;
-                    } else {
-                        msg += `\nPrice: ${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value * qty)).value} ${prefix(itemList[i + (page - 1) * itemListLength].value * qty)} (${(abbrevBalance(itemList[i + (page - 1) * itemListLength].value)).value} x ${(abbrevBalance(qty)).value})`;
-                    }
-                    msg += `\n-# ID: ${itemList[i + (page - 1) * itemListLength].id}`;
-                    titleDescArray.push(msg);
-                    count += 1;
-                }
-            }
-            msg = "Buy something from the shop!"
-            msg += "\n-# Page #" + page + " / " + maxPage;
-            const components = [];
-            components.push({
-                type: "text",
-                content: `### Shop`
-            })
-            components.push({
-                type: "text",
-                content: msg
-            })
-
-            for (let i = 0; i < titleDescArray.length; i++) {
-                components.push({
-                    type: "separator",
-                    divider: true,
-                    spacing: 1
-                })
-                components.push({
-                    type: "text",
-                    content: `**${titleDescArray[i]}**`
-                });
-                i += 1;
-                components.push({
-                    type: "text",
-                    content: titleDescArray[i]
-                });
-            }
-            let container = await createAdvancedContainer({
-                color: "default",
-                components: components,
+        await pageMenu(
+            interaction,
+            response,
+            "Shop",
+            items,
+            null,
+            updateValues,
+            false,
+            5,
+            {
                 advert: false,
-                copyright: true
-            })
-            return container;
-        }
+                timeout: 120_000,
 
-        let userContainer = await store();
+                onSelect: purchaseItem,
 
-        // Helper function
+                extraButtonIds: ["short"],
 
+                buildExtraButton: () =>
+                    new ButtonBuilder()
+                        .setCustomId("short")
+                        .setLabel(shortened ? "Short? ✔" : "Short? ❌")
+                        .setStyle(
+                            shortened
+                                ? ButtonStyle.Success
+                                : ButtonStyle.Danger
+                        ),
 
-        // Send the reply
-        await interaction.editReply({
-            components: [userContainer, row],
-            flags: MessageFlags.IsComponentsV2
-        });
-
-        await followUpNotif(interaction);
-
-        // Shop function
-        const shop = async function (item) {
-            let msg;
-            let selectedItem = item;
-            const collectorFilter = i => i.user.id === interaction.user.id;
-            while (true) {
-                try {
-                    const confirmation = await response.resource.message.awaitMessageComponent({ filter: collectorFilter, time: 120_000 });
-
-                    // Back / next page
-                    if (confirmation.customId == "back") {
-                        page -= 1;
-                        if (page < 1) {
-                            page = maxPage;
-                        }
-                        row = await rowBuild();
-                        userContainer = await store();
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        continue;
-                    }
-                    if (confirmation.customId == "next") {
-                        page += 1;
-                        if (page > maxPage) {
-                            page = 1;
-                        }
-                        row = await rowBuild();
-                        userContainer = await store();
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        continue;
-                    }
-
-                    // go back
-                    if (confirmation.customId == "back2") {
-                        row = await rowBuild();
-                        userContainer = await store();
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        selectedItem = undefined;
-                        continue;
-                    }
-
-                    // short?
-                    if (confirmation.customId == "short") {
-                        shortened = !shortened;
-                        row = await rowBuild();
-                        userContainer = await store();
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        continue;
-                    }
-
-                    // Get the right item
-                    if (selectedItem === undefined) {
-                        selectedItem = Number(confirmation.customId) + ((page - 1) * itemListLength);
-                    }
-
-                    // Make sure the item actually exists.
-                    if (itemList[selectedItem] === undefined) {
-                        // Send message
-                        row = await rowBuild2(false);
-                        userContainer = await createContainer(
-                            "Shop",
-                            ["This item doesn't exist."],
-                            "warn",
-                            warning,
-                            {
-                                advert: false
-                            }
-                        )
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        continue;
-                    }
-
-                    // Confirm or deny?
-                    if (confirmation.customId != "cont") {
-                        const balanceResult = await queryAPI('/currency/update/balance', {
-                            userId: guildMember.id,
-                            name: getUsername(guildMember),
-                        });
-
-                        if (balanceResult.error) {
-                            userContainer = await createContainer(
-                                "API Error",
-                                [balanceResult.desc ?? "Could not query your balance."],
-                                "warn",
-                                warning,
-                                { advert: false }
-                            );
-
-                            await confirmation.update({
-                                components: [userContainer],
-                                flags: MessageFlags.IsComponentsV2
-                            });
-
-                            return;
-                        }
-
-                        const balanceUser = balanceResult.content;
-
-                        // If we don't have enough money, we send an error message.
-                        if (balanceUser.value < itemList[selectedItem].value * qty) {
-                            row = await rowBuild2(false);
-                            userContainer = await createContainer(
-                                "Shop",
-                                ["You do not have enough money."],
-                                "warn",
-                                warning,
-                                {
-                                    advert: false
-                                }
-                            )
-                            await confirmation.update({
-                                components: [userContainer, row],
-                                flags: MessageFlags.IsComponentsV2
-                            })
-                            continue;
-                        }
-
-                        // Confirmation prompt.
-                        if (shortened) {
-                            msg = `Are you sure you want to purchase ${(abbrevBalance(qty)).displayValue} ${itemList[selectedItem].name}${pluralValues(qty)}?\n-# This purchase is worth ${(abbrevBalance(itemList[selectedItem].value * qty)).displayValue} ${prefix(itemList[selectedItem].value * qty)}.`;
-                        } else {
-                            msg = `Are you sure you want to purchase ${(abbrevBalance(qty)).value} ${itemList[selectedItem].name}${pluralValues(qty)}?\n-# This purchase is worth ${(abbrevBalance(itemList[selectedItem].value * qty)).value} ${prefix(itemList[selectedItem].value * qty)}.`;
-                        }
-                        userContainer = await createContainer(
-                            "Shop",
-                            [msg],
-                            "default"
-                        )
-                        row = await rowBuild2(true);
-                        await confirmation.update({
-                            components: [userContainer, row],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        continue;
-                    }
-
-                    // analytics
-
-
-                    // buy item
-                    const result = await postAPI('/currency/shop/buy', {
-                        userId: guildMember.id,
-                        name: getUsername(guildMember),
-                        id: itemList[selectedItem].id,
-                        qty
-                    });
-
-                    if (result.error) {
-                        // Send message
-                        userContainer = await createContainer(
-                            "API Error",
-                            ["Could not buy items."],
-                            "warn",
-                            warning,
-                            {
-                                advert: false
-                            }
-                        )
-                        await confirmation.update({
-                            components: [userContainer],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        return;
-                    }
-
-                    const bought = result.content;
-
-                    // Holdover from previous code. This should not be run, but a safeguard regardless.
-                    if (bought === false) {
-                        // Send message
-                        userContainer = await createContainer(
-                            "Shop",
-                            ["You do not have enough money."],
-                            "default"
-                        )
-                        await confirmation.update({
-                            components: [userContainer],
-                            flags: MessageFlags.IsComponentsV2
-                        })
-                        return;
-                    }
-
-                    // Send message
-                    if (shortened) {
-                        msg = `You have now bought ${(abbrevBalance(qty)).displayValue} ${itemList[selectedItem].name}${pluralValues(qty)} (ID: ${bought.itemUser.name})!\n\nYou now have ${(abbrevBalance(bought.itemUser.value)).displayValue} ${itemList[selectedItem].name}${pluralValues(bought.itemUser.value)}.\nYour updated balance is now ${(abbrevBalance(bought.user.value)).displayValue} ${prefix(bought.user.value)}.`;
-                    } else {
-                        msg = `You have now bought ${(abbrevBalance(qty)).value} ${itemList[selectedItem].name}${pluralValues(qty)} (ID: ${bought.itemUser.name})!\n\nYou now have ${(abbrevBalance(bought.itemUser.value)).value} ${itemList[selectedItem].name}${pluralValues(bought.itemUser.value)}.\nYour updated balance is now ${(abbrevBalance(bought.user.value)).value} ${prefix(bought.user.value)}.`;
-                    }
-                    userContainer = await createContainer(
-                        "Shop",
-                        [msg],
-                        "default"
-                    )
-                    await confirmation.update({
-                        components: [userContainer],
-                        flags: MessageFlags.IsComponentsV2
-                    })
-                    return;
-                } catch (error) {
-
-                    await handleInteractionError(interaction, response, error);
-                    return;
+                onExtraButton: async () => {
+                    shortened = !shortened;
                 }
-
             }
-        }
-
-        await shop();
-        return;
-
-        // Check for button input
-
-    },
+        );
+    }
 };
