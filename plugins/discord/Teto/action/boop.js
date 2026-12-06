@@ -1,138 +1,22 @@
-const { SlashCommandBuilder, InteractionContextType } = require('discord.js');
-const { searchActionGif } = require('#functions/discord/api/gifs');
-
-const { expGain } = require('#functions/discord/currency/xp');
-const { replyGifContainer, replyContainer } = require('#functions/discord/container/replyContainer');
-const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
-const { warning } = require('#config/discord/visual/botAssets');
-const { loadAnim } = require('#functions/discord/helpers/load');
-const { dmGifNotify } = require('#functions/discord/notify/dmNotify');
-const { optOutChk } = require('#functions/discord/opt-out/optOut');
-const { postAPI } = require('#functions/discord/api/fetch');
+const { createStandaloneAction } = require('#functions/discord/actions/createStandaloneAction');
 const { pluralValues } = require('#functions/discord/core/pluralValues');
 
-module.exports = {
+module.exports = createStandaloneAction({
     module: "teto",
+    name: "boop",
+    description: "Boop someone!",
+    helpMenu: ["- /boop: Boops someone!"],
 
-    helpMenu: [
-        `- /boop: Boops someone!`
-    ],
+    targetDescription: "The person to boop.",
+    query: "poke",
+    provider: "nexapi",
 
-	cooldown: 5,
-	data: new SlashCommandBuilder()
-		.setName('boop')
-		.setDescription('Boop someone!')
-		.addUserOption(option =>
-			option
-				.setName('user')
-				.setRequired(true)
-				.setDescription('The person to boop.'))
-		.addBooleanOption(option =>
-			option
-				.setName('notify')
-				.setDescription('Whether or not to notify the person. Defaults to false.'))
-        .setIntegrationTypes([0, 1])
-        .setContexts([0, 1, 2]),
-	async execute(interaction) {
-        const embedMessage = await interaction.deferReply({
-            withResponse: true,
-        });
+    title: (actor, target) =>
+        `${actor} boops ${target}! ༼ つ ◕_◕ ༽つ`,
 
-        if (await checkBlacklist(interaction)) {
-            return;
-        }
+    counter: (actor, target, count) =>
+        `${actor} has booped ${target} ${count} time${pluralValues(count)}! ༼ つ ◕_◕ ༽つ`,
 
-        await loadAnim(interaction, [
-            "Finding Gif...",
-        ], true)
-
-        // Opt-out check
-        let optedOut = await optOutChk(interaction.user, interaction.options.getUser("user"));
-
-        // Add to analytics
-
-
-        // Level Gain (50/50)
-        if (interaction.guild != null && Math.random() > 0.5) {
-            await expGain(interaction.user);
-        }
-
-        // Search for gif
-        const results = await searchActionGif({
-            query: 'poke',
-            provider: 'nexapi'
-        })
-
-        // Handle null
-        if (results == null) {
-            await replyContainer(
-                interaction,
-                "Gif Failure",
-                [
-                    "Something went wrong when trying to search for a gif!"
-                ],
-                "warn",
-                warning,
-                {
-                    advert: false
-                }
-            )
-            return
-        }
-
-		// Description?
-		let description = `One of you has opted out of data collection.`;
-		if (!optedOut) {
-
-            let findAction = await postAPI(
-                '/actions/updateAction',
-                {
-                    userId: interaction.user.id,
-                    actionId: interaction.options.getUser("user").id,
-                    type: "boop",
-                }
-            );
-            if (findAction.error) {
-                findAction = {
-                    error: true,
-                    content: {
-                        value: "(API Unavailable)"
-                    }
-                }
-            }
-			description = `${interaction.user.displayName} has booped ${interaction.options.getUser("user").displayName} ${findAction.content.value} time${pluralValues(findAction.content.value)}! ༼ つ ◕_◕ ༽つ`;
-		}
-
-		// Title?
-		let title = `${interaction.user.displayName} boops ${interaction.options.getUser("user").displayName}! ༼ つ ◕_◕ ༽つ`;
-
-        // Send gif
-        await replyGifContainer(
-            interaction,
-            title,
-            description,
-            results.url,
-            results.shortURL,
-            results.anime,
-            results.provider
-        )
-
-		// DM Notify
-        let notifdesc = `${interaction.user.displayName} booped you in the channel ${embedMessage.resource.message.url}!`;
-        let notify = interaction.options.getBoolean("notify");
-        if (notify == null) {
-            notify = false;
-        }
-        if (notify && interaction.contextType !== InteractionContextType.PrivateChannel) {
-            await dmGifNotify(
-                interaction.options.getUser("user"),
-                notifdesc,
-                results.url,
-                results.shortURL,
-                results.anime,
-                results.provider
-            );
-        }
-		return;
-	},
-};
+    notification: (actor, url) =>
+        `${actor} booped you in the channel ${url}!`
+});
