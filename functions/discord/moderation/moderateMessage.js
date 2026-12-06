@@ -292,7 +292,7 @@ const honeypotModerate = async function (interaction, msg) {
 
         await member.ban({
             reason,
-            deleteMessageSeconds: 604800
+            deleteMessageSeconds: 86400
         });
 
         await msg.guild.bans.remove(
