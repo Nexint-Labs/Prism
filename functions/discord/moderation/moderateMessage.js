@@ -14,6 +14,7 @@ const { createModerationCase } = require(
     "#functions/discord/moderation/databaseQueries/addModCase"
 );
 const { PermissionFlagsBits } = require("discord.js");
+const pendingHoneypotActions = new Set();
 
 const whitelist = new Set([
     'tenor.com',
@@ -278,36 +279,59 @@ const honeypotModerate = async function (interaction, msg) {
         return false;
     }
 
-    const reason = "Triggered the server honeypot.";
+    const key = `${msg.guildId}:${msg.author.id}`;
 
-    await member.ban({ reason });
-
-    const result = await createModerationCase(
-        {
-            guildId: msg.guildId,
-            user: msg.client.user
-        },
-        "ban",
-        msg.author.id,
-        reason
-    );
-
-    if (result.error) {
-        log.error("Honeypot case creation failed:", result.desc);
+    if (pendingHoneypotActions.has(key)) {
+        return true;
     }
 
-    await moderateContainer(
-        msg.client,
-        msg.guildId,
-        "ban",
-        reason,
-        msg,
-        msg.client.user,
-        msg.author,
-        result.error ? null : result.case.caseId
-    );
+    pendingHoneypotActions.add(key);
 
-    return true;
+    try {
+        const reason = "Triggered the server honeypot. Hmph!";
+
+        await member.ban({
+            reason,
+            deleteMessageSeconds: 604800
+        });
+
+        await msg.guild.bans.remove(
+            msg.author.id,
+            "Honeypot automatic unban."
+        );
+
+        const result = await createModerationCase(
+            {
+                guildId: msg.guildId,
+                user: msg.client.user
+            },
+            "ban",
+            msg.author.id,
+            reason + " (Softban)"
+        );
+
+        if (result.error) {
+            log.error("Honeypot case creation failed:", result.desc);
+        }
+
+        await moderateContainer(
+            msg.client,
+            msg.guildId,
+            "ban",
+            reason + " (Softban)",
+            msg,
+            msg.client.user,
+            msg.author,
+            result.error ? null : result.case.caseId
+        );
+
+        return true;
+
+    } finally {
+        setTimeout(() => {
+            pendingHoneypotActions.delete(key);
+        }, 5000).unref();
+    }
 };
 
 module.exports = {
