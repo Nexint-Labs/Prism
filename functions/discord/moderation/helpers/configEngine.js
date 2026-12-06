@@ -94,6 +94,7 @@ const createConfigEngine = (interaction) => {
                     desc: listValues
                 }
             }
+            case "honeypot":
             case "msglog":
             case "modlog": {
 
@@ -107,6 +108,13 @@ const createConfigEngine = (interaction) => {
                     channelId = await queryModChannels(interaction, item.id);
 
                     if (channelId === null) {
+                        if (item.id === "honeypot") {
+                            return {
+                                error: true,
+                                desc: "You must explicitly select a honeypot channel."
+                            };
+                        }
+
                         channelId = interaction.channelId;
                     }
                 }
@@ -278,6 +286,15 @@ const createConfigEngine = (interaction) => {
             duration: null
         };
 
+
+        /** @type {{value: string, status: string, enabled: boolean, channelId: string|null}} */
+        const honeypot = {
+            value: "No honeypot configured",
+            status: "No honeypot configured",
+            enabled: false,
+            channelId: null
+        }
+
         // Definitions only?
         if (!definitionsOnly) {
 
@@ -331,6 +348,14 @@ const createConfigEngine = (interaction) => {
                 msgLog.channelId = msgLogChannel;
                 msgLog.value = `<#${msgLogChannel}>`;
                 msgLog.status = "Current Message Logging Channel: " + msgLog.value
+            }
+
+            let honeypotChannel = await queryModChannels(interaction, "honeypot")
+            if (honeypotChannel !== null) {
+                honeypot.enabled = true;
+                honeypot.channelId = honeypotChannel;
+                honeypot.value = `<#${honeypotChannel}>`;
+                honeypot.status = "Current honeypot channel: " + honeypot.value
             }
 
             let queryJoinMessages = await queryJoinMessage(interaction);
@@ -426,7 +451,7 @@ const createConfigEngine = (interaction) => {
                         desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: joinMessage.channelId,
+                        currentValue: modLog.channelId,
                         channelTypes: [
                             ChannelType.GuildText,
                             ChannelType.GuildAnnouncement
@@ -455,7 +480,7 @@ const createConfigEngine = (interaction) => {
                         desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: joinMessage.channelId,
+                        currentValue: msgLog.channelId,
                         channelTypes: [
                             ChannelType.GuildText,
                             ChannelType.GuildAnnouncement
@@ -529,7 +554,7 @@ const createConfigEngine = (interaction) => {
                         desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: joinMessage.channelId,
+                        currentValue: leaveMessage.channelId,
                         channelTypes: [
                             ChannelType.GuildText,
                             ChannelType.GuildAnnouncement
@@ -566,7 +591,7 @@ const createConfigEngine = (interaction) => {
                         desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: joinMessage.channelId,
+                        currentValue: chatRevive.channelId,
                         channelTypes: [
                             ChannelType.GuildText,
                             ChannelType.GuildAnnouncement
@@ -583,6 +608,35 @@ const createConfigEngine = (interaction) => {
                 ],
                 displayValue: chatRevive.value,
                 status: chatRevive.status,
+            },
+            {
+                title: "Honeypot",
+                desc: "Configure honeypot.",
+                id: "honeypot",
+                value: [
+                    {
+                        type: "bool",
+                        label: "Enable honeypot?",
+                        desc: "Do we enable the server wide honeypot?",
+                        id: "enable",
+                        required: true,
+                        currentValue: honeypot.enabled,
+                    },
+                    {
+                        type: "channel",
+                        label: "Channel",
+                        desc: "What channel? Unset = Keep existing channel.",
+                        id: "channel",
+                        required: false,
+                        currentValue: honeypot.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
+                    },
+                ],
+                displayValue: honeypot.value,
+                status: honeypot.status,
             },
         ]
         return itemArray
