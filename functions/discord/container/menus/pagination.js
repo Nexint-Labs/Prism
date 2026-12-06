@@ -1,11 +1,11 @@
 /*
 Pagination
 This file helps you view Discord notifications
-Version ID: 3.1
-- added type defs lol
+Version ID: 3.2
+- Native modal selectors and explicit input parsing.
 */
 
-const { ButtonBuilder, ButtonStyle, ActionRowBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, Component } = require('discord.js');
+const { ButtonBuilder, ButtonStyle, ActionRowBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, StringSelectMenuBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder, UserSelectMenuBuilder } = require('discord.js');
 const { buildOptionsMenu, buildOptionSelectMenu } = require("#functions/discord/helpers/addRow")
 const { handleInteractionError } = require("#functions/discord/helpers/handleInteractionError");
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
@@ -25,12 +25,13 @@ const { log } = require('#functions/core/log.mjs');
  * A field displayed inside a configuration modal.
  *
  * @typedef {Object} MenuField
- * @property {"bool"|"str"|"int"|"num"} type
+ * @property {"bool"|"str"|"int"|"num"|"channel"|"role"|"user"} type
  * @property {string} label
  * @property {string} [desc]
  * @property {string} [id]
  * @property {boolean} [required=true]
- * @property {MenuValue} [currentValue]
+ * @property {MenuValue} [currentValue] Existing raw value, not a formatted mention.
+ * @property {import("discord.js").ChannelType[]} [channelTypes] Optional channel filter.
  */
 
 /**
@@ -60,53 +61,48 @@ const { log } = require('#functions/core/log.mjs');
  */
 
 /**
- * Build a modal lol
- * @param {String} type 
- * @param {Number} index 
+ * Resolves legacy string fields to native selectors without changing /config.
+ * @param {MenuField} field
+ * @returns {MenuField["type"]}
+ */
+const getModalFieldType = (field) => {
+    if (field.type === "str") {
+        if (field.id === "channel" || field.id === "role" || field.id === "user") {
+            return field.id;
+        }
+    }
+    return field.type;
+};
+
+/**
+ * Builds a text input for a non-selector field.
+ * @param {MenuField["type"]} type
+ * @param {number} index
  * @returns {TextInputBuilder}
  */
 const buildModalInput = (type, index) => {
-    const input = new TextInputBuilder()
-        .setCustomId(`input_${index}`);
+    const input = new TextInputBuilder().setCustomId(`input_${index}`);
 
     switch (type) {
-        case "bool":
-            input
-                .setStyle(TextInputStyle.Short)
-                .setPlaceholder("true / false");
-            break;
-
         case "int":
-            input
-                .setStyle(TextInputStyle.Short)
-                .setPlaceholder("Enter an integer");
+            input.setStyle(TextInputStyle.Short).setPlaceholder("Enter an integer");
             break;
-
         case "num":
-            input
-                .setStyle(TextInputStyle.Short)
-                .setPlaceholder("Enter a number");
+            input.setStyle(TextInputStyle.Short).setPlaceholder("Enter a number");
             break;
-
         case "str":
-            input
-                .setStyle(TextInputStyle.Paragraph)
-                .setPlaceholder("Enter text");
+            input.setStyle(TextInputStyle.Paragraph).setPlaceholder("Enter text");
             break;
-
         default:
-            input
-                .setStyle(TextInputStyle.Short)
-                .setPlaceholder("Enter a value");
+            input.setStyle(TextInputStyle.Short).setPlaceholder("Enter a value");
     }
-
     return input;
 };
 
 /**
- * Builds a modal from an editable menu item.
- * Existing field values are prefilled when provided.
- *
+ * Builds a modal using one component per field. Selectors accept one value.
+ * Optional empty selections are interpreted as omitted values, not deletion.
+ * Prefilled values are snapshots and may overwrite concurrent edits.
  * @param {import("discord.js").StringSelectMenuInteraction} confirmation
  * @param {MenuConfigItem} selectedItem
  * @returns {ModalBuilder}
@@ -118,85 +114,164 @@ const buildConfigModal = (confirmation, selectedItem) => {
 
     for (let i = 0; i < selectedItem.value.length; i++) {
         const field = selectedItem.value[i];
-        const input = buildModalInput(field.type, i)
-            .setRequired(field.required ?? true);
-
-        // Prefill the input if the caller supplied an existing value.
-        if (field.currentValue !== undefined && field.currentValue !== null) {
-            input.setValue(String(field.currentValue));
+        const type = getModalFieldType(field);
+        const required = field.required ?? true;
+        const customId = `input_${i}`;
+        const label = new LabelBuilder().setLabel(field.label);
+        let minValues = 0;
+        if (required) {
+            minValues = 1;
         }
 
-        const label = new LabelBuilder()
-            .setLabel(field.label)
-            .setTextInputComponent(input);
+        switch (type) {
+            case "bool": {
+                const input = new StringSelectMenuBuilder()
+                    .setCustomId(customId)
+                    .setRequired(required)
+                    .setMinValues(minValues)
+                    .setMaxValues(1)
+                    .addOptions(
+                        { label: "True", value: "true", default: field.currentValue === true },
+                        { label: "False", value: "false", default: field.currentValue === false }
+                    );
+                label.setStringSelectMenuComponent(input);
+                break;
+            }
+            case "channel": {
+                const input = new ChannelSelectMenuBuilder()
+                    .setCustomId(customId)
+                    .setRequired(required)
+                    .setMinValues(minValues)
+                    .setMaxValues(1);
+                if (field.channelTypes) {
+                    input.setChannelTypes(field.channelTypes);
+                }
+                if (typeof field.currentValue === "string" && field.currentValue) {
+                    input.setDefaultChannels(field.currentValue);
+                }
+                label.setChannelSelectMenuComponent(input);
+                break;
+            }
+            case "role": {
+                const input = new RoleSelectMenuBuilder()
+                    .setCustomId(customId)
+                    .setRequired(required)
+                    .setMinValues(minValues)
+                    .setMaxValues(1);
+                if (typeof field.currentValue === "string" && field.currentValue) {
+                    input.setDefaultRoles(field.currentValue);
+                }
+                label.setRoleSelectMenuComponent(input);
+                break;
+            }
+            case "user": {
+                const input = new UserSelectMenuBuilder()
+                    .setCustomId(customId)
+                    .setRequired(required)
+                    .setMinValues(minValues)
+                    .setMaxValues(1);
+                if (typeof field.currentValue === "string" && field.currentValue) {
+                    input.setDefaultUsers(field.currentValue);
+                }
+                label.setUserSelectMenuComponent(input);
+                break;
+            }
+            default: {
+                const input = buildModalInput(type, i).setRequired(required);
+                if (field.currentValue !== undefined && field.currentValue !== null) {
+                    input.setValue(String(field.currentValue));
+                }
+                label.setTextInputComponent(input);
+            }
+        }
 
         if (field.desc) {
             label.setDescription(field.desc);
         }
-
         modal.addLabelComponents(label);
     }
-
     return modal;
 };
 
-// Modal value parsing
 /**
- * Parse a value for a modal
- * @param {String} type 
- * @param {String} raw 
- * @returns 
+ * Parses a single raw value. Invalid input returns undefined.
+ * @param {MenuField["type"]} type
+ * @param {string} raw
+ * @returns {MenuValue|undefined}
  */
 const parseModalValue = (type, raw) => {
     switch (type) {
         case "bool": {
             const normalized = raw.trim().toLowerCase();
-
             if (normalized !== "true" && normalized !== "false") {
                 return undefined;
             }
-
             return normalized === "true";
         }
-
         case "int": {
             const value = Number(raw);
-            return Number.isSafeInteger(value) ? value : undefined;
+            if (!raw.trim() || !Number.isSafeInteger(value)) {
+                return undefined;
+            }
+            return value;
         }
-
         case "num": {
             const value = Number(raw);
-            return !raw.trim() || !Number.isFinite(value) ? undefined : value;
+            if (!raw.trim() || !Number.isFinite(value)) {
+                return undefined;
+            }
+            return value;
         }
-
-        case "str":
+        case "channel":
+        case "role":
+        case "user":
+            if (!/^\d{17,20}$/.test(raw)) {
+                return undefined;
+            }
             return raw;
-
         default:
             return raw;
     }
 };
 
 /**
- * parse modal values but recursive??
- * @param {Object} submitted 
- * @param {Object} fields 
- * @returns 
+ * Parses fields in definition order. Entity selectors return snowflake strings,
+ * not resolved Discord objects. null means omitted; undefined means invalid.
+ * @param {import("discord.js").ModalSubmitInteraction} submitted
+ * @param {MenuField[]} fields
+ * @returns {(MenuValue|undefined)[]}
  */
 const parseModalValues = (submitted, fields) => {
     const values = [];
-
     for (let i = 0; i < fields.length; i++) {
-        const raw = submitted.fields.getTextInputValue(`input_${i}`);
+        const field = fields[i];
+        const type = getModalFieldType(field);
+        const customId = `input_${i}`;
+        let raw;
 
-        if (fields[i].required === false && !raw.trim()) {
-            values.push(null);
-            continue;
+        if (type === "bool" || type === "channel" || type === "role" || type === "user") {
+            // Read the submitted IDs directly; resolved objects are unnecessary.
+            const component = submitted.fields.getField(customId);
+            const selected = component.values;
+            if (!Array.isArray(selected) || selected.length > 1) {
+                values.push(undefined);
+                continue;
+            }
+            raw = selected[0] ?? "";
+        } else {
+            raw = submitted.fields.getTextInputValue(customId);
         }
 
-        values.push(parseModalValue(fields[i].type, raw));
+        if (!raw.trim()) {
+            if (field.required === false) {
+                values.push(null);
+            } else {
+                values.push(undefined);
+            }
+            continue;
+        }
+        values.push(parseModalValue(type, raw));
     }
-
     return values;
 };
 
@@ -209,13 +284,20 @@ const buildBackRow = () => new ActionRowBuilder().addComponents(
 );
 
 /**
- * Builds the list view of stuff
+ * @typedef {Object} MenuView
+ * @property {Awaited<ReturnType<typeof createContainer>>|Awaited<ReturnType<typeof createAdvancedContainer>>} msg
+ * @property {ActionRowBuilder} [row]
+ * @property {ActionRowBuilder|null} [selectRow]
+ */
+
+/**
+ * Builds the list view of menu items
  * @param {String} title 
- * @param {Array<{title: String, desc: String, displayValue: String, thumbnail: {desc: String, url: String}}>} items 
+ * @param {(MenuConfigItem|MenuCarryItem)[]} items 
  * @param {Number} page 
  * @param {Number} pageSize 
  * @param {Number} maxPage 
- * @returns {createContainer}
+ * @returns {Promise<MenuView>}
  */
 const buildListView = async (title, items, page, pageSize, maxPage) => {
     const components = [
@@ -257,7 +339,7 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
         itemArray.push({
             label: item.title.slice(0, 100),
             value: `${i}`,
-            description: item.desc.slice(0, 100)
+            description: item.desc?.slice(0, 100)
         });
     }
 
@@ -290,26 +372,23 @@ const buildListView = async (title, items, page, pageSize, maxPage) => {
         row = await buildOptionsMenu();
     }
 
-    const selectRow = itemArray.length > 0
-        ? await buildOptionSelectMenu(
-            itemArray,
-            "item_select",
-            title
-        )
-        : undefined;
+    let selectRow;
+    if (itemArray.length > 0) {
+        selectRow = await buildOptionSelectMenu(itemArray, "item_select", title);
+    }
 
     return { msg, row, selectRow };
 };
 
 /**
- * 
+ * Builds a display-only page.
  * @param {String} title 
  * @param {Array<String>} items 
  * @param {Number} page 
  * @param {Number} pageSize 
  * @param {Number} maxPage 
- * @param {{desc: String, url: String}} thumbnail 
- * @returns 
+ * @param {{desc: string, url: string}|null} [thumbnail=null]
+ * @returns {Promise<MenuView>}
  */
 const buildTextView = async (title, items, page, pageSize, maxPage, thumbnail = null) => {
     const start = (page - 1) * pageSize;
@@ -329,10 +408,10 @@ const buildTextView = async (title, items, page, pageSize, maxPage, thumbnail = 
 };
 
 /**
- * Build the notifications
- * @param {{title: String, content: String, type: String}} item 
- * @param {*} thumbnail 
- * @returns 
+ * Builds the read-only notification detail view.
+ * @param {MenuCarryItem} item
+ * @param {{desc: string, url: string}|null} [thumbnail=null]
+ * @returns {Promise<MenuView>}
  */
 const buildNotificationView = async (item, thumbnail = null) => {
 
@@ -353,9 +432,10 @@ const buildNotificationView = async (item, thumbnail = null) => {
 
 /**
  * Edit Menu View
- * @param {import('discord.js').Interaction} interaction 
- * @param {{msg: Component, row: Component, selectRow: Component}} view 
- * @param {*} initial 
+ * @param {import("discord.js").ChatInputCommandInteraction} interaction 
+ * @param {MenuView} view 
+ * @param {boolean} [initial=false]
+ * @returns {Promise<void>} 
  */
 const editMenuView = async (interaction, view, initial = false) => {
     await interaction.editReply({
@@ -447,8 +527,8 @@ const handleConfigContainer = async ({
  * @param {import("discord.js").InteractionCallbackResponse} response
  * @param {string} title
  * @param {(MenuConfigItem|MenuCarryItem|string)[]} items
- * @param {Function} onSubmit Handles submitted configuration values.
- * @param {Function} updateItems Retrieves the latest menu items.
+ * @param {(item: MenuConfigItem, values: MenuValue[]) => Promise<{error: boolean, desc: string}>} onSubmit Handles submitted configuration values.
+ * @param {() => Promise<(MenuConfigItem|MenuCarryItem|string)[]>} updateItems Retrieves the latest menu items.
  * @param {boolean} [displayOnly=false]
  * @param {number|null} [pageSize=null]
  * @returns {Promise<void>}
@@ -486,15 +566,13 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
         state.page = Math.min(state.page, state.maxPage);
     };
 
-    const renderList = () => displayOnly
-        ? buildTextView(
-            title, state.items, state.page,
-            state.pageSize, state.maxPage
-        )
-        : buildListView(
-            title, state.items, state.page,
-            state.pageSize, state.maxPage
-        );
+    const renderList = () => {
+        if (displayOnly) {
+            return buildTextView(title, state.items, state.page, state.pageSize, state.maxPage);
+        } else {
+            return buildListView(title, state.items, state.page, state.pageSize, state.maxPage);
+        }
+    };
 
     await editMenuView(interaction, await renderList(), true);
 
