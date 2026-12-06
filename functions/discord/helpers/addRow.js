@@ -33,23 +33,31 @@ const buildOptionsMenu = async function () {
     );
     return row;
 }
+
 /**
- * Builds a little option select menu thingy
- * @param {Array<{label: String, value: String}>} optionArray 
- * @param {String} customId 
- * @param {String} placeholder 
- * @returns 
+ * Builds a Discord string select menu.
+ *
+ * @param {{label: string, value: string, description?: string}[]} optionArray
+ * @param {string} customId
+ * @param {string} placeholder
+ * @returns {Promise<ActionRowBuilder|null>}
  */
 const buildOptionSelectMenu = async function (optionArray, customId, placeholder) {
     if (optionArray.length == 0) {
         return null;
     }
 
-    const options = optionArray.map(option =>
-        new StringSelectMenuOptionBuilder()
+    const options = optionArray.map(option => {
+        const builder = new StringSelectMenuOptionBuilder()
             .setLabel(option.label)
-            .setValue(option.value)
-    );
+            .setValue(option.value);
+
+        if (option.description) {
+            builder.setDescription(option.description.slice(0, 100));
+        }
+
+        return builder;
+    });
 
     const selectRow = new ActionRowBuilder();
     selectRow.addComponents(
@@ -69,9 +77,9 @@ const buildOptionSelectMenu = async function (optionArray, customId, placeholder
 const buildConfirmCancelMenu = async function () {
 
     const confirm = new ButtonBuilder()
-            .setCustomId("confirm")
-            .setLabel("✅ Confirm")
-            .setStyle(ButtonStyle.Success);
+        .setCustomId("confirm")
+        .setLabel("✅ Confirm")
+        .setStyle(ButtonStyle.Success);
     const cancel = new ButtonBuilder()
         .setCustomId("cancel")
         .setLabel("❌ Cancel")

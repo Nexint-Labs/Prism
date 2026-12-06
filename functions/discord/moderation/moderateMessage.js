@@ -162,7 +162,7 @@ const inviteModerate = async function (interaction, msg) {
     }
 
     await logWarning(msg, "Message contained Discord Invite links.");
-    await sendWarning(msg, "Invites are not allowed in this server!");
+    await sendWarning(msg, "Invites are not allowed in this server. Hmph!");
 
     return true;
 };
@@ -187,7 +187,7 @@ const linkModerate = async function (interaction, msg) {
         }
 
         await logWarning(msg, "Message contained non-whitelisted links.");
-        await sendWarning(msg, "Links are not allowed in this server!");
+        await sendWarning(msg, "Links are not allowed in this server, baka.");
 
         return true;
     }
@@ -207,7 +207,7 @@ const swearModerate = async function (interaction, msg) {
             }
 
             await logWarning(msg, "Message contained swearing.");
-            await sendWarning(msg, "Swearing is not allowed in this server!");
+            await sendWarning(msg, "Swearing is not allowed in this server! >~<");
 
             return true;
 
@@ -230,7 +230,7 @@ const slurModerate = async function (interaction, msg) {
             }
 
             await logWarning(msg, "Message contained slurs.");
-            await sendWarning(msg, "Slurs not allowed in this server!");
+            await sendWarning(msg, "Slurs are not allowed in this server. Hmph >~<");
 
             return true;
 

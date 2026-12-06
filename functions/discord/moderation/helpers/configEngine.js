@@ -3,8 +3,58 @@ const { queryJoinMessage, deleteJoinMessage, createJoinMessage } = require("#fun
 const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
+const { ChannelType } = require("discord.js");
 
+/**
+ * A configuration field shared by slash commands and GUI modals.
+ *
+ * The type determines the input component.
+ * The ID identifies the configuration property.
+ *
+ * @typedef {Object} ConfigField
+ * @property {"bool"|"str"|"int"|"num"|"channel"|"role"|"user"} type
+ * @property {string} label
+ * @property {string} desc
+ * @property {string} id
+ * @property {boolean} required
+ * @property {string|boolean|number|null} [currentValue]
+ * @property {import("discord.js").ChannelType[]} [channelTypes]
+ */
+
+/**
+ * @typedef {Object} ConfigItem
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} id
+ * @property {ConfigField[]} value
+ * @property {string} displayValue
+ * @property {string|Object<string, string>} status
+ */
+
+/**
+ * @typedef {Object} ConfigResult
+ * @property {boolean} error
+ * @property {string} desc
+ * @property {Error} [reason]
+ */
+
+/**
+ * Creates a server configuration engine.
+ * @param {import("discord.js").ChatInputCommandInteraction|null} interaction
+ */
 const createConfigEngine = (interaction) => {
+
+    /**
+     * Applies submitted configuration values.
+     * Null values represent omitted inputs.
+     * Optional fields preserve existing settings before using defaults.
+     * Enable must remain required: false disables and deletes the configuration.
+     * TODO: Support partial updates without enable and conditional revive validation.
+     * TODO: Protect against concurrent edits from separate configuration sessions.
+     * @param {ConfigItem} item
+     * @param {(string|boolean|null)[]} values
+     * @returns {Promise<ConfigResult>}
+     */
     const onSubmit = async (item, values) => {
 
         switch (item.id) {
@@ -15,7 +65,13 @@ const createConfigEngine = (interaction) => {
 
                     // Null check
                     if (values[i] === null) {
-                        listValues += `${item.value[i].id} has been left unchanged. Existing value: ${(await queryModeration(interaction, item.value[i].id)) ? "Blocked" : "Allowed"}\n`;
+                        let existingValue;
+                        if (await queryModeration(interaction, item.value[i].id)) {
+                            existingValue = "Blocked";
+                        } else {
+                            existingValue = "Allowed";
+                        }
+                        listValues += `Hmph. ${item.value[i].id} has been left unchanged. Existing value: ${existingValue}\n`;
                         continue;
                     }
 
@@ -26,8 +82,9 @@ const createConfigEngine = (interaction) => {
                     } else {
                         changedValue = await allowModeration(interaction, item.value[i].id);
                     }
-                    listValues += changedValue.desc
-                    listValues += "\n"
+
+                    listValues += changedValue.desc + "\n";
+
                     if (changedValue.error) {
                         error = true;
                     }
@@ -39,10 +96,19 @@ const createConfigEngine = (interaction) => {
             }
             case "msglog":
             case "modlog": {
+
+                if (values[0] === false) {
+                    return await deleteModChannels(interaction, item.id);
+                }
                 const enabled = values[0];
                 let channelId = values[1];
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    channelId = await queryModChannels(interaction, item.id);
+
+                    if (channelId === null) {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createModChannels(interaction, channelId, item.id);
@@ -52,13 +118,25 @@ const createConfigEngine = (interaction) => {
             }
             case "join": {
                 const enabled = values[0];
+                const existing = await queryJoinMessage(interaction);
+
                 let message = values[1];
-                if (message === null) {
-                    message = "Welcome ${user}!"
-                }
                 let channelId = values[2];
+
+                if (message === null) {
+                    if (existing !== null) {
+                        message = existing.message;
+                    } else {
+                        message = "Welcome ${user}!";
+                    }
+                }
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createJoinMessage(interaction, channelId, message);
@@ -70,8 +148,15 @@ const createConfigEngine = (interaction) => {
                 const enabled = values[0];
                 const reviveRole = values[1];
                 let channelId = values[2];
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    const existing = await queryChatRevive(interaction);
+
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 const reviveTime = values[3];
                 if (enabled) {
@@ -82,13 +167,25 @@ const createConfigEngine = (interaction) => {
             }
             case "leave": {
                 const enabled = values[0];
+                const existing = await queryLeaveMessage(interaction);
                 let message = values[1];
-                if (message === null) {
-                    message = "Goodbye ${user}. (${username})"
-                }
                 let channelId = values[2];
+
+
+                if (message === null) {
+                    if (existing !== null) {
+                        message = existing.message;
+                    } else {
+                        message = "Goodbye ${user}. (${username})"
+                    }
+                }
+
                 if (channelId === null) {
-                    channelId = interaction.channelId;
+                    if (existing !== null) {
+                        channelId = existing.channelId;
+                    } else {
+                        channelId = interaction.channelId;
+                    }
                 }
                 if (enabled) {
                     return await createLeaveMessage(interaction, channelId, message);
@@ -104,6 +201,11 @@ const createConfigEngine = (interaction) => {
         }
     }
 
+    /**
+     * Retrieves configuration definitions and current values.
+     * @param {boolean} [definitionsOnly=false]
+     * @returns {Promise<ConfigItem[]>}
+     */
     const updateValues = async (definitionsOnly = false) => {
 
         // Statuses (placeholders for new users)
@@ -124,35 +226,63 @@ const createConfigEngine = (interaction) => {
             slurs: "Do we block slurs?"
         }
 
+        /** @type {Object<string, boolean|null>} */
+        const modCurrent = {
+            invites: null,
+            links: null,
+            swears: null,
+            slurs: null
+        };
+
+        /** @type {{value: string, status: string, enabled: boolean, channelId: string|null}} */
         const modLog = {
             value: "No Moderation Log configured",
-            status: "No Moderation Log configured"
-        }
+            status: "No Moderation Log configured",
+            enabled: false,
+            channelId: null
+        };
 
+        /** @type {{value: string, status: string, enabled: boolean, channelId: string|null}} */
         const msgLog = {
             value: "No Message Log configured",
-            status: "No Message Log configured"
-        }
+            status: "No Message Log configured",
+            enabled: false,
+            channelId: null
+        };
 
+        /** @type {{value: string, status: string, enabled: boolean, message: string|null, channelId: string|null}} */
         const joinMessage = {
             value: "No Join Message configured",
-            status: "No Join Message configured"
-        }
+            status: "No Join Message configured",
+            enabled: false,
+            message: null,
+            channelId: null
+        };
 
+        /** @type {{value: string, status: string, enabled: boolean, message: string|null, channelId: string|null}} */
         const leaveMessage = {
             value: "No Leave Message configured",
-            status: "No Leave Message configured"
-        }
+            status: "No Leave Message configured",
+            enabled: false,
+            message: null,
+            channelId: null
+        };
 
+        /** @type {{value: string, status: string, enabled: boolean, roleId: string|null, channelId: string|null, duration: string|null}} */
         const chatRevive = {
             value: "No Chat Revive Message configured",
-            status: "No Chat Revive Message configured"
-        }
+            status: "No Chat Revive Message configured",
+            enabled: false,
+            roleId: null,
+            channelId: null,
+            duration: null
+        };
 
         // Definitions only?
         if (!definitionsOnly) {
 
-            if (await queryModeration(interaction, "invite")) {
+            modCurrent.invites = await queryModeration(interaction, "invite");
+            if (modCurrent.invites) {
                 modValues.invites += ` Invites are currently blocked.`
                 modStatus.invites = "Invites: Blocked"
             } else {
@@ -160,7 +290,8 @@ const createConfigEngine = (interaction) => {
                 modStatus.invites = "Invites: Allowed"
             }
 
-            if (await queryModeration(interaction, "links")) {
+            modCurrent.links = await queryModeration(interaction, "links");
+            if (modCurrent.links) {
                 modValues.links += " Links are currently blocked."
                 modStatus.links = "Links: Blocked"
             } else {
@@ -168,7 +299,8 @@ const createConfigEngine = (interaction) => {
                 modStatus.links = "Links: Allowed"
             }
 
-            if (await queryModeration(interaction, "swears")) {
+            modCurrent.swears = await queryModeration(interaction, "swears");
+            if (modCurrent.swears) {
                 modValues.swears += " Swearing is currently blocked."
                 modStatus.swears = "Swearing: Blocked"
             } else {
@@ -176,7 +308,8 @@ const createConfigEngine = (interaction) => {
                 modStatus.swears = "Swearing: Allowed"
             }
 
-            if (await queryModeration(interaction, "slurs")) {
+            modCurrent.slurs = await queryModeration(interaction, "slurs");
+            if (modCurrent.slurs) {
                 modValues.slurs += " Slurs are currently blocked."
                 modStatus.slurs = "Slurs: Blocked"
             } else {
@@ -186,34 +319,52 @@ const createConfigEngine = (interaction) => {
 
             let modLogChannel = await queryModChannels(interaction, "modlog")
             if (modLogChannel !== null) {
+                modLog.enabled = true;
+                modLog.channelId = modLogChannel;
                 modLog.value = `<#${modLogChannel}>`;
                 modLog.status = "Current Modlog Channel: " + modLog.value
             }
 
             let msgLogChannel = await queryModChannels(interaction, "msglog")
             if (msgLogChannel !== null) {
+                msgLog.enabled = true;
+                msgLog.channelId = msgLogChannel;
                 msgLog.value = `<#${msgLogChannel}>`;
                 msgLog.status = "Current Message Logging Channel: " + msgLog.value
             }
 
             let queryJoinMessages = await queryJoinMessage(interaction);
+
             if (queryJoinMessages !== null) {
                 joinMessage.value = `\`${queryJoinMessages.message}\` in <#${queryJoinMessages.channelId}>`;
-                joinMessage.status = "Current Join Message:\n" + joinMessage.value
+                joinMessage.status = "Current Join Message:\n" + joinMessage.value;
+
+                joinMessage.enabled = true;
+                joinMessage.message = queryJoinMessages.message;
+                joinMessage.channelId = queryJoinMessages.channelId;
             }
 
             let queryLeaveMessages = await queryLeaveMessage(interaction);
             if (queryLeaveMessages !== null) {
+                leaveMessage.enabled = true;
+                leaveMessage.message = queryLeaveMessages.message;
+                leaveMessage.channelId = queryLeaveMessages.channelId;
                 leaveMessage.value = `\`${queryLeaveMessages.message}\` in <#${queryLeaveMessages.channelId}>`;
                 leaveMessage.status = "Current Leave Message:\n" + leaveMessage.value;
             }
 
             let queryChatRevives = await queryChatRevive(interaction);
             if (queryChatRevives !== null) {
+                chatRevive.enabled = true;
+                chatRevive.roleId = queryChatRevives.roleId;
+                chatRevive.channelId = queryChatRevives.channelId;
+                chatRevive.duration = `${queryChatRevives.cooldownSeconds}s`;
                 chatRevive.value = `<@&${queryChatRevives.roleId}> in <#${queryChatRevives.channelId}>`;
                 chatRevive.status = "Current Revive Ping:\n" + chatRevive.value
             }
         }
+
+        /** @type {ConfigItem[]} */
         let itemArray = [
             {
                 title: "Moderation",
@@ -226,6 +377,7 @@ const createConfigEngine = (interaction) => {
                         desc: modValues.invites,
                         id: "invite",
                         required: false,
+                        currentValue: modCurrent.invites,
                     },
                     {
                         type: "bool",
@@ -233,6 +385,7 @@ const createConfigEngine = (interaction) => {
                         desc: modValues.links,
                         id: "links",
                         required: false,
+                        currentValue: modCurrent.links,
                     },
                     {
                         type: "bool",
@@ -240,6 +393,7 @@ const createConfigEngine = (interaction) => {
                         desc: modValues.swears,
                         id: "swears",
                         required: false,
+                        currentValue: modCurrent.swears,
                     },
                     {
                         type: "bool",
@@ -247,9 +401,10 @@ const createConfigEngine = (interaction) => {
                         desc: modValues.slurs,
                         id: "slurs",
                         required: false,
+                        currentValue: modCurrent.slurs,
                     },
                 ],
-                displayValue: `Select this item to see.`,
+                displayValue: Object.values(modStatus).join("\n"),
                 status: modStatus
             },
             {
@@ -263,13 +418,19 @@ const createConfigEngine = (interaction) => {
                         desc: "Do we enable the moderation log?",
                         id: "enable",
                         required: true,
+                        currentValue: modLog.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: modLog.value,
@@ -286,13 +447,19 @@ const createConfigEngine = (interaction) => {
                         desc: "Do we enable message logs?",
                         id: "enable",
                         required: true,
+                        currentValue: msgLog.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: msgLog.value,
@@ -309,20 +476,27 @@ const createConfigEngine = (interaction) => {
                         desc: "Do we enable the join messages?",
                         id: "enable",
                         required: true,
+                        currentValue: joinMessage.enabled,
                     },
                     {
                         type: "str",
                         label: "Join Message",
-                        desc: "The message sent when someone joins. Blank for placeholder.",
+                        desc: "The message sent when someone joins. Blank to keep existing message, or use default if unset.",
                         id: "message",
                         required: false,
+                        currentValue: joinMessage.message,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: joinMessage.value,
@@ -339,20 +513,27 @@ const createConfigEngine = (interaction) => {
                         desc: "Do we enable the leave messages?",
                         id: "enable",
                         required: true,
+                        currentValue: leaveMessage.enabled,
                     },
                     {
                         type: "str",
                         label: "Leave Message",
-                        desc: "The message sent when someone leaves. Blank for placeholder.",
+                        desc: "The message sent when someone leaves. Blank to keep existing message, or use default if unset.",
                         id: "message",
                         required: false,
+                        currentValue: leaveMessage.message,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: leaveMessage.value,
@@ -369,20 +550,27 @@ const createConfigEngine = (interaction) => {
                         desc: "Do we enable revive messages?",
                         id: "enable",
                         required: true,
+                        currentValue: chatRevive.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Revive Role ID",
-                        desc: "What role ID to use?",
+                        type: "role",
+                        label: "Revive Role",
+                        desc: "Select the role to ping.",
                         id: "role",
                         required: true,
+                        currentValue: chatRevive.roleId,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "What channel ID do we use? Blank for current.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                     {
                         type: "str",
@@ -390,6 +578,7 @@ const createConfigEngine = (interaction) => {
                         desc: "How long before the next revive is allowed?",
                         id: "duration",
                         required: true,
+                        currentValue: chatRevive.duration,
                     },
                 ],
                 displayValue: chatRevive.value,
@@ -402,6 +591,10 @@ const createConfigEngine = (interaction) => {
     return { onSubmit, updateValues };
 };
 
+/**
+ * Retrieves configuration definitions without querying NexAPI.
+ * @returns {Promise<ConfigItem[]>}
+ */
 const getConfigDefinitions = async function () {
     const { updateValues } = createConfigEngine(null);
     return await updateValues(true);
