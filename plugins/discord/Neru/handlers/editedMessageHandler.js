@@ -20,7 +20,7 @@ module.exports = {
 
                 if (!oldMessage.partial && oldMessage.content === newMessage.content) return;
 
-                await moderateMessage(newMessage);
+                await moderateMessage(newMessage, true);
                 await logMessage(newMessage, "edit", oldMessage);
 
             } catch (error) {

@@ -9,7 +9,7 @@ module.exports = {
             return;
         }
         client.on('messageCreate', msg => {
-            void moderateMessage(msg, true).catch(error => {
+            void moderateMessage(msg).catch(error => {
                 log.error("Unhandled moderation error.", error);
             });
         });
