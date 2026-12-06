@@ -3,7 +3,38 @@ const { queryJoinMessage, deleteJoinMessage, createJoinMessage } = require("#fun
 const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
-const { ChannelType } = require("discord.js");
+const { ChannelType, MessageFlags } = require("discord.js");
+const { createContainer } = require("#functions/discord/container/container");
+const { pfp } = require("#config/discord/visual/botAssets");
+const sendHoneypotWarning = async function (interaction, channelId) {
+    const channel = await interaction.guild.channels.fetch(channelId);
+
+    const container = await createContainer(
+        "Honeypot Channel",
+        [
+            "This channel is used to detect spam bots and compromised accounts.",
+            "**DO NOT SEND MESSAGES IN THIS CHANNEL.**",
+            "Sending a message here will result in an automatic ban."
+        ],
+        "warn",
+        pfp,
+        {
+            advert: false,
+            copyright: true,
+            separate: true
+        }
+    );
+
+    const message = await channel.send({
+        components: [container],
+        flags: MessageFlags.IsComponentsV2,
+        allowedMentions: { parse: [] }
+    });
+
+    await message.pin().catch(() => { });
+
+    return message;
+};
 
 /**
  * A configuration field shared by slash commands and GUI modals.
@@ -101,27 +132,45 @@ const createConfigEngine = (interaction) => {
                 if (values[0] === false) {
                     return await deleteModChannels(interaction, item.id);
                 }
-                const enabled = values[0];
-                let channelId = values[1];
+
+                const existing = await queryModChannels(interaction, item.id);
+                let channelId = values[1] ?? existing;
 
                 if (channelId === null) {
-                    channelId = await queryModChannels(interaction, item.id);
-
-                    if (channelId === null) {
-                        if (item.id === "honeypot") {
-                            return {
-                                error: true,
-                                desc: "You must explicitly select a honeypot channel."
-                            };
-                        }
-
-                        channelId = interaction.channelId;
+                    if (item.id === "honeypot") {
+                        return {
+                            error: true,
+                            desc: "You must explicitly select a honeypot channel."
+                        };
                     }
+
+                    channelId = interaction.channelId;
                 }
-                if (enabled) {
-                    return await createModChannels(interaction, channelId, item.id);
-                } else {
-                    return await deleteModChannels(interaction, item.id);
+
+                let warning = null;
+
+                if (item.id === "honeypot" && existing !== channelId) {
+                    warning = await sendHoneypotWarning(interaction, channelId);
+                }
+
+                try {
+                    const result = await createModChannels(
+                        interaction,
+                        channelId,
+                        item.id
+                    );
+
+                    if (result.error && warning) {
+                        await warning.delete().catch(() => { });
+                    }
+
+                    return result;
+                } catch (error) {
+                    if (warning) {
+                        await warning.delete().catch(() => { });
+                    }
+
+                    throw error;
                 }
             }
             case "join": {
