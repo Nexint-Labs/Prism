@@ -3,15 +3,22 @@ const { queryJoinMessage, deleteJoinMessage, createJoinMessage } = require("#fun
 const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
+const { ChannelType } = require("discord.js");
 
 /**
+ * A configuration field shared by slash commands and GUI modals.
+ *
+ * The type determines the input component.
+ * The ID identifies the configuration property.
+ *
  * @typedef {Object} ConfigField
- * @property {"bool"|"str"} type
+ * @property {"bool"|"str"|"int"|"num"|"channel"|"role"|"user"} type
  * @property {string} label
  * @property {string} desc
  * @property {string} id
  * @property {boolean} required
- * @property {string|boolean|null} [currentValue]
+ * @property {string|boolean|number|null} [currentValue]
+ * @property {import("discord.js").ChannelType[]} [channelTypes]
  */
 
 /**
@@ -414,12 +421,16 @@ const createConfigEngine = (interaction) => {
                         currentValue: modLog.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "Blank to keep existing channel, or use current if unset.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: modLog.channelId,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: modLog.value,
@@ -439,12 +450,16 @@ const createConfigEngine = (interaction) => {
                         currentValue: msgLog.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "Blank to keep existing channel, or use current if unset.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: msgLog.channelId,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: msgLog.value,
@@ -472,12 +487,16 @@ const createConfigEngine = (interaction) => {
                         currentValue: joinMessage.message,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "Blank to keep existing channel, or use current if unset.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
                         currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: joinMessage.value,
@@ -505,12 +524,16 @@ const createConfigEngine = (interaction) => {
                         currentValue: leaveMessage.message,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "Blank to keep existing channel, or use current if unset.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: leaveMessage.channelId,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                 ],
                 displayValue: leaveMessage.value,
@@ -530,20 +553,24 @@ const createConfigEngine = (interaction) => {
                         currentValue: chatRevive.enabled,
                     },
                     {
-                        type: "str",
-                        label: "Revive Role ID",
-                        desc: "What role ID to use?",
+                        type: "role",
+                        label: "Revive Role",
+                        desc: "Select the role to ping.",
                         id: "role",
                         required: true,
                         currentValue: chatRevive.roleId,
                     },
                     {
-                        type: "str",
-                        label: "Channel ID",
-                        desc: "Blank to keep existing channel, or use current if unset.",
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Keep existing channel, or use current if unset.",
                         id: "channel",
                         required: false,
-                        currentValue: chatRevive.channelId,
+                        currentValue: joinMessage.channelId,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ],
                     },
                     {
                         type: "str",

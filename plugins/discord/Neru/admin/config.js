@@ -14,6 +14,10 @@ const data = new SlashCommandBuilder()
 
 /**
  * Configures a slash subcommand from a configuration definition.
+ *
+ * All options are registered as optional to support status queries.
+ * Required fields are validated separately during execution.
+ *
  * @param {import("discord.js").SlashCommandSubcommandBuilder} subcommand
  * @param {import("#functions/discord/moderation/helpers/configEngine").ConfigItem} item
  * @returns {import("discord.js").SlashCommandSubcommandBuilder}
@@ -25,37 +29,82 @@ function configureSubcommand(subcommand, item) {
 
     for (const field of item.value) {
         const name = field.id.toLowerCase();
-
         const description = field.desc.slice(0, 100);
 
-        if (field.type === "bool") {
-            subcommand.addBooleanOption(option =>
-                option
-                    .setName(name)
-                    .setDescription(description)
-                    .setRequired(false)
-            );
-        } else if (field.id === "channel") {
-            subcommand.addChannelOption(option =>
-                option
-                    .setName(name)
-                    .setDescription(description)
-                    .setRequired(false)
-            );
-        } else if (field.id === "role") {
-            subcommand.addRoleOption(option =>
-                option
-                    .setName(name)
-                    .setDescription(description)
-                    .setRequired(false)
-            );
-        } else if (field.type === "str") {
-            subcommand.addStringOption(option =>
-                option
-                    .setName(name)
-                    .setDescription(description)
-                    .setRequired(false)
-            );
+        switch (field.type) {
+            case "bool":
+                subcommand.addBooleanOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            case "channel":
+                subcommand.addChannelOption(option => {
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false);
+
+                    if (field.channelTypes?.length) {
+                        option.addChannelTypes(...field.channelTypes);
+                    }
+
+                    return option;
+                });
+                break;
+
+            case "role":
+                subcommand.addRoleOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            case "user":
+                subcommand.addUserOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            case "int":
+                subcommand.addIntegerOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            case "num":
+                subcommand.addNumberOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            case "str":
+                subcommand.addStringOption(option =>
+                    option
+                        .setName(name)
+                        .setDescription(description)
+                        .setRequired(false)
+                );
+                break;
+
+            default:
+                throw new Error(
+                    `Unsupported configuration field type: ${field.type}`
+                );
         }
     }
 
@@ -119,35 +168,50 @@ module.exports = {
             return await replyContainer(interaction, "Configuration Error", ["Unknown configuration option."], "warn");
         }
 
+        // Extract values in the same order as the field definitions.
+        // Omitted options return null.
+        // Discord entities are represented by their IDs.
         const values = item.value.map(field => {
             const name = field.id.toLowerCase();
-
-            // Special Discord option types
-            if (field.id === "channel") {
-                return interaction.options.getChannel(name)?.id ?? null;
-            }
-
-            if (field.id === "role") {
-                return interaction.options.getRole(name)?.id ?? null;
-            }
 
             switch (field.type) {
                 case "bool":
                     return interaction.options.getBoolean(name);
 
+                case "channel":
+                    return interaction.options.getChannel(name)?.id ?? null;
+
+                case "role":
+                    return interaction.options.getRole(name)?.id ?? null;
+
+                case "user":
+                    return interaction.options.getUser(name)?.id ?? null;
+
+                case "int":
+                    return interaction.options.getInteger(name);
+
+                case "num":
+                    return interaction.options.getNumber(name);
+
                 case "str":
                     return interaction.options.getString(name);
 
                 default:
-                    return null;
+                    throw new Error(
+                        `Unsupported configuration field type: ${field.type}`
+                    );
             }
         });
 
         // No options = show status.
         if (values.every(value => value === null)) {
-            const status = typeof item.status === "object"
-                ? Object.values(item.status).join("\n")
-                : item.status;
+            let status;
+
+            if (typeof item.status === "object") {
+                status = Object.values(item.status).join("\n");
+            } else {
+                status = item.status;
+            }
 
             return await replyContainer(
                 interaction,
@@ -182,11 +246,22 @@ module.exports = {
         try {
             const result = await onSubmit(item, values);
 
+            let title;
+            let type;
+
+            if (result.error) {
+                title = "Configuration Error";
+                type = "warn";
+            } else {
+                title = "Configuration Updated";
+                type = "info";
+            }
+
             return await replyContainer(
                 interaction,
-                result.error ? "Configuration Error" : "Configuration Updated",
+                title,
                 [result.desc],
-                result.error ? "warn" : "info"
+                type
             );
         } catch (error) {
             log.error("A config error has occured.", error);
