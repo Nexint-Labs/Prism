@@ -12,7 +12,6 @@ const { emoji } = require('#config/discord/visual/emoji');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
 const delay = require('#functions/core/delay');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",

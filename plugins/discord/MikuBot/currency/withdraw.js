@@ -8,7 +8,6 @@ const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { createContainer } = require('#functions/discord/container/container');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {

@@ -10,7 +10,6 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { replyContainer } = require('#functions/discord/container/replyContainer');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
 const { postAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",

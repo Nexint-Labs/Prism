@@ -10,7 +10,6 @@ const { warning } = require('#config/discord/visual/botAssets');
 const { createAdvancedContainer, createContainer } = require('#functions/discord/container/container');
 const { handleInteractionError } = require('#functions/discord/helpers/handleInteractionError');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {

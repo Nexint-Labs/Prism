@@ -8,7 +8,6 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { warning } = require('#config/discord/visual/botAssets');
 const { createContainer } = require('#functions/discord/container/container');
 const { pluralValues, prefix } = require('#functions/discord/core/pluralValues');
-const { getUsername } = require('#functions/discord/core/getUsername');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {

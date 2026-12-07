@@ -11,7 +11,6 @@ const { pluralValues, prefix } = require('#functions/discord/core/pluralValues')
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
@@ -81,7 +80,7 @@ module.exports = {
 		if (interaction.options.getString("all") === "true") {
 			const result = await queryAPI("/currency/update/balance", {
 				userId: guildMember.id,
-				name: getUsername(guildMember)
+				name: guildMember.username
 			});
 
 			if (result.error) {

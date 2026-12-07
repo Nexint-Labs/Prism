@@ -1,6 +1,5 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
-const { getUsername } = require('#functions/discord/core/getUsername');
 const { expGain } = require('#functions/discord/currency/xp');
 const { short } = require('#functions/discord/container/menus/short');
 
