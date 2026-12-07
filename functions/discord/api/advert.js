@@ -12,7 +12,7 @@ let date = Math.floor(Date.now() / 1000);
  */
 const getAdvert = async function () {
     let advertisement = "";
-    
+
     if (profile.api === false) return "";
 
     // cached advertisement data
@@ -22,14 +22,23 @@ const getAdvert = async function () {
 
         // Connect to my advertisement API
         const connect = await getAPI("/advert");
-        if (connect.error) {
-
-            log.error("The advertisement API is down.", connect)
-            // Null if error.
+        if (
+            connect.error ||
+            connect.content?.error ||
+            !Array.isArray(connect.content?.content)
+        ) {
+            log.error("Could not load advertisements.", connect);
             return null;
-
         }
-        adverts = connect.content;
+
+        adverts = [];
+
+        for (const advert of connect.content.content) {
+            if (typeof advert.name === "string" && advert.name.trim().length > 0) {
+                adverts.push(advert.name);
+            }
+        }
+
         date = Math.floor(Date.now() / 1000);
     }
 
