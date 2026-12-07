@@ -13,6 +13,13 @@ const { queryModChannels } = require(
 const { createModerationCase } = require(
     "#functions/discord/moderation/databaseQueries/addModCase"
 );
+const { querySpam } = require(
+    "#functions/discord/moderation/databaseQueries/addSpam"
+);
+
+const { trackSpam } = require(
+    "#functions/discord/moderation/helpers/spamTracker"
+);
 const pendingHoneypotActions = new Set();
 
 const whitelist = new Set([
@@ -122,6 +129,9 @@ const moderateMessage = async function (msg, isEdit = false) {
             channelId: msg.channelId
         }
         if (!isEdit && await honeypotModerate(interaction, msg)) {
+            return;
+        }
+        if (!isEdit && await spamModerate(interaction, msg)) {
             return;
         }
         if (await inviteModerate(interaction, msg)) {
@@ -391,10 +401,92 @@ const honeypotModerate = async function (interaction, msg) {
     }
 };
 
+const spamModerate = async function (interaction, msg) {
+    const config = await querySpam(interaction);
+
+    if (!config) {
+        return false;
+    }
+
+    if (
+        ![config.log, config.delete, config.warn, config.window]
+            .every(value =>
+                Number.isSafeInteger(value) && value > 0
+            ) ||
+        config.log > config.delete ||
+        config.delete > config.warn ||
+        config.warn > 100 ||
+        config.window > 60
+    ) {
+        return false;
+    }
+
+    const result = trackSpam(msg, config);
+
+    let deleted = false;
+
+    if (result.delete) {
+        try {
+            deleted = await deleteMessage(msg);
+        } catch (error) {
+            log.error("Spam deletion failed:", error);
+        }
+    }
+
+    if (result.log) {
+        await logWarning(
+            msg,
+            `Potential spam detected: ${result.count} messages.`
+        );
+    }
+
+    if (result.warn && deleted) {
+        const reason = "Spamming";
+
+        const warning = await createModerationCase(
+            {
+                guildId: msg.guildId,
+                user: msg.client.user
+            },
+            "warn",
+            msg.author.id,
+            reason
+        );
+
+        if (warning.error) {
+            log.error(
+                "Spam warning case creation failed:",
+                warning.desc
+            );
+
+            return deleted;
+        }
+
+        await moderateContainer(
+            msg.client,
+            msg.guildId,
+            "warn",
+            reason,
+            msg,
+            msg.client.user,
+            msg.author,
+            warning.case.caseId
+        );
+
+        await sendWarning(
+            msg,
+            "Stop spamming! Hmph!"
+        );
+    }
+
+    return deleted;
+};
+
 module.exports = {
     inviteModerate,
     linkModerate,
     swearModerate,
     slurModerate,
-    moderateMessage
+    moderateMessage,
+    spamModerate
 }

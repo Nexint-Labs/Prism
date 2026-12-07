@@ -3,6 +3,13 @@ const { queryJoinMessage, deleteJoinMessage, createJoinMessage } = require("#fun
 const { queryLeaveMessage, deleteLeaveMessage, createLeaveMessage } = require("#functions/discord/moderation/databaseQueries/addLeaveMessages");
 const { queryModChannels, deleteModChannels, createModChannels } = require("#functions/discord/moderation/databaseQueries/addModChannels");
 const { queryModeration, allowModeration, denyModeration } = require("#functions/discord/moderation/databaseQueries/addModerate");
+const {
+    querySpam,
+    createSpam,
+    deleteSpam
+} = require(
+    "#functions/discord/moderation/databaseQueries/addSpam"
+);
 const { ChannelType, MessageFlags, PermissionFlagsBits } = require("discord.js");
 const { createContainer } = require("#functions/discord/container/container");
 const { pfp } = require("#config/discord/visual/botAssets");
@@ -260,6 +267,50 @@ const createConfigEngine = (interaction) => {
                     return await deleteLeaveMessage(interaction);
                 }
             }
+            case "spam": {
+                if (values[0] === false) {
+                    return await deleteSpam(interaction);
+                }
+
+                const existing = await querySpam(interaction);
+
+                const settings = {
+                    log: values[1] ?? existing?.log ?? 4,
+                    delete: values[2] ?? existing?.delete ?? 6,
+                    warn: values[3] ?? existing?.warn ?? 7,
+                    window: values[4] ?? existing?.window ?? 2
+                };
+
+                if (
+                    !Object.values(settings).every(
+                        value => Number.isSafeInteger(value) && value > 0
+                    )
+                ) {
+                    return {
+                        error: true,
+                        desc: "All spam settings must be positive integers."
+                    };
+                }
+
+                if (
+                    settings.log > settings.delete ||
+                    settings.delete > settings.warn
+                ) {
+                    return {
+                        error: true,
+                        desc: "Thresholds must be in ascending order."
+                    };
+                }
+
+                if (settings.warn > 100 || settings.window > 60) {
+                    return {
+                        error: true,
+                        desc: "Maximum threshold: 100. Maximum window: 60s."
+                    };
+                }
+
+                return await createSpam(interaction, settings);
+            }
             default:
                 return {
                     error: true,
@@ -354,6 +405,16 @@ const createConfigEngine = (interaction) => {
             channelId: null
         }
 
+        const spam = {
+            enabled: false,
+            log: 4,
+            delete: 6,
+            warn: 7,
+            window: 2,
+            value: "Spam protection disabled.",
+            status: "Spam protection disabled."
+        };
+
         // Definitions only?
         if (!definitionsOnly) {
 
@@ -445,6 +506,25 @@ const createConfigEngine = (interaction) => {
                 chatRevive.duration = `${queryChatRevives.cooldownSeconds}s`;
                 chatRevive.value = `<@&${queryChatRevives.roleId}> in <#${queryChatRevives.channelId}>`;
                 chatRevive.status = "Current Revive Ping:\n" + chatRevive.value
+            }
+
+            const spamConfig = await querySpam(interaction);
+
+            if (spamConfig !== null) {
+                spam.enabled = true;
+                spam.log = spamConfig.log;
+                spam.delete = spamConfig.delete;
+                spam.warn = spamConfig.warn;
+                spam.window = spamConfig.window;
+
+                spam.value = [
+                    `Logging: ${spam.log} messages`,
+                    `Deletion: ${spam.delete} messages`,
+                    `Warning: ${spam.warn} messages`,
+                    `Window: ${spam.window}s`
+                ].join("\n");
+
+                spam.status = spam.value;
             }
         }
 
@@ -696,6 +776,55 @@ const createConfigEngine = (interaction) => {
                 ],
                 displayValue: honeypot.value,
                 status: honeypot.status,
+            },
+            {
+                title: "Spam Protection",
+                desc: "Configure automatic spam escalation.",
+                id: "spam",
+                value: [
+                    {
+                        type: "bool",
+                        label: "Enable spam protection?",
+                        desc: "Automatically moderate spam.",
+                        id: "enable",
+                        required: true,
+                        currentValue: spam.enabled
+                    },
+                    {
+                        type: "int",
+                        label: "Logging Threshold",
+                        desc: "Messages before flagging spam.",
+                        id: "log",
+                        required: false,
+                        currentValue: spam.log
+                    },
+                    {
+                        type: "int",
+                        label: "Deletion Threshold",
+                        desc: "Messages before deleting spam.",
+                        id: "delete",
+                        required: false,
+                        currentValue: spam.delete
+                    },
+                    {
+                        type: "int",
+                        label: "Warning Threshold",
+                        desc: "Messages before issuing a warning.",
+                        id: "warn",
+                        required: false,
+                        currentValue: spam.warn
+                    },
+                    {
+                        type: "int",
+                        label: "Detection Window",
+                        desc: "Detection window in seconds.",
+                        id: "window",
+                        required: false,
+                        currentValue: spam.window
+                    }
+                ],
+                displayValue: spam.value,
+                status: spam.status
             },
         ]
         return itemArray

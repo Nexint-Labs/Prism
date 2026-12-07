@@ -87,6 +87,62 @@ const checkConfig = async function (interaction) {
                     "Missing server-wide Manage Messages permission."
                 );
             }
+        } else if (item.id === "spam") {
+            const enabled = getValue(item, "enable");
+
+            if (!enabled) {
+                description.push(
+                    `⚪ **${item.title}** — Disabled`
+                );
+
+                disabled++;
+                continue;
+            }
+
+            if (!client.options.intents.has(
+                GatewayIntentBits.GuildMessages
+            )) {
+                issues.push(
+                    "Guild Messages intent is disabled."
+                );
+            }
+
+            if (!bot.permissions.has(
+                PermissionFlagsBits.ManageMessages
+            )) {
+                issues.push(
+                    "Missing server-wide Manage Messages permission."
+                );
+            }
+
+            const log = getValue(item, "log");
+            const del = getValue(item, "delete");
+            const warn = getValue(item, "warn");
+            const window = getValue(item, "window");
+
+            if (
+                ![log, del, warn, window].every(
+                    value => Number.isSafeInteger(value) && value > 0
+                ) ||
+                log > del ||
+                del > warn ||
+                warn > 100 ||
+                window > 60
+            ) {
+                issues.push(
+                    "Invalid spam protection thresholds."
+                );
+            }
+
+            const modlog = definitions.find(
+                item => item.id === "modlog"
+            );
+
+            if (!modlog || !getValue(modlog, "enable")) {
+                issues.push(
+                    "No moderation log configured. Spam events may not be logged."
+                );
+            }
         } else {
             const enabled = getValue(item, "enable");
 
