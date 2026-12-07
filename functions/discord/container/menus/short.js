@@ -7,6 +7,7 @@ const {
 
 const { handleInteractionError } = require("#functions/discord/helpers/handleInteractionError");
 const { followUpNotif } = require("#functions/discord/notify/checkNotifs");
+const { followUpAdvert } = require("#functions/discord/notify/followUpAdvert");
 
 /**
  * Short function?
@@ -63,6 +64,7 @@ const short = async function (interaction, response, containerBuild, refresh = f
     });
 
     await followUpNotif(interaction);
+    await followUpAdvert(interaction);
 
     // balance refresh function
     while (true) {

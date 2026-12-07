@@ -15,13 +15,14 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { getConfig } = require("#functions/core/getConfig");
 const { appName } = getConfig("cosmetic/config");
 const { log } = require('#functions/core/log.mjs');
+const { followUpAdvert } = require("#functions/discord/notify/followUpAdvert");
 
 module.exports = {
-    module: "currency",
+	module: "currency",
 
-    helpMenu: [
-        `- /blackjack: GAMBLE FOR ${prefix(0, true, false)}!`
-    ],
+	helpMenu: [
+		`- /blackjack: GAMBLE FOR ${prefix(0, true, false)}!`
+	],
 
 	cooldown: 30,
 	data: new SlashCommandBuilder()
@@ -451,6 +452,7 @@ module.exports = {
 		} catch (error) {
 			log.error('Notification failed:', error);
 		}
+		await followUpAdvert(interaction);
 
 		// balance refresh function
 		const blackjackRefresh = async function () {
