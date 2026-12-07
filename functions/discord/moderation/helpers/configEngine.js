@@ -384,6 +384,34 @@ const createConfigEngine = (interaction) => {
                     desc: `Logging exclusion removed for <#${channelId}>.`
                 };
             }
+            case "wordfilter": {
+                const enabled = values[0];
+                const word = values[1]?.trim().toLowerCase();
+                const strict = values[2] ?? true;
+                const channelId = values[3] ?? null;
+
+                if (!word) {
+                    return {
+                        error: true,
+                        desc: "You must specify a word or phrase."
+                    };
+                }
+
+                if (enabled) {
+                    return await enableWordFilter(
+                        interaction,
+                        word,
+                        strict,
+                        channelId
+                    );
+                }
+
+                return await disableWordFilter(
+                    interaction,
+                    word,
+                    channelId
+                );
+            }
             default:
                 return {
                     error: true,
@@ -954,6 +982,51 @@ const createConfigEngine = (interaction) => {
                 ],
                 displayValue: bypass.value,
                 status: bypass.status
+            },
+            {
+                title: "Word Filtering",
+                desc: "Manage custom blacklisted words and phrases.",
+                id: "wordfilter",
+                value: [
+                    {
+                        type: "bool",
+                        label: "Block word?",
+                        desc: "True to add, false to remove.",
+                        id: "enable",
+                        required: true,
+                        currentValue: null
+                    },
+                    {
+                        type: "str",
+                        label: "Word or Phrase",
+                        desc: "The word or phrase to filter.",
+                        id: "word",
+                        required: true,
+                        currentValue: null
+                    },
+                    {
+                        type: "bool",
+                        label: "Strict Matching?",
+                        desc: "Match whole words instead of substrings.",
+                        id: "strict",
+                        required: false,
+                        currentValue: null
+                    },
+                    {
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Leave blank for server-wide filtering.",
+                        id: "channel",
+                        required: false,
+                        currentValue: null,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement
+                        ]
+                    }
+                ],
+                displayValue: wordFilter.value,
+                status: wordFilter.status
             },
         ]
         return itemArray
