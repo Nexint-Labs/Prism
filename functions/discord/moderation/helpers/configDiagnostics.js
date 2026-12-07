@@ -12,6 +12,9 @@ const {
     invalidateBulkConfig
 } = require("#functions/discord/moderation/databaseQueries/queryBulkConfig");
 
+const { queryWordFilter } = require(
+    "#functions/discord/moderation/databaseQueries/wordFilter"
+);
 /**
  * Retrieve the current value of a configuration field.
  */
@@ -177,6 +180,63 @@ const checkConfig = async function (interaction) {
                             `Unable to verify excluded channel ${channelId}.`
                         );
                     }
+                }
+            }
+        } else if (item.id === "wordfilter") {
+            const rules = await queryWordFilter(interaction);
+
+            if (rules.length === 0) {
+                description.push(
+                    `⚪ **${item.title}** — No filters configured`
+                );
+
+                disabled++;
+                continue;
+            }
+
+            if (!client.options.intents.has(
+                GatewayIntentBits.MessageContent
+            )) {
+                issues.push(
+                    "Message Content intent is disabled."
+                );
+            }
+
+            if (!bot.permissions.has(
+                PermissionFlagsBits.ManageMessages
+            )) {
+                issues.push(
+                    "Missing server-wide Manage Messages permission."
+                );
+            }
+
+            const checkedChannels = new Set();
+
+            for (const rule of rules) {
+                if (
+                    !rule.channelId ||
+                    checkedChannels.has(rule.channelId)
+                ) {
+                    continue;
+                }
+
+                checkedChannels.add(rule.channelId);
+
+                try {
+                    const channel = await guild.channels.fetch(
+                        rule.channelId,
+                        { force: true }
+                    );
+
+                    if (!channel) {
+                        issues.push(
+                            `Filtered channel ${rule.channelId} no longer exists.`
+                        );
+                    }
+                } catch (error) {
+                    issues.push(
+                        `Unable to verify filtered channel ${rule.channelId}.`
+                    );
                 }
             }
         } else {

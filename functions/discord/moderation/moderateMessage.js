@@ -20,6 +20,13 @@ const { querySpam } = require(
 const { trackSpam } = require(
     "#functions/discord/moderation/helpers/spamTracker"
 );
+const { queryWordFilter } = require(
+    "#functions/discord/moderation/databaseQueries/wordFilter"
+);
+
+const { detectWordFilter } = require(
+    "#functions/discord/moderation/helpers/wordFilter"
+);
 const pendingHoneypotActions = new Set();
 
 const whitelist = new Set([
@@ -144,6 +151,9 @@ const moderateMessage = async function (msg, isEdit = false) {
             return;
         }
         if (await slurModerate(interaction, msg)) {
+            return;
+        }
+        if (await wordFilterModerate(interaction, msg)) {
             return;
         }
     }
@@ -480,6 +490,39 @@ const spamModerate = async function (interaction, msg) {
     }
 
     return deleted;
+};
+
+const wordFilterModerate = async function (
+    interaction,
+    msg
+) {
+    const rules = await queryWordFilter(interaction);
+
+    if (rules.length === 0) {
+        return false;
+    }
+
+    const matched = detectWordFilter(msg, rules);
+
+    if (!matched) {
+        return false;
+    }
+
+    if (!await deleteMessage(msg)) {
+        return false;
+    }
+
+    await logWarning(
+        msg,
+        "Message matched a custom word filter."
+    );
+
+    await sendWarning(
+        msg,
+        "That word or phrase is not allowed here. Hmph!"
+    );
+
+    return true;
 };
 
 module.exports = {

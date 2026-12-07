@@ -17,6 +17,13 @@ const {
 } = require(
     "#functions/discord/moderation/databaseQueries/bypass"
 );
+const {
+    queryWordFilter,
+    enableWordFilter,
+    disableWordFilter
+} = require(
+    "#functions/discord/moderation/databaseQueries/wordFilter"
+);
 const { ChannelType, MessageFlags, PermissionFlagsBits } = require("discord.js");
 const { createContainer } = require("#functions/discord/container/container");
 const { pfp } = require("#config/discord/visual/botAssets");
@@ -390,10 +397,26 @@ const createConfigEngine = (interaction) => {
                 const strict = values[2] ?? true;
                 const channelId = values[3] ?? null;
 
-                if (!word) {
+                if (!interaction.memberPermissions.has(
+                    PermissionFlagsBits.ManageGuild
+                )) {
                     return {
                         error: true,
-                        desc: "You must specify a word or phrase."
+                        desc: "You must have Manage Server permissions."
+                    };
+                }
+
+                if (typeof enabled !== "boolean") {
+                    return {
+                        error: true,
+                        desc: "Specify whether to add or remove a filter."
+                    };
+                }
+
+                if (!word || word.length > 100) {
+                    return {
+                        error: true,
+                        desc: "Specify a word or phrase of 1–100 characters."
                     };
                 }
 
@@ -522,6 +545,12 @@ const createConfigEngine = (interaction) => {
             status: "No channels excluded."
         };
 
+        const wordFilter = {
+            rules: [],
+            value: "No custom word filters configured.",
+            status: "No custom word filters configured."
+        };
+
         // Definitions only?
         if (!definitionsOnly) {
 
@@ -645,6 +674,33 @@ const createConfigEngine = (interaction) => {
                     ...bypass.channels.map(
                         channelId => `- <#${channelId}>`
                     )
+                ].join("\n");
+            }
+
+            wordFilter.rules = await queryWordFilter(interaction);
+
+            if (wordFilter.rules.length > 0) {
+                wordFilter.value =
+                    `${wordFilter.rules.length} custom word filters.`;
+
+                const lines = wordFilter.rules.slice(0, 20).map(rule => {
+                    const scope = rule.channelId
+                        ? `<#${rule.channelId}>`
+                        : "Server-wide";
+
+                    const mode = rule.strict
+                        ? "Strict"
+                        : "Substring";
+
+                    return `- ${rule.word} — ${mode} — ${scope}`;
+                });
+
+                wordFilter.status = [
+                    `**${wordFilter.rules.length} custom word filters**`,
+                    ...lines,
+                    ...(wordFilter.rules.length > 20
+                        ? ["Additional rules omitted."]
+                        : [])
                 ].join("\n");
             }
         }
