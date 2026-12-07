@@ -3,7 +3,7 @@ const { queryModeration } = require("#functions/discord/moderation/databaseQueri
 const { detectProfanity, detectSlurs } = require("#functions/discord/moderation/helpers/profanityFilter");
 const { automodDeletedMessages } = require("#functions/discord/moderation/deletedMessages");
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
-const { Message } = require('discord.js');
+const { Message, MessageFlags } = require("discord.js");
 const delay = require('#functions/core/delay');
 const { log } = require("#functions/core/log.mjs");
 const linkify = new LinkifyIt({ fuzzyLink: true });
@@ -26,6 +26,9 @@ const { queryWordFilter } = require(
 
 const { detectWordFilter } = require(
     "#functions/discord/moderation/helpers/wordFilter"
+);
+const { containerMaker } = require(
+    "#functions/discord/moderation/helpers/containerMaker"
 );
 const pendingHoneypotActions = new Set();
 
@@ -435,6 +438,22 @@ const spamModerate = async function (interaction, msg) {
 
     let deleted = false;
 
+    // Log potential spam independently of deletion.
+    if (result.log) {
+        try {
+            await moderateContainer(
+                msg.client,
+                msg.guildId,
+                "spam",
+                `Potential spam detected: ${result.count} messages within ${config.window} seconds.`,
+                msg
+            );
+        } catch (error) {
+            log.error("Spam detection logging failed:", error);
+        }
+    }
+
+    // Delete messages exceeding the deletion threshold.
     if (result.delete) {
         try {
             deleted = await deleteMessage(msg);
@@ -443,21 +462,19 @@ const spamModerate = async function (interaction, msg) {
         }
     }
 
-    if (result.log) {
-        await logWarning(
-            msg,
-            `Potential spam detected: ${result.count} messages.`
-        );
-    }
-
+    // Create a formal warning.
     if (result.warn && deleted) {
         const reason = "Spamming";
 
+        const shim = {
+            guildId: msg.guildId,
+            guild: msg.guild,
+            user: msg.client.user,
+            client: msg.client
+        };
+
         const warning = await createModerationCase(
-            {
-                guildId: msg.guildId,
-                user: msg.client.user
-            },
+            shim,
             "warn",
             msg.author.id,
             reason
@@ -472,16 +489,48 @@ const spamModerate = async function (interaction, msg) {
             return deleted;
         }
 
-        await moderateContainer(
-            msg.client,
-            msg.guildId,
-            "warn",
-            reason,
-            msg,
-            msg.client.user,
-            msg.author,
-            warning.case.caseId
-        );
+        // DM the offending user.
+        try {
+            const container = await containerMaker(
+                shim,
+                reason,
+                "warn"
+            );
+
+            await msg.author.send({
+                components: [container],
+                flags: MessageFlags.IsComponentsV2
+            });
+        } catch (error) {
+            log.error("Spam warning DM failed:", error);
+
+            try {
+                await moderateContainer(
+                    msg.client,
+                    msg.guildId,
+                    "info",
+                    `I tried warning ${msg.author.username}, but I could not DM them!`
+                );
+            } catch (error) {
+                log.error("DM failure logging failed:", error);
+            }
+        }
+
+        // Log the formal warning.
+        try {
+            await moderateContainer(
+                msg.client,
+                msg.guildId,
+                "warn",
+                reason,
+                msg,
+                msg.client.user,
+                msg.author,
+                warning.case.caseId
+            );
+        } catch (error) {
+            log.error("Spam warning logging failed:", error);
+        }
 
         await sendWarning(
             msg,

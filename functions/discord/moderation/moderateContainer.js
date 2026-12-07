@@ -50,6 +50,34 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
 
     // Special Cases are handled first
     switch (type) {
+        case "spam": {
+            components.push({
+                type: "section",
+                title: "Potential Spam Detected",
+                description: reason,
+                thumbnail: pfp
+            });
+
+            if (msg) {
+                components.push({
+                    type: "separator",
+                    divider: true,
+                    spacing: 1
+                });
+
+                components.push({
+                    type: "text",
+                    content: `**Offending User:**\n${msg.author.username} (\`${msg.author.id}\`)`
+                });
+
+                components.push({
+                    type: "text",
+                    content: `**Channel:**\n<#${msg.channelId}>`
+                });
+            }
+
+            return await sendLog("warn", components, modChannel);
+        }
         case "automod": {
 
             // Starting Section
@@ -68,6 +96,19 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
                     content: `**Message related content could not be retrieved.**`
                 });
             } else {
+
+                if (reason) {
+                    components.push({
+                        type: "separator",
+                        divider: true,
+                        spacing: 1
+                    });
+
+                    components.push({
+                        type: "text",
+                        content: `**Reason:**\n${reason}`
+                    });
+                }
 
                 // Message Exists
                 components.push({
