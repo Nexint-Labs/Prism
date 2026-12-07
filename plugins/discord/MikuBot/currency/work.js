@@ -18,7 +18,7 @@ module.exports = {
 		`- /work: Work to gain ${prefix(1)}!`
 	],
 
-	cooldown: 2,
+	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('work')
 		.setDescription('Work to gain money. Cooldown of 30 seconds.'),
