@@ -307,11 +307,6 @@ const checkConfig = async function (interaction) {
         `**${healthy} healthy · ${warnings} warnings · ${disabled} disabled**`
     );
 
-    description.push(
-        "-# Checks configuration and permissions. " +
-        "Does not perform live moderation actions."
-    );
-
     return {
         healthy,
         warnings,
