@@ -3,6 +3,7 @@ const { MessageFlags } = require('discord.js');
 const { createAdvancedContainer } = require('#functions/discord/container/container');
 const { pfp } = require('#config/discord/visual/botAssets');
 const { log } = require('#functions/core/log.mjs');
+const { getUsername } = require('../core/getUsername');
 
 const sendLog = async (color, components, modChannel) => {
     const container = await createAdvancedContainer({
@@ -41,12 +42,7 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
     }
     const components = [];
 
-    const modName =
-        moderator?.displayName
-        ?? moderator?.globalName
-        ?? moderator?.username
-        ?? moderator?.id
-        ?? "Unknown Moderator";
+    const modName = getUsername(moderator)
 
     // Special Cases are handled first
     switch (type) {
@@ -67,7 +63,7 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
 
                 components.push({
                     type: "text",
-                    content: `**Offending User:**\n${msg.author.username} (\`${msg.author.id}\`)`
+                    content: `**Offending User:**\n${getUsername(msg.author)} (\`${msg.author.id}\`)`
                 });
 
                 components.push({
@@ -136,7 +132,7 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
                 });
                 components.push({
                     type: "text",
-                    content: `${msg.author?.username ?? "Unknown"} (\`${msg.author?.id ?? "Unknown"}\`)`
+                    content: `${getUsername(msg.author)} (\`${msg.author?.id ?? "Unknown"}\`)`
                 });
             }
 
@@ -181,10 +177,7 @@ const moderateContainer = async function (client, guildId, type, reason, msg = n
     } else {
         thumbnail = pfp
     }
-    const targetName =
-        targetUser?.username
-        ?? targetUser?.id
-        ?? "Unknown User";
+    const targetName = getUsername(targetUser)
     components.push({
         type: "section",
         title: `${config.title} User ${caseName}`,

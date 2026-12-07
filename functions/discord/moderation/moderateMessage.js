@@ -32,6 +32,7 @@ const { detectWordFilter } = require(
 const { containerMaker } = require(
     "#functions/discord/moderation/helpers/containerMaker"
 );
+const { getUsername } = require("../core/getUsername");
 const pendingHoneypotActions = new Set();
 
 const whitelist = new Set([
@@ -345,7 +346,7 @@ const honeypotModerate = async function (interaction, msg) {
                 msg.client,
                 msg.guildId,
                 "info",
-                `I tried banning ${msg.author.username} for triggering the honeypot, but I could not ban them!`
+                `I tried banning ${getUsername(msg.author)} for triggering the honeypot, but I could not ban them!`
             );
 
             return false;
@@ -399,7 +400,7 @@ const honeypotModerate = async function (interaction, msg) {
                 msg.client,
                 msg.guildId,
                 "info",
-                `I banned ${msg.author.username} for triggering the honeypot, but I could not automatically unban them! Manual intervention is required.`
+                `I banned ${getUsername(msg.author)} for triggering the honeypot, but I could not automatically unban them! Manual intervention is required.`
             );
 
             return true;
@@ -534,7 +535,7 @@ const spamModerate = async function (interaction, msg) {
                     msg.client,
                     msg.guildId,
                     "info",
-                    `I tried warning ${msg.author.username}, but I could not DM them!`
+                    `I tried warning ${getUsername(msg.author)}, but I could not DM them!`
                 );
             } catch (error) {
                 log.error("DM failure logging failed:", error);

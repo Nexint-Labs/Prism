@@ -1,4 +1,5 @@
 const { createAdvancedContainer } = require("#functions/discord/container/container");
+const { getUsername } = require("#functions/discord/core/getUsername");
 
 const moderationTypes = {
     ban: {
@@ -55,7 +56,7 @@ const containerMaker = async function (interaction, reason, type) {
                 title: config.title,
                 description: `You have been ${config.action} in **${interaction.guild.name}**.`,
                 thumbnail: {
-                    desc: interaction.user.username,
+                    desc: getUsername(interaction.user),
                     url: interaction.user.displayAvatarURL()
                 }
             },
