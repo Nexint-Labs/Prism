@@ -4,6 +4,7 @@ const trackSpam = function (msg, config) {
     const key = `${msg.guildId}:${msg.author.id}`;
 
     const now = Date.now();
+    const timestamp = msg.createdTimestamp;
     const window = config.window * 1000;
 
     if (!trackers[key]) {
@@ -11,22 +12,44 @@ const trackSpam = function (msg, config) {
             timestamps: [],
             lastSeen: now,
             lastWarn: null,
+            latestTimestamp: timestamp,
             logged: false
         };
     }
 
     const tracker = trackers[key];
 
-    tracker.timestamps = tracker.timestamps.filter(
-        timestamp => now - timestamp < window
+    tracker.latestTimestamp = Math.max(
+        tracker.latestTimestamp,
+        timestamp
     );
 
-    if (tracker.timestamps.length === 0) {
+    tracker.lastSeen = now;
+
+    const cutoff = tracker.latestTimestamp - window;
+
+    tracker.timestamps = tracker.timestamps.filter(
+        time => time > cutoff
+    );
+
+    // Ignore delayed messages outside the detection window.
+    if (timestamp <= cutoff) {
+        return {
+            count: tracker.timestamps.length,
+            log: false,
+            delete: false,
+            warn: false
+        };
+    }
+
+    if (tracker.timestamps.length < config.log) {
         tracker.logged = false;
     }
 
-    tracker.timestamps.push(now);
-    tracker.lastSeen = now;
+    tracker.timestamps.push(timestamp);
+
+    // Handle messages processed out of order.
+    tracker.timestamps.sort((a, b) => a - b);
 
     const count = tracker.timestamps.length;
 
@@ -52,8 +75,6 @@ const trackSpam = function (msg, config) {
         tracker.lastWarn = now;
     }
 
-    // Retain only enough messages to detect
-    // the highest configured threshold.
     if (tracker.timestamps.length > config.warn + 1) {
         tracker.timestamps = tracker.timestamps.slice(
             -(config.warn + 1)
