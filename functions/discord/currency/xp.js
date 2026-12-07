@@ -39,7 +39,7 @@ const expGain = async function (user) {
         }
     }
 
-    return user.newLevel;
+    return exp.newLevel;
 }
 
 module.exports = { expGain };
