@@ -96,7 +96,7 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
     const container = await createAdvancedContainer({
         color: "default",
         components: components,
-        advert: provider === 'klipy',
+        advert: provider === 'klipy' || provider === 'nexapi',
         copyright: provider === 'klipy'
     })
     await handleContainer(interaction, container, false, true)
