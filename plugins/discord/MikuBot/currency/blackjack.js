@@ -23,7 +23,7 @@ module.exports = {
         `- /blackjack: GAMBLE FOR ${prefix(0, true, false)}!`
     ],
 
-	cooldown: 5,
+	cooldown: 30,
 	data: new SlashCommandBuilder()
 		.setName('blackjack')
 		.setDescription(`Play blackjack against ${appName}.`)
