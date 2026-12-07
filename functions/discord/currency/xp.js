@@ -1,7 +1,6 @@
 const { dmNotify } = require('#functions/discord/notify/dmNotify');
 const { optOutChkSingle } = require('#functions/discord/opt-out/optOut');
 const { User } = require('discord.js');
-const { getUsername } = require('../core/getUsername');
 const { postAPI } = require('../api/fetch');
 const { log } = require("#functions/core/log.mjs");
 
@@ -17,7 +16,7 @@ const expGain = async function (user) {
 
     const result = await postAPI('/currency/misc/exp', {
         userId: user.id,
-        name: getUsername(user)
+        name: user.username
     })
     if (result.error) {
         return 0;
