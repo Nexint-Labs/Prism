@@ -15,6 +15,7 @@ const {
 const { queryWordFilter } = require(
     "#functions/discord/moderation/databaseQueries/wordFilter"
 );
+const { queryLoggingBypass } = require("../databaseQueries/bypass");
 /**
  * Retrieve the current value of a configuration field.
  */
