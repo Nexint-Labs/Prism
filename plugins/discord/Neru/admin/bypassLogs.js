@@ -39,7 +39,7 @@ module.exports = {
         .setName("bypass")
         .setDescription("Manage moderation bypass settings.")
         .setDefaultMemberPermissions(
-            PermissionFlagsBits.Administrator
+            PermissionFlagsBits.ManageGuild
         )
         .setContexts(InteractionContextType.Guild)
         .addSubcommand(subcommand =>
@@ -106,7 +106,7 @@ module.exports = {
         };
 
         if (!interaction.memberPermissions.has(
-            PermissionFlagsBits.Administrator
+            PermissionFlagsBits.ManageGuild
         )) {
             return await replyContainer(
                 interaction,

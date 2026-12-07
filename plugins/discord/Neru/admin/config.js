@@ -7,6 +7,7 @@ const { log } = require('#functions/core/log.mjs');
 const {
     checkConfig
 } = require("#functions/discord/moderation/helpers/configDiagnostics");
+const { loadAnim } = require('#functions/discord/helpers/load');
 
 const data = new SlashCommandBuilder()
     .setName("config")
@@ -169,6 +170,11 @@ module.exports = {
         }
 
         if (interaction.options.getSubcommand() === "check") {
+
+            await loadAnim(interaction, [
+                "Checking configuration settings...",
+            ], true)
+
             try {
                 const result = await checkConfig(interaction);
 
