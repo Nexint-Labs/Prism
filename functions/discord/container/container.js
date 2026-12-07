@@ -1,8 +1,6 @@
 const { ContainerBuilder, ComponentType, SectionBuilder, SeparatorBuilder, TextDisplayBuilder, MediaGalleryBuilder, ButtonStyle } = require("discord.js");
 const { assertString, assertStrictArray, assertObject, assertBoolean, assertArray, assertFinite } = require("#functions/discord/core/assert");
 const { setColor } = require("#functions/discord/core/setColor");
-const { footerText } = require("#config/discord/discord");
-const { emoji } = require("#config/discord/visual/emoji");
 
 /**
  * Create Container
@@ -221,19 +219,6 @@ const createAdvancedContainer = async ({ color = "default", components = [], adv
                     `Unknown component type: ${component.type}`
                 );
         }
-    }
-
-    if (copyright) {
-        container.addSeparatorComponents(
-            new SeparatorBuilder()
-                .setDivider(true)
-                .setSpacing(1)
-        );
-
-        container.addTextDisplayComponents(
-            new TextDisplayBuilder()
-                .setContent(`-# ${emoji.pfpEmoji} ${footerText}`)
-        );
     }
 
     return container;
