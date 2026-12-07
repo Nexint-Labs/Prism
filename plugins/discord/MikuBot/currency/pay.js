@@ -147,7 +147,7 @@ module.exports = {
             await replyContainer(
                 interaction,
                 "Payment",
-                [`Please give ${guildMember.displayName} a positive amount of ${prefix(0)}.`],
+                [`Please give ${getUsername(guildMember)} a positive amount of ${prefix(0)}.`],
                 "warn",
                 warning,
                 {
@@ -159,7 +159,7 @@ module.exports = {
 
         const promptContainer = await createContainer(
             "Payment",
-            [`Are you sure you want to send ${guildMember.username} ${(abbrevBalance(transfer)).displayValue} ${prefix(transfer)}?\nYou have ${(abbrevBalance(oldBalResult.content.value)).displayValue} ${prefix(oldBalResult.content.value)}.`,],
+            [`Are you sure you want to send ${getUsername(guildMember)} ${(abbrevBalance(transfer)).displayValue} ${prefix(transfer)}?\nYou have ${(abbrevBalance(oldBalResult.content.value)).displayValue} ${prefix(oldBalResult.content.value)}.`,],
             "default",
             null,
             {
@@ -242,7 +242,7 @@ module.exports = {
         transfer = abbrevBalance(transfer);
 
         // Build message
-        let msg = `Gave ${newBalanceUser.name} ${transfer.displayValue} ${prefix(transfer.value)}.\nYour new balance: ${(abbrevBalance(oldBalanceUser.value)).displayValue} ${prefix(oldBalanceUser.value)}.\nTheir new balance: ${(abbrevBalance(newBalanceUser.value)).displayValue} ${prefix(newBalanceUser.value)}.`;
+        let msg = `Gave ${getUsername(guildMember)} ${transfer.displayValue} ${prefix(transfer.value)}.\nYour new balance: ${(abbrevBalance(oldBalanceUser.value)).displayValue} ${prefix(oldBalanceUser.value)}.\nTheir new balance: ${(abbrevBalance(newBalanceUser.value)).displayValue} ${prefix(newBalanceUser.value)}.`;
 
         // Analytics
 
@@ -254,7 +254,7 @@ module.exports = {
             [msg],
             "default"
         )
-        let result2 = await dmNotify(guildMember, [`${interaction.user.displayName} has sent you ${transfer.displayValue} ${prefix(transfer.value)} in the channel ${response.resource.message.url}!\nYour new balance: ${(abbrevBalance(newBalanceUser.value)).displayValue} ${prefix(newBalanceUser.value)}.`],)
+        let result2 = await dmNotify(guildMember, [`${getUsername(interaction.user)} has sent you ${transfer.displayValue} ${prefix(transfer.value)} in the channel ${response.resource.message.url}!\nYour new balance: ${(abbrevBalance(newBalanceUser.value)).displayValue} ${prefix(newBalanceUser.value)}.`],)
         if (result2 !== 0 && result2.rawError.message != "Cannot send messages to this user") {
             throw result2;
         }

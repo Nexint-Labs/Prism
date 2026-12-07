@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -58,16 +59,16 @@ module.exports = {
 		try {
 			await interaction.guild.members.ban(userId, { reason: reason });
 		} catch (error) {
-			await replyContainer(interaction, "Bans", [`Failed to ban user ${userId}: ${error.message}`], "ban");
+			await replyContainer(interaction, "Bans", [`Failed to ban user ${getUsername(targetUser)}: ${error.message}`], "ban");
 			return;
 		}
 
 		const result = await createModerationCase(interaction, "ban", targetUser.id, reason);
 
 		if (result.error) {
-			await replyContainer(interaction, "Bans", [`${userId} was banned, but the moderation case could not be saved.\nError: ${result.desc}`], "ban");
+			await replyContainer(interaction, "Bans", [`${getUsername(targetUser)} was banned, but the moderation case could not be saved.\nError: ${result.desc}`], "ban");
 		} else {
-			await replyContainer(interaction, "Bans", [`Banned user ${userId}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "ban");
+			await replyContainer(interaction, "Bans", [`Banned user ${getUsername(targetUser)}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "ban");
 		}
 
 		await moderateContainer(interaction.client, interaction.guild.id, "ban", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);

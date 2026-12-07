@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { queryModerationCases, liftModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -68,7 +69,7 @@ module.exports = {
         );
 
         if (!warning) {
-            await replyContainer(interaction, "Error", [`Warning case #${caseId} does not belong to ${targetUser.username}.`], "warn");
+            await replyContainer(interaction, "Error", [`Warning case #${caseId} does not belong to ${getUsername(targetUser)}.`], "warn");
             return;
         }
 
@@ -81,10 +82,10 @@ module.exports = {
         const result = await liftModerationCase(interaction, caseId);
 
         if (result.error) {
-            await replyContainer(interaction, "Lift Warn", [`An error happened while trying to lift a warn for ${targetUser.username}.\nCase ID: #${caseId}\nError: ${result.desc}`], "warn");
+            await replyContainer(interaction, "Lift Warn", [`An error happened while trying to lift a warn for ${getUsername(targetUser)}.\nCase ID: #${caseId}\nError: ${result.desc}`], "warn");
             return;
         } else {
-            await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${targetUser.username}\nCase ID: #${caseId}.`], "info");
+            await replyContainer(interaction, "Lift Warn", [`Lifted warning for user: ${getUsername(targetUser)}\nCase ID: #${caseId}.`], "info");
         }
 
         const container = await containerMaker(interaction, reason, "liftwarn");
@@ -94,7 +95,7 @@ module.exports = {
                 flags: MessageFlags.IsComponentsV2
             });
         } catch (error) {
-            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried lifting a warning for ${targetUser.username}, but I could not DM them!`);
+            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried lifting a warning for ${getUsername(targetUser)}, but I could not DM them!`);
         }
 
         await moderateContainer(interaction.client, interaction.guild.id, "liftwarn", `${reason}.`, null, interaction.user, targetUser, caseId);

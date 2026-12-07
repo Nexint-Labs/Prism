@@ -12,6 +12,7 @@ const delay = require('#functions/core/delay');
 const { postAPI } = require('#functions/discord/api/fetch');
 const { prefix } = require('#functions/discord/core/pluralValues');
 const { log } = require('#functions/core/log.mjs');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "currency",
@@ -174,7 +175,7 @@ module.exports = {
 		await replyContainer(
 			interaction,
 			"Rob",
-			[`Robbing ${guildMember.displayName} ${emoji.loadEmoji}`],
+			[`Robbing ${getUsername(guildMember)} ${emoji.loadEmoji}`],
 			"default",
 			null,
 			{
@@ -191,11 +192,11 @@ module.exports = {
 
 		let msg;
 		if (robResult.outcome === 'FAILED') {
-			msg = `You tried stealing from ${guildMember.displayName}, but failed. They will be notified of your attempt.`;
+			msg = `You tried stealing from ${getUsername(guildMember)}, but failed. They will be notified of your attempt.`;
 		} else if (robResult.outcome === 'SUCCESS') {
-			msg = `You stole from ${guildMember.displayName} and made ${(abbrevBalance(addedCoins)).displayValue} ${prefix(addedCoins)}.\nYour new balance: ${(abbrevBalance(robberBalance)).displayValue} ${prefix(robberBalance)}.`;
+			msg = `You stole from ${getUsername(guildMember)} and made ${(abbrevBalance(addedCoins)).displayValue} ${prefix(addedCoins)}.\nYour new balance: ${(abbrevBalance(robberBalance)).displayValue} ${prefix(robberBalance)}.`;
 		} else if (robResult.outcome === 'JACKPOT') {
-			msg = `You stole ALL OF ${guildMember.displayName}'S ${prefix(addedCoins)} LOL and made ${(abbrevBalance(addedCoins)).displayValue} ${prefix(addedCoins)}.\nYour new balance: ${(abbrevBalance(robberBalance)).displayValue} ${prefix(robberBalance)}.`;
+			msg = `You stole ALL OF ${getUsername(guildMember)}'S ${prefix(addedCoins)} LOL and made ${(abbrevBalance(addedCoins)).displayValue} ${prefix(addedCoins)}.\nYour new balance: ${(abbrevBalance(robberBalance)).displayValue} ${prefix(robberBalance)}.`;
 		} else {
 			throw new Error(`Unexpected robbery outcome: ${robResult.outcome}`);
 		}
@@ -223,9 +224,9 @@ module.exports = {
 			const messageUrl = response.resource.message.url;
 			let result;
 			if (robResult.outcome === 'FAILED') {
-				result = await dmNotify(guildMember, [`${interaction.user.displayName} tried robbing you in the channel ${messageUrl}, but failed.\nYour new balance: ${(abbrevBalance(victimBalance)).displayValue} ${prefix(victimBalance)}.`], null, null);
+				result = await dmNotify(guildMember, [`${getUsername(interaction.user)} tried robbing you in the channel ${messageUrl}, but failed.\nYour new balance: ${(abbrevBalance(victimBalance)).displayValue} ${prefix(victimBalance)}.`], null, null);
 			} else {
-				result = await dmNotify(guildMember, [`${interaction.user.displayName} has robbed you of ${coins.displayValue} ${prefix(coins.value)} in the channel ${messageUrl}.\nYour new balance: ${(abbrevBalance(victimBalance)).displayValue} ${prefix(victimBalance)}.`], null, null);
+				result = await dmNotify(guildMember, [`${getUsername(interaction.user)} has robbed you of ${coins.displayValue} ${prefix(coins.value)} in the channel ${messageUrl}.\nYour new balance: ${(abbrevBalance(victimBalance)).displayValue} ${prefix(victimBalance)}.`], null, null);
 			}
 			if (result !== 0 && result?.rawError?.message != "Cannot send messages to this user") {
 				log.error(result);

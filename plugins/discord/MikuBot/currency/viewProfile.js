@@ -11,6 +11,7 @@ const { short } = require('#functions/discord/container/menus/short');
 const { abbrevBalance } = require('#functions/discord/helpers/abbrevValues');
 const { getUser } = require('#functions/discord/container/shardInfo');
 const { prefix } = require('#functions/discord/core/pluralValues');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
 	module: "currency",
@@ -118,8 +119,7 @@ module.exports = {
 				guildMember.id,
 				interaction.client.user.id
 			);
-			const displayName =
-				guildMember.displayName ?? guildMember.globalName ?? guildMember.username;
+			const displayName = getUsername(guildMember)
 
 			// Start profile building
 			let msg = `${displayName}'s profile`;

@@ -3,6 +3,7 @@ const { InteractionContextType, SlashCommandBuilder, PermissionFlagsBits, Permis
 const { replyContainer } = require("#functions/discord/container/replyContainer");
 const { queryModerationCases } = require('#functions/discord/moderation/databaseQueries/addModCase');
 const { pageMenu } = require("#functions/discord/container/menus/pagination");
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -125,7 +126,7 @@ module.exports = {
         await pageMenu(
             interaction,
             response,
-            `${titles[status]} for ${targetUser.username}`,
+            `${titles[status]} for ${getUsername(targetUser)}`,
             itemArray,
             null,
             updateValues

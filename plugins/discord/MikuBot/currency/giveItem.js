@@ -186,7 +186,7 @@ module.exports = {
 
         const promptContainer = await createContainer(
             "Give",
-            [`Are you sure you want to send ${guildMember.username} ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)}?\nYou have ${(abbrevBalance(itemList.value)).displayValue} ${item.name}${pluralValues(itemList.value)}.`,],
+            [`Are you sure you want to send ${getUsername(guildMember)} ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)}?\nYou have ${(abbrevBalance(itemList.value)).displayValue} ${item.name}${pluralValues(itemList.value)}.`,],
             "default",
             null,
             {
@@ -282,7 +282,7 @@ module.exports = {
         let itemReceive = result.content.transferResult;
 
         // Build message
-        let msg = `Gave ${guildMember.username} ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)}.\nYour new balance: ${(abbrevBalance(itemList.value)).displayValue} ${item.name}${pluralValues(itemList.value)}.\nTheir new balance: ${(abbrevBalance(itemReceive.value)).displayValue} ${item.name}${pluralValues(itemReceive.value)}.`;
+        let msg = `Gave ${getUsername(guildMember)} ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)}.\nYour new balance: ${(abbrevBalance(itemList.value)).displayValue} ${item.name}${pluralValues(itemList.value)}.\nTheir new balance: ${(abbrevBalance(itemReceive.value)).displayValue} ${item.name}${pluralValues(itemReceive.value)}.`;
 
         // Analytics
 
@@ -296,7 +296,7 @@ module.exports = {
         )
         let result2 = await dmNotify(
             guildMember,
-            [`${interaction.user.displayName} has sent you ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)} in the channel ${response.resource.message.url}!\nYour new balance: ${(abbrevBalance(itemReceive.value)).displayValue} ${item.name}${pluralValues(itemReceive.value)}.`],
+            [`${getUsername(interaction.user)} has sent you ${(abbrevBalance(qty)).displayValue} ${item.name}${pluralValues(qty)} in the channel ${response.resource.message.url}!\nYour new balance: ${(abbrevBalance(itemReceive.value)).displayValue} ${item.name}${pluralValues(itemReceive.value)}.`],
         )
         if (result2 !== 0 && result2.rawError.message != "Cannot send messages to this user") {
             throw result2;

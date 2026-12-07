@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -53,22 +54,22 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried unbanning ${targetUser.username ?? targetUser.id}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried unbanning ${getUsername(targetUser)}, but I could not DM them!`);
 		}
 
 		try {
 			await interaction.guild.bans.remove(userId, reason);
 		} catch (error) {
-			await replyContainer(interaction, "Unbans", [`Failed to unban user ${userId}: ${error.message}`], "ban");
+			await replyContainer(interaction, "Unbans", [`Failed to unban user ${getUsername(targetUser)}: ${error.message}`], "ban");
 			return;
 		}
 
 		const result = await createModerationCase(interaction, "unban", targetUser.id, reason);
 
 		if (result.error) {
-			await replyContainer(interaction, "Unban", [`${targetUser.username ?? userId} was unbanned, but the moderation case could not be saved.\nReason: ${reason}.`], "ban");
+			await replyContainer(interaction, "Unban", [`${getUsername(targetUser)} was unbanned, but the moderation case could not be saved.\nReason: ${reason}.`], "ban");
 		} else {
-			await replyContainer(interaction, "Unbans", [`Unbanned user ${userId}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "info");
+			await replyContainer(interaction, "Unbans", [`Unbanned user ${getUsername(targetUser)}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "info");
 		}
 
 		await moderateContainer(interaction.client, interaction.guild.id, "unban", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);

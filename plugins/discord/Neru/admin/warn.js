@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -49,7 +50,7 @@ module.exports = {
 		const result = await createModerationCase(interaction, "warn", targetUser.id, reason);
 
 		if (result.error) {
-			await replyContainer(interaction, "Warns", [`An error happened while trying to warn ${targetUser.username}.\nError: ${result.desc}`], "warn");
+			await replyContainer(interaction, "Warns", [`An error happened while trying to warn ${getUsername(targetUser)}.\nError: ${result.desc}`], "warn");
 			return;
 		}
 
@@ -60,10 +61,10 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried warning ${targetUser.username}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried warning ${getUsername(targetUser)}, but I could not DM them!`);
 		}
 
-		await replyContainer(interaction, "Warns", [`Warned ${targetUser.displayName}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "warn");
+		await replyContainer(interaction, "Warns", [`Warned ${getUsername(targetUser)}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "warn");
 		await moderateContainer(interaction.client, interaction.guild.id, "warn", `${reason}.`, null, interaction.user, targetUser, result.case.caseId);
 	},
 };

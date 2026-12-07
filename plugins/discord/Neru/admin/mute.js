@@ -6,6 +6,7 @@ const { containerMaker } = require("#functions/discord/moderation/helpers/contai
 const { moderateContainer } = require("#functions/discord/moderation/moderateContainer");
 const { createModerationCase } = require("#functions/discord/moderation/databaseQueries/addModCase");
 const { calcDuration } = require('#functions/discord/helpers/calcDuration');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -73,14 +74,14 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried muting ${targetUser.username}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried muting ${getUsername(targetUser)}, but I could not DM them!`);
 		}
 
 		// Apply the timeout.
 		try {
 			await targetMember.timeout(duration * 1000, reason);
 		} catch (error) {
-			await replyContainer(interaction, "Mute", [`Failed to mute ${targetUser.username}: ${error.message}`], "mute");
+			await replyContainer(interaction, "Mute", [`Failed to mute ${getUsername(targetUser)}: ${error.message}`], "mute");
 			return;
 		}
 
@@ -88,9 +89,9 @@ module.exports = {
 		const result = await createModerationCase(interaction, "mute", targetUser.id, `${reason} | Duration: ${durationInput}`);
 
 		if (result.error) {
-			await replyContainer(interaction, "Mute", [`${targetUser.username} was timed out for ${durationInput}, but the moderation case could not be saved.\nReason: ${reason}.`], "mute");
+			await replyContainer(interaction, "Mute", [`${getUsername(targetUser)} was timed out for ${durationInput}, but the moderation case could not be saved.\nReason: ${reason}.`], "mute");
 		} else {
-			await replyContainer(interaction, "Mute", [`Muted ${targetUser.username} for ${durationInput}.\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "mute");
+			await replyContainer(interaction, "Mute", [`Muted ${getUsername(targetUser)} for ${durationInput}.\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "mute");
 		}
 
 		// Confirm the action.

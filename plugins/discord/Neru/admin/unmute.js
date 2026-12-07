@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require("#functions/discord/moderation/helpers/containerMaker");
 const { moderateContainer } = require("#functions/discord/moderation/moderateContainer");
 const { createModerationCase } = require("#functions/discord/moderation/databaseQueries/addModCase");
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -58,14 +59,14 @@ module.exports = {
                 flags: MessageFlags.IsComponentsV2
             });
         } catch (error) {
-            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried unmuting ${targetUser.username}, but I could not DM them!`);
+            await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried unmuting ${getUsername(targetUser)}, but I could not DM them!`);
         }
 
         // Apply the timeout.
         try {
             await targetMember.timeout(null, reason);
         } catch (error) {
-            await replyContainer(interaction, "Unmute", [`Failed to unmute ${targetUser.username}: ${error.message}`], "warn");
+            await replyContainer(interaction, "Unmute", [`Failed to unmute ${getUsername(targetUser)}: ${error.message}`], "warn");
             return;
         }
 
@@ -73,9 +74,9 @@ module.exports = {
         const result = await createModerationCase(interaction, "unmute", targetUser.id, reason);
 
         if (result.error) {
-            await replyContainer(interaction, "Unmute", [`${targetUser.username} was unmuted, but the moderation case could not be saved\nReason: ${reason}.`], "warn");
+            await replyContainer(interaction, "Unmute", [`${getUsername(targetUser)} was unmuted, but the moderation case could not be saved\nReason: ${reason}.`], "warn");
         } else {
-            await replyContainer(interaction, "Unmute", [`Unmuted ${targetUser.username}.\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "info");
+            await replyContainer(interaction, "Unmute", [`Unmuted ${getUsername(targetUser)}.\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "info");
         }
 
         await moderateContainer(interaction.guildId, "unmute", `${reason}`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);

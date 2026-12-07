@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -54,22 +55,22 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried banning ${targetUser.username}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried banning ${getUsername(targetUser)}, but I could not DM them!`);
 		}
 
 		try {
 			await interaction.guild.bans.create(targetUser.id, { reason });
 		} catch (error) {
-			await replyContainer(interaction, "Bans", [`Failed to ban user ${targetUser.username}: ${error.message}`], "ban");
+			await replyContainer(interaction, "Bans", [`Failed to ban user ${getUsername(targetUser)}: ${error.message}`], "ban");
 			return;
 		}
 
 		const result = await createModerationCase(interaction, "ban", targetUser.id, reason);
 
 		if (result.error) {
-			await replyContainer(interaction, "Bans", [`${targetUser.username} was banned, but the moderation case could not be saved.\nError: ${result.desc}`], "ban");
+			await replyContainer(interaction, "Bans", [`${getUsername(targetUser)} was banned, but the moderation case could not be saved.\nError: ${result.desc}`], "ban");
 		} else {
-			await replyContainer(interaction, "Bans", [`Banned member ${targetUser.username}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "ban");
+			await replyContainer(interaction, "Bans", [`Banned member ${getUsername(targetUser)}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "ban");
 		}
 
 		await moderateContainer(interaction.client, interaction.guild.id, "ban", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);

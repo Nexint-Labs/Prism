@@ -121,11 +121,7 @@ module.exports = {
 			let msg = "";
 
 			// Balance
-			const displayName =
-				guildMember.displayName ??
-				guildMember.globalName ??
-				guildMember.username ??
-				guildMember.id;
+			const displayName = getUsername(guildMember)
 			if (guildMember.id == interaction.user.id) {
 				msg += "Your balance: "
 			} else {

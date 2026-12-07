@@ -5,6 +5,7 @@ const { replyContainer } = require("#functions/discord/container/replyContainer"
 const { containerMaker } = require('#functions/discord/moderation/helpers/containerMaker');
 const { moderateContainer } = require('#functions/discord/moderation/moderateContainer');
 const { createModerationCase } = require('#functions/discord/moderation/databaseQueries/addModCase');
+const { getUsername } = require('#functions/discord/core/getUsername');
 
 module.exports = {
     module: "mod",
@@ -54,22 +55,22 @@ module.exports = {
 				flags: MessageFlags.IsComponentsV2
 			});
 		} catch (error) {
-			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried kicking ${targetUser.username}, but I could not DM them!`);
+			await moderateContainer(interaction.client, interaction.guild.id, "info", `I tried kicking ${getUsername(targetUser)}, but I could not DM them!`);
 		}
 
 		try {
 			await targetMember.kick(reason);
 		} catch (error) {
-			await replyContainer(interaction, "Kicks", [`Failed to kick user ${targetUser.username}: ${error.message}`], "kick");
+			await replyContainer(interaction, "Kicks", [`Failed to kick user ${getUsername(targetUser)}: ${error.message}`], "kick");
 			return;
 		}
 
 		const result = await createModerationCase(interaction, "kick", targetUser.id, reason);
 
 		if (result.error) {
-			await replyContainer(interaction, "Kicks", [`${targetUser.username} was kicked, but the moderation case could not be saved.\nError: ${result.desc}`], "kick");
+			await replyContainer(interaction, "Kicks", [`${getUsername(targetUser)} was kicked, but the moderation case could not be saved.\nError: ${result.desc}`], "kick");
 		} else {
-			await replyContainer(interaction, "Kicks", [`Kicked member ${targetUser.username}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "kick");
+			await replyContainer(interaction, "Kicks", [`Kicked member ${getUsername(targetUser)}\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "kick");
 		}
 
 		await moderateContainer(interaction.client, interaction.guild.id, "kick", `${reason}.`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);
