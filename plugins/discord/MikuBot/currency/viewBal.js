@@ -95,7 +95,7 @@ module.exports = {
 			// prep balance
 			const result = await postAPI("/currency", {
 				userId: guildMember.id,
-				name: getUsername(guildMember)
+				name: guildMember.username,
 			});
 
 			if (result.error) {

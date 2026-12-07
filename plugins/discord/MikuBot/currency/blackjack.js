@@ -135,7 +135,7 @@ module.exports = {
 		// Reserve money lol
 		const result = await postAPI("/currency/update/balance", {
 			userId: guildMember.id,
-			name: getUsername(guildMember),
+			name: guildMember.username,
 			amount: -transfer
 		})
 
@@ -317,13 +317,13 @@ module.exports = {
 				if (lost === false) {
 					result = await postAPI("/currency/update/balance", {
 						userId: guildMember.id,
-						name: getUsername(guildMember),
+						name: guildMember.username,
 						amount: transfer * 2
 					})
 				} else if (lost === "tie") {
 					result = await postAPI("/currency/update/balance", {
 						userId: guildMember.id,
-						name: getUsername(guildMember),
+						name: guildMember.username,
 						amount: transfer
 					})
 				}

@@ -13,11 +13,11 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { prefix } = require('#functions/discord/core/pluralValues');
 
 module.exports = {
-    module: "currency",
+	module: "currency",
 
-    helpMenu: [
-        `- /work: Work to gain ${prefix(1)}!`
-    ],
+	helpMenu: [
+		`- /work: Work to gain ${prefix(1)}!`
+	],
 
 	cooldown: 30,
 	data: new SlashCommandBuilder()
@@ -51,7 +51,7 @@ module.exports = {
 		let guildMember = interaction.user;
 		const result = await postAPI("/currency/work/job", {
 			userId: guildMember.id,
-			name: getUsername(guildMember)
+			name: guildMember.username,
 		})
 		if (result.error) {
 			let msg;
@@ -86,7 +86,7 @@ module.exports = {
 			)
 			return;
 		}
-		
+
 		const workResult = result.content;
 
 		const addedCoins = abbrevBalance(workResult.addedBalance);

@@ -53,7 +53,7 @@ module.exports = {
 
 		const request = await postAPI("/currency/beg", {
 			userId: guildMember.id,
-			name: getUsername(guildMember)
+			name: guildMember.username,
 		})
 		if (request.error) {
 			await replyContainer(

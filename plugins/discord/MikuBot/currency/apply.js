@@ -279,7 +279,7 @@ module.exports = {
                     }
                     let appliedJob = jobID;
                     const request = await postAPI("/currency/work/apply", {
-                        name: getUsername(guildMember),
+                        name: guildMember.username,
                         userId: guildMember.id,
                         jobId: choices[appliedJob][0]
                     });

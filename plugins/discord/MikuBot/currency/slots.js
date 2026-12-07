@@ -81,7 +81,7 @@ module.exports = {
 		if (interaction.options.getString("all") === "true") {
 			const result = await queryAPI("/currency/update/balance", {
 				userId: guildMember.id,
-				name: getUsername(guildMember)
+				name: guildMember.username,
 			});
 
 			if (result.error) {
@@ -150,7 +150,7 @@ module.exports = {
 
 		const result = await postAPI("/currency/update/balance", {
 			userId: guildMember.id,
-			name: getUsername(guildMember),
+			name: guildMember.username,
 			amount: netChange,
 			required: addedCoins
 		});

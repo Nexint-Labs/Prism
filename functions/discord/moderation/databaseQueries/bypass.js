@@ -50,21 +50,8 @@ const disableBypass = async function (
     );
 };
 
-// Backward compatibility.
-const queryLoggingBypass = interaction =>
-    queryBypass(interaction, "logging");
-
-const enableLoggingBypass = (interaction, channelId) =>
-    enableBypass(interaction, channelId, "logging");
-
-const disableLoggingBypass = (interaction, channelId) =>
-    disableBypass(interaction, channelId, "logging");
-
 module.exports = {
     queryBypass,
     enableBypass,
     disableBypass,
-    queryLoggingBypass,
-    enableLoggingBypass,
-    disableLoggingBypass
 };

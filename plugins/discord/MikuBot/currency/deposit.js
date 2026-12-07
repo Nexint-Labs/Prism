@@ -12,11 +12,11 @@ const { getUsername } = require('#functions/discord/core/getUsername');
 const { postAPI, queryAPI } = require('#functions/discord/api/fetch');
 
 module.exports = {
-    module: "currency",
+	module: "currency",
 
-    helpMenu: [
-        `- /deposit: Deposit your ${prefix(0, true, false)}!`
-    ],
+	helpMenu: [
+		`- /deposit: Deposit your ${prefix(0, true, false)}!`
+	],
 
 	cooldown: 5,
 	data: new SlashCommandBuilder()
@@ -72,11 +72,11 @@ module.exports = {
 		if (interaction.options.getString("all") === "true") {
 			const bankResult = await queryAPI("/currency/update/bank", {
 				userId: interaction.user.id,
-				name: getUsername(interaction.user),
+				name: interaction.user.username,
 			})
 			const result = await queryAPI("/currency/update/balance", {
 				userId: interaction.user.id,
-				name: getUsername(interaction.user),
+				name: interaction.user.username,
 			})
 
 			if (result.error || bankResult.error) {
@@ -112,7 +112,7 @@ module.exports = {
 
 		const result = await postAPI("/currency/update/bank/deposit", {
 			userId: interaction.user.id,
-			name: getUsername(interaction.user),
+			name: interaction.user.username,
 			amount: transfer
 		})
 

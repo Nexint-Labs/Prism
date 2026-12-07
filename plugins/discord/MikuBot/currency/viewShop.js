@@ -15,7 +15,6 @@ const { confirm } = require("#functions/discord/container/menus/confirm");
 const { abbrevBalance } = require("#functions/discord/helpers/abbrevValues");
 const { pluralValues, prefix } = require("#functions/discord/core/pluralValues");
 const { postAPI, getAPI, queryAPI } = require("#functions/discord/api/fetch");
-const { getUsername } = require("#functions/discord/core/getUsername");
 
 module.exports = {
     module: "currency",
@@ -46,7 +45,7 @@ module.exports = {
         }
 
         const user = interaction.user;
-        const name = getUsername(user);
+        const name = user.username;
 
         const fail = async function (desc) {
             await replyContainer(

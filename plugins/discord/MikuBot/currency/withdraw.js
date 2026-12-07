@@ -70,7 +70,7 @@ module.exports = {
 		if (interaction.options.getString("all") === "true") {
 			const bankResult = await queryAPI("/currency/update/bank", {
 				userId: interaction.user.id,
-				name: getUsername(interaction.user),
+				name: interaction.user.username,
 			})
 
 			if (bankResult.error) {
@@ -106,7 +106,7 @@ module.exports = {
 
 		const result = await postAPI("/currency/update/bank/withdraw", {
 			userId: interaction.user.id,
-			name: getUsername(interaction.user),
+			name: interaction.user.username,
 			amount: transfer
 		})
 

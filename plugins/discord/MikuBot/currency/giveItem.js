@@ -231,9 +231,9 @@ module.exports = {
 
         const result = await postAPI("/currency/transfer/items", {
             userId: interaction.user.id,
-            name: getUsername(interaction.user),
+            name: interaction.user.username,
             transferId: guildMember.id,
-            transferName: getUsername(guildMember),
+            transferName: guildMember.username,
             itemId: itemList.name,
             amount: qty
         });

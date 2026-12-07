@@ -79,7 +79,7 @@ module.exports = {
 		if (interaction.options.getString("all") === "true") {
 			const result = await queryAPI("/currency/update/balance", {
 				userId: guildMember.id,
-				name: getUsername(guildMember)
+				name: guildMember.username,
 			});
 
 			if (result.error) {
@@ -132,7 +132,7 @@ module.exports = {
 		// Settle wager through NexAPI
 		const result = await postAPI("/currency/update/balance", {
 			userId: guildMember.id,
-			name: getUsername(guildMember),
+			name: guildMember.username,
 			amount: addedCoins,
 			required: stake
 		});

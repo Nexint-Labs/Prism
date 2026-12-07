@@ -100,7 +100,7 @@ module.exports = {
         }
         const oldBalResult = await queryAPI("/currency/update/balance", {
             userId: interaction.user.id,
-            name: getUsername(interaction.user),
+            name: interaction.user.username,
         })
 
         if (oldBalResult.error) {
@@ -205,8 +205,8 @@ module.exports = {
         const result = await postAPI("/currency/transfer/balance", {
             userId: interaction.user.id,
             transferId: guildMember.id,
-            transferName: getUsername(guildMember),
-            name: getUsername(interaction.user),
+            transferName: guildMember.username,
+            name: interaction.user.username,
             amount: transfer,
         })
 

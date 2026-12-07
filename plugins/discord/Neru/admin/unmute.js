@@ -79,6 +79,15 @@ module.exports = {
             await replyContainer(interaction, "Unmute", [`Unmuted ${getUsername(targetUser)}.\nReason: ${reason}.\nCase ID: #${result.case.caseId}`], "info");
         }
 
-        await moderateContainer(interaction.guildId, "unmute", `${reason}`, null, interaction.user, targetUser, result.error ? null : result.case.caseId);
+        await moderateContainer(
+            interaction.client,
+            interaction.guildId,
+            "unmute",
+            `${reason}`,
+            null,
+            interaction.user,
+            targetUser,
+            result.error ? null : result.case.caseId
+        );
     },
 };
