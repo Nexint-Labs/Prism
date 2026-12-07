@@ -10,7 +10,7 @@ const emoji = {
 module.exports = {
     moduleName: "neru",
     appName: "Neru",
-    appVer: "0.7.4-dev",
+    appVer: "0.8.0-dev",
     pluginFile: "neru.png",
     singular: "Baka",
     plural: "Bakas",

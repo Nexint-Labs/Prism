@@ -10,7 +10,7 @@ const emoji = {
 module.exports = {
     moduleName: "teto",
     appName: "Teto",
-    appVer: "0.7.1-dev",
+    appVer: "0.7.2-dev",
     pluginFile: "teto.jpg",
     singular: "Baguette",
     plural: "Baguettes",
