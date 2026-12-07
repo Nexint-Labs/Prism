@@ -15,7 +15,7 @@ const {
 const { queryWordFilter } = require(
     "#functions/discord/moderation/databaseQueries/wordFilter"
 );
-const { queryLoggingBypass } = require("../databaseQueries/bypass");
+const { queryBypass } = require("../databaseQueries/bypass");
 /**
  * Retrieve the current value of a configuration field.
  */
@@ -148,9 +148,48 @@ const checkConfig = async function (interaction) {
                 );
             }
         } else if (item.id === "bypass") {
-            const bypassed = await queryLoggingBypass(interaction);
+            const categories = ["logging", "links", "invite"];
+            const checkedChannels = new Set();
 
-            if (bypassed.length === 0) {
+            for (const category of categories) {
+                const bypassed = await queryBypass(
+                    interaction,
+                    category
+                );
+
+                for (const channelId of bypassed) {
+                    if (checkedChannels.has(channelId)) {
+                        continue;
+                    }
+
+                    checkedChannels.add(channelId);
+
+                    try {
+                        const channel = await guild.channels.fetch(
+                            channelId,
+                            { force: true }
+                        );
+
+                        if (!channel) {
+                            issues.push(
+                                `Excluded channel ${channelId} no longer exists.`
+                            );
+                        }
+                    } catch (error) {
+                        if (error.code === 10003) {
+                            issues.push(
+                                `Excluded channel ${channelId} no longer exists.`
+                            );
+                        } else {
+                            issues.push(
+                                `Unable to verify excluded channel ${channelId}.`
+                            );
+                        }
+                    }
+                }
+            }
+
+            if (checkedChannels.size === 0) {
                 description.push(
                     `⚪ **${item.title}** — No exclusions`
                 );
@@ -159,30 +198,6 @@ const checkConfig = async function (interaction) {
                 continue;
             }
 
-            for (const channelId of bypassed) {
-                try {
-                    const channel = await guild.channels.fetch(
-                        channelId,
-                        { force: true }
-                    );
-
-                    if (!channel) {
-                        issues.push(
-                            `Excluded channel ${channelId} no longer exists.`
-                        );
-                    }
-                } catch (error) {
-                    if (error.code === 10003) {
-                        issues.push(
-                            `Excluded channel ${channelId} no longer exists.`
-                        );
-                    } else {
-                        issues.push(
-                            `Unable to verify excluded channel ${channelId}.`
-                        );
-                    }
-                }
-            }
         } else if (item.id === "wordfilter") {
             const rules = await queryWordFilter(interaction);
 

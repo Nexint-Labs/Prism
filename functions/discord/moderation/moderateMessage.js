@@ -23,7 +23,9 @@ const { trackSpam } = require(
 const { queryWordFilter } = require(
     "#functions/discord/moderation/databaseQueries/wordFilter"
 );
-
+const { queryBypass } = require(
+    "#functions/discord/moderation/databaseQueries/bypass"
+);
 const { detectWordFilter } = require(
     "#functions/discord/moderation/helpers/wordFilter"
 );
@@ -63,6 +65,23 @@ const isAllowedURL = (url) => {
     } catch {
         return false;
     }
+};
+
+const isBypassed = async function (
+    interaction,
+    msg,
+    category
+) {
+    const bypassed = await queryBypass(
+        interaction,
+        category
+    );
+
+    return bypassed.includes(msg.channelId) ||
+        (
+            msg.channel?.isThread() &&
+            bypassed.includes(msg.channel.parentId)
+        );
 };
 
 /**
@@ -164,7 +183,10 @@ const moderateMessage = async function (msg, isEdit = false) {
 
 const inviteModerate = async function (interaction, msg) {
     const invite = await queryModeration(interaction, "invite");
-    if (!invite) {
+    if (
+        !invite ||
+        await isBypassed(interaction, msg, "invite")
+    ) {
         return false;
     }
 
@@ -203,7 +225,10 @@ const linkModerate = async function (interaction, msg) {
 
     let link = await queryModeration(interaction, "links")
 
-    if (link) {
+    if (
+        link &&
+        !await isBypassed(interaction, msg, "links")
+    ) {
 
         const links = linkify.match(msg.content) ?? [];
 

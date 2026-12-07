@@ -6,55 +6,64 @@ const {
     "#functions/discord/moderation/databaseQueries/queryBulkConfig"
 );
 
-/**
- * Retrieve channels excluded from message logging.
- */
-const queryLoggingBypass = async function (interaction) {
+const queryBypass = async function (
+    interaction,
+    category
+) {
     const config = await queryBulkConfig(interaction);
 
-    if (!Array.isArray(config.bypass?.logging)) {
+    if (!Array.isArray(config.bypass?.[category])) {
         throw new Error(
-            "Logging bypass configuration is unavailable."
+            `${category} bypass configuration is unavailable.`
         );
     }
 
-    return config.bypass.logging;
+    return config.bypass[category];
 };
 
-/**
- * Enable logging bypass for a channel.
- */
-const enableLoggingBypass = async function (
+const enableBypass = async function (
     interaction,
-    channelId
+    channelId,
+    category
 ) {
     return await postBulkConfig(
         "/moderation/channels",
         {
             guildId: interaction.guildId,
             channelId,
-            category: `bypass:logging:${channelId}`
+            category: `bypass:${category}:${channelId}`
         }
     );
 };
 
-/**
- * Disable logging bypass for a channel.
- */
-const disableLoggingBypass = async function (
+const disableBypass = async function (
     interaction,
-    channelId
+    channelId,
+    category
 ) {
     return await deleteBulkConfig(
         "/moderation/channels",
         {
             guildId: interaction.guildId,
-            category: `bypass:logging:${channelId}`
+            category: `bypass:${category}:${channelId}`
         }
     );
 };
 
+// Backward compatibility.
+const queryLoggingBypass = interaction =>
+    queryBypass(interaction, "logging");
+
+const enableLoggingBypass = (interaction, channelId) =>
+    enableBypass(interaction, channelId, "logging");
+
+const disableLoggingBypass = (interaction, channelId) =>
+    disableBypass(interaction, channelId, "logging");
+
 module.exports = {
+    queryBypass,
+    enableBypass,
+    disableBypass,
     queryLoggingBypass,
     enableLoggingBypass,
     disableLoggingBypass

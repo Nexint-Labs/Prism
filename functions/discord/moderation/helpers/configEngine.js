@@ -11,9 +11,9 @@ const {
     "#functions/discord/moderation/databaseQueries/addSpam"
 );
 const {
-    queryLoggingBypass,
-    enableLoggingBypass,
-    disableLoggingBypass
+    queryBypass,
+    enableBypass,
+    disableBypass
 } = require(
     "#functions/discord/moderation/databaseQueries/bypass"
 );
@@ -336,51 +336,36 @@ const createConfigEngine = (interaction) => {
                 }
 
                 const enabled = values[0];
-                const channelId = values[1] ?? interaction.channelId;
+                const category =
+                    values[1]?.trim().toLowerCase() || "logging";
+
+                const channelId = values[2] ?? interaction.channelId;
 
                 if (typeof enabled !== "boolean") {
                     return {
                         error: true,
-                        desc: "You must specify whether to enable logging bypass."
+                        desc: "You must specify whether to enable bypass."
                     };
                 }
 
-                const bypassed = await queryLoggingBypass(interaction);
+                if (!["logging", "links", "invite"].includes(category)) {
+                    return {
+                        error: true,
+                        desc: "Valid categories: logging, links, invite."
+                    };
+                }
 
-                if (enabled) {
-                    if (bypassed.includes(channelId)) {
-                        return {
-                            error: false,
-                            desc: `<#${channelId}> is already excluded from message logging.`
-                        };
-                    }
-
-                    const result = await enableLoggingBypass(
+                const result = enabled
+                    ? await enableBypass(
                         interaction,
-                        channelId
+                        channelId,
+                        category
+                    )
+                    : await disableBypass(
+                        interaction,
+                        channelId,
+                        category
                     );
-
-                    if (result.error) {
-                        return result;
-                    }
-
-                    return {
-                        error: false,
-                        desc: `Message logging is now bypassed in <#${channelId}>.\nAutomod and moderation cases remain enabled.`
-                    };
-                }
-
-                if (!bypassed.includes(channelId)) {
-                    return {
-                        error: false,
-                        desc: `<#${channelId}> is not excluded from message logging.`
-                    };
-                }
-
-                const result = await disableLoggingBypass(
-                    interaction,
-                    channelId
-                );
 
                 if (result.error) {
                     return result;
@@ -388,7 +373,9 @@ const createConfigEngine = (interaction) => {
 
                 return {
                     error: false,
-                    desc: `Logging exclusion removed for <#${channelId}>.`
+                    desc: enabled
+                        ? `${category} bypass enabled in <#${channelId}>.`
+                        : `${category} bypass removed from <#${channelId}>.`
                 };
             }
             case "wordfilter": {
@@ -540,7 +527,6 @@ const createConfigEngine = (interaction) => {
         };
 
         const bypass = {
-            channels: [],
             value: "No channels excluded.",
             status: "No channels excluded."
         };
@@ -663,19 +649,34 @@ const createConfigEngine = (interaction) => {
                 spam.status = spam.value;
             }
 
-            bypass.channels = await queryLoggingBypass(interaction);
+            const categories = ["logging", "links", "invite"];
 
-            if (bypass.channels.length > 0) {
-                bypass.value =
-                    `${bypass.channels.length} excluded channels.`;
+            const sections = [];
+            let total = 0;
 
-                bypass.status = [
-                    `**${bypass.channels.length} excluded channels**`,
-                    ...bypass.channels.map(
-                        channelId => `- <#${channelId}>`
-                    )
-                ].join("\n");
+            for (const category of categories) {
+                const channels = await queryBypass(
+                    interaction,
+                    category
+                );
+
+                total += channels.length;
+
+                sections.push(
+                    `**${category.toUpperCase()} (${channels.length})**`
+                );
+
+                if (channels.length > 0) {
+                    for (const channelId of channels) {
+                        sections.push(`- <#${channelId}>`);
+                    }
+                } else {
+                    sections.push("- No exclusions.");
+                }
             }
+
+            bypass.value = `${total} channel exclusions.`;
+            bypass.status = sections.join("\n");
 
             wordFilter.rules = await queryWordFilter(interaction);
 
@@ -1004,16 +1005,24 @@ const createConfigEngine = (interaction) => {
                 status: spam.status
             },
             {
-                title: "Logging Bypass",
-                desc: "Exclude channels from message logging.",
+                title: "Channel Bypass",
+                desc: "Exclude channels from specific moderation features.",
                 id: "bypass",
                 value: [
                     {
                         type: "bool",
-                        label: "Enable logging bypass?",
+                        label: "Enable bypass?",
                         desc: "True to exclude a channel, false to remove its exclusion.",
                         id: "enable",
                         required: true,
+                        currentValue: null
+                    },
+                    {
+                        type: "str",
+                        label: "Bypass Category",
+                        desc: "logging, links or invite. Defaults to logging.",
+                        id: "category",
+                        required: false,
                         currentValue: null
                     },
                     {
