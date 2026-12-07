@@ -10,6 +10,13 @@ const {
 } = require(
     "#functions/discord/moderation/databaseQueries/addSpam"
 );
+const {
+    queryLoggingBypass,
+    enableLoggingBypass,
+    disableLoggingBypass
+} = require(
+    "#functions/discord/moderation/databaseQueries/bypass"
+);
 const { ChannelType, MessageFlags, PermissionFlagsBits } = require("discord.js");
 const { createContainer } = require("#functions/discord/container/container");
 const { pfp } = require("#config/discord/visual/botAssets");
@@ -311,6 +318,72 @@ const createConfigEngine = (interaction) => {
 
                 return await createSpam(interaction, settings);
             }
+            case "bypass": {
+                if (!interaction.memberPermissions.has(
+                    PermissionFlagsBits.ManageGuild
+                )) {
+                    return {
+                        error: true,
+                        desc: "You must have Manage Server permissions."
+                    };
+                }
+
+                const enabled = values[0];
+                const channelId = values[1] ?? interaction.channelId;
+
+                if (typeof enabled !== "boolean") {
+                    return {
+                        error: true,
+                        desc: "You must specify whether to enable logging bypass."
+                    };
+                }
+
+                const bypassed = await queryLoggingBypass(interaction);
+
+                if (enabled) {
+                    if (bypassed.includes(channelId)) {
+                        return {
+                            error: false,
+                            desc: `<#${channelId}> is already excluded from message logging.`
+                        };
+                    }
+
+                    const result = await enableLoggingBypass(
+                        interaction,
+                        channelId
+                    );
+
+                    if (result.error) {
+                        return result;
+                    }
+
+                    return {
+                        error: false,
+                        desc: `Message logging is now bypassed in <#${channelId}>.\nAutomod and moderation cases remain enabled.`
+                    };
+                }
+
+                if (!bypassed.includes(channelId)) {
+                    return {
+                        error: false,
+                        desc: `<#${channelId}> is not excluded from message logging.`
+                    };
+                }
+
+                const result = await disableLoggingBypass(
+                    interaction,
+                    channelId
+                );
+
+                if (result.error) {
+                    return result;
+                }
+
+                return {
+                    error: false,
+                    desc: `Logging exclusion removed for <#${channelId}>.`
+                };
+            }
             default:
                 return {
                     error: true,
@@ -413,6 +486,12 @@ const createConfigEngine = (interaction) => {
             window: 2,
             value: "Spam protection disabled.",
             status: "Spam protection disabled."
+        };
+
+        const bypass = {
+            channels: [],
+            value: "No channels excluded.",
+            status: "No channels excluded."
         };
 
         // Definitions only?
@@ -525,6 +604,20 @@ const createConfigEngine = (interaction) => {
                 ].join("\n");
 
                 spam.status = spam.value;
+            }
+
+            bypass.channels = await queryLoggingBypass(interaction);
+
+            if (bypass.channels.length > 0) {
+                bypass.value =
+                    `${bypass.channels.length} excluded channels.`;
+
+                bypass.status = [
+                    `**${bypass.channels.length} excluded channels**`,
+                    ...bypass.channels.map(
+                        channelId => `- <#${channelId}>`
+                    )
+                ].join("\n");
             }
         }
 
@@ -825,6 +918,42 @@ const createConfigEngine = (interaction) => {
                 ],
                 displayValue: spam.value,
                 status: spam.status
+            },
+            {
+                title: "Logging Bypass",
+                desc: "Exclude channels from message logging.",
+                id: "bypass",
+                value: [
+                    {
+                        type: "bool",
+                        label: "Enable logging bypass?",
+                        desc: "True to exclude a channel, false to remove its exclusion.",
+                        id: "enable",
+                        required: true,
+                        currentValue: null
+                    },
+                    {
+                        type: "channel",
+                        label: "Channel",
+                        desc: "Defaults to the current channel.",
+                        id: "channel",
+                        required: false,
+                        currentValue: null,
+                        channelTypes: [
+                            ChannelType.GuildText,
+                            ChannelType.GuildAnnouncement,
+                            ChannelType.GuildForum,
+                            ChannelType.GuildMedia,
+                            ChannelType.PublicThread,
+                            ChannelType.PrivateThread,
+                            ChannelType.AnnouncementThread,
+                            ChannelType.GuildVoice,
+                            ChannelType.GuildStageVoice
+                        ]
+                    }
+                ],
+                displayValue: bypass.value,
+                status: bypass.status
             },
         ]
         return itemArray

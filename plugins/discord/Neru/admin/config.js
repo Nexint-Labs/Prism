@@ -276,7 +276,8 @@ module.exports = {
             return await replyContainer(
                 interaction,
                 item.title,
-                [status || "Not configured."],
+                (status || "Not configured.")
+                    .match(/[\s\S]{1,1000}/g),
                 "info"
             );
         }

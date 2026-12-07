@@ -143,6 +143,42 @@ const checkConfig = async function (interaction) {
                     "No moderation log configured. Spam events may not be logged."
                 );
             }
+        } else if (item.id === "bypass") {
+            const bypassed = await queryLoggingBypass(interaction);
+
+            if (bypassed.length === 0) {
+                description.push(
+                    `⚪ **${item.title}** — No exclusions`
+                );
+
+                disabled++;
+                continue;
+            }
+
+            for (const channelId of bypassed) {
+                try {
+                    const channel = await guild.channels.fetch(
+                        channelId,
+                        { force: true }
+                    );
+
+                    if (!channel) {
+                        issues.push(
+                            `Excluded channel ${channelId} no longer exists.`
+                        );
+                    }
+                } catch (error) {
+                    if (error.code === 10003) {
+                        issues.push(
+                            `Excluded channel ${channelId} no longer exists.`
+                        );
+                    } else {
+                        issues.push(
+                            `Unable to verify excluded channel ${channelId}.`
+                        );
+                    }
+                }
+            }
         } else {
             const enabled = getValue(item, "enable");
 
