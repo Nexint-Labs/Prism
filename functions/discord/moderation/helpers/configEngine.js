@@ -681,7 +681,7 @@ const createConfigEngine = (interaction) => {
 
             if (wordFilter.rules.length > 0) {
                 wordFilter.value =
-                    `${wordFilter.rules.length} custom word filters.`;
+                    `${wordFilter.rules.length}/100 custom word filters.`;
 
                 const lines = wordFilter.rules.slice(0, 20).map(rule => {
                     const scope = rule.channelId
