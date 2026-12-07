@@ -21,17 +21,20 @@ const followUpContainer = async function (interaction, title, descArray, color, 
         checkNotif = assertBoolean(options.checkNotif ?? checkNotif, "FollowUp Notification Check");
     }
     const container = await createContainer(title, descArray, color, thumbnail, options)
+    const flags = [MessageFlags.IsComponentsV2];
+
     if (ephemeral) {
-        await interaction.followUp({
-            components: [container],
-            flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral],
-        })
-    } else {
-        await interaction.followUp({
-            components: [container],
-            flags: MessageFlags.IsComponentsV2,
-        })
+        flags.push(MessageFlags.Ephemeral);
     }
+
+    await interaction.followUp({
+        components: [container],
+        flags,
+        allowedMentions: {
+            parse: [],
+            repliedUser: false
+        }
+    });
 }
 
 module.exports = {
