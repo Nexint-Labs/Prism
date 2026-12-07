@@ -2,6 +2,7 @@ const { MessageFlags, ContainerBuilder } = require("discord.js")
 const { createContainer, createAdvancedContainer } = require("#functions/discord/container/container")
 const { followUpNotif } = require("#functions/discord/notify/checkNotifs");
 const { assertBoolean, assertObject, assertString } = require("#functions/discord/core/assert");
+const { followUpAdvert } = require("#functions/discord/notify/followUpAdvert");
 
 /**
  * Reply Container
@@ -22,7 +23,15 @@ const replyContainer = async function (interaction, title, descArray, color, thu
         checkNotif = assertBoolean(options.checkNotif ?? checkNotif, "Reply Check Notifications");
     }
     const container = await createContainer(title, descArray, color, thumbnail, options)
-    await handleContainer(interaction, container, ephemeral, checkNotif)
+    await handleContainer(
+        interaction,
+        container,
+        ephemeral,
+        checkNotif,
+        [],
+        [],
+        options?.advert ?? true
+    );
 }
 
 /**
@@ -99,7 +108,15 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
         advert: provider === 'klipy' || provider === 'nexapi',
         copyright: provider === 'klipy'
     })
-    await handleContainer(interaction, container, false, true)
+    await handleContainer(
+        interaction,
+        container,
+        false,
+        true,
+        [],
+        [],
+        provider === "klipy" || provider === "nexapi"
+    );
 }
 
 /**
@@ -113,7 +130,7 @@ const replyGifContainer = async function (interaction, title, desc = null, url, 
  * @param {Array} footerComponents
  * @returns
  */
-const handleContainer = async function (interaction, container, ephemeral, checkNotif, files = [], footerComponents = []) {
+const handleContainer = async function (interaction, container, ephemeral, checkNotif, files = [], footerComponents = [], advert = false) {
     const options = {
         components: [
             container,
@@ -147,6 +164,10 @@ const handleContainer = async function (interaction, container, ephemeral, check
 
     if (checkNotif) {
         await followUpNotif(interaction);
+    }
+
+    if (advert) {
+        await followUpAdvert(interaction);
     }
 
     return message;
@@ -188,7 +209,8 @@ const replyAdvancedContainer = async function (interaction, config, files = [], 
         ephemeral,
         checkNotif,
         files,
-        footerComponents
+        footerComponents,
+        config.advert ?? true
     );
 };
 

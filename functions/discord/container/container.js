@@ -3,7 +3,6 @@ const { assertString, assertStrictArray, assertObject, assertBoolean, assertArra
 const { setColor } = require("#functions/discord/core/setColor");
 const { footerText } = require("#config/discord/discord");
 const { emoji } = require("#config/discord/visual/emoji");
-const { getAdvert } = require("#functions/discord/api/advert");
 
 /**
  * Create Container
@@ -221,23 +220,6 @@ const createAdvancedContainer = async ({ color = "default", components = [], adv
                 throw new Error(
                     `Unknown component type: ${component.type}`
                 );
-        }
-    }
-
-    if (advert) {
-        const advertisement = await getAdvert();
-
-        if (advertisement) {
-            container.addSeparatorComponents(
-                new SeparatorBuilder()
-                    .setDivider(true)
-                    .setSpacing(1)
-            );
-
-            container.addTextDisplayComponents(
-                new TextDisplayBuilder()
-                    .setContent(`-# ${advertisement}`)
-            );
         }
     }
 
