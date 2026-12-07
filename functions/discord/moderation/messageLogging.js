@@ -3,6 +3,11 @@ const { log } = require('#functions/core/log.mjs');
 const { queryModChannels } = require('#functions/discord/moderation/databaseQueries/addModChannels');
 const { createAdvancedContainer } = require('../container/container');
 const { MessageFlags } = require('discord.js');
+const {
+    queryLoggingBypass
+} = require(
+    "#functions/discord/moderation/databaseQueries/bypass"
+);
 
 const sendLog = async (color, components, modChannel) => {
     const container = await createAdvancedContainer({
@@ -30,8 +35,22 @@ const logMessage = async function (msg, type, oldMessage = null) {
 
     if (!channelId) return;
 
+    const bypassed = await queryLoggingBypass(interaction);
+
+    if (bypassed.includes(msg.channelId)) {
+        return;
+    }
+
+    // Threads inherit the parent channel's logging exclusion.
+    if (
+        msg.channel?.isThread() &&
+        bypassed.includes(msg.channel.parentId)
+    ) {
+        return;
+    }
+
     // Fetch the actual Discord channel.
-    const msgChannel = await msg.client.channels.fetch(channelId) .catch(() => null);
+    const msgChannel = await msg.client.channels.fetch(channelId).catch(() => null);
 
     if (!msgChannel?.isSendable()) return;
 

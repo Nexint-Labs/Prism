@@ -4,12 +4,24 @@ const { replyContainer } = require('#functions/discord/container/replyContainer'
 const { createConfigEngine, getConfigDefinitions } = require("#functions/discord/moderation/helpers/configEngine");
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const { log } = require('#functions/core/log.mjs');
+const {
+    checkConfig
+} = require("#functions/discord/moderation/helpers/configDiagnostics");
 
 const data = new SlashCommandBuilder()
     .setName("config")
     .setDescription("Configure server settings.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .setContexts(InteractionContextType.Guild);
+    .setDefaultMemberPermissions(
+        PermissionFlagsBits.ManageGuild
+    )
+    .setContexts(InteractionContextType.Guild)
+    .addSubcommand(subcommand =>
+        subcommand
+            .setName("check")
+            .setDescription(
+                "Check the health of the server configuration."
+            )
+    );
 
 
 /**
@@ -140,7 +152,8 @@ module.exports = {
     module: "mod",
 
     helpMenu: [
-        `- /config <args>: Configure the server.`
+        `- /config <args>: Configure the server.`,
+        `- /config check: Check the server configuration.`
     ],
 
     cooldown: 5,
@@ -153,6 +166,47 @@ module.exports = {
 
         if (await checkBlacklist(interaction)) {
             return;
+        }
+
+        if (interaction.options.getSubcommand() === "check") {
+            try {
+                const result = await checkConfig(interaction);
+
+                let type = "info";
+
+                if (result.warnings > 0) {
+                    type = "warn";
+                }
+
+                return await replyContainer(
+                    interaction,
+                    "Configuration Health",
+                    result.description,
+                    type,
+                    null,
+                    {
+                        advert: false,
+                        checkNotif: false
+                    }
+                );
+            } catch (error) {
+                log.error("Configuration diagnostics failed.", error);
+
+                return await replyContainer(
+                    interaction,
+                    "Configuration Health",
+                    [
+                        "Unable to check the server configuration.",
+                        "NexAPI or Discord may be unavailable."
+                    ],
+                    "warn",
+                    null,
+                    {
+                        advert: false,
+                        checkNotif: false
+                    }
+                );
+            }
         }
 
         const { onSubmit, updateValues } = createConfigEngine(interaction);
