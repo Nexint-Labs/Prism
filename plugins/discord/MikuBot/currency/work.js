@@ -104,10 +104,16 @@ module.exports = {
 				if (raise.value > 0) {
 					msg += `\n-# You got a raise from working so hard! Your salary has increased by ${raise.displayValue} ${prefix(raise.value)}.`
 				}
+				else if (raise.value < 0) {
+					msg += `\n-# You got demoted! Your salary has decreased by ${Math.abs(raise.value)} ${prefix(Math.abs(raise.value))}.`;
+				}
 			} else {
 				msg = `You decided to work at your job and got ${addedCoins.value} ${prefix(addedCoins.value)}.\nYour updated balance: ${newCoinAmt.value} ${prefix(newCoinAmt.value)}.`;
 				if (raise.value > 0) {
 					msg += `\n-# You got a raise from working so hard! Your salary has increased by ${raise.value} ${prefix(raise.value)}.`
+				}
+				else if (raise.value < 0) {
+					msg += `\n-# You got demoted! Your salary has decreased by ${Math.abs(raise.value)} ${prefix(Math.abs(raise.value))}.`;
 				}
 			}
 			if (level > 0) {
