@@ -119,7 +119,7 @@ The legacy Tenor integration is deprecated.
 
 ## Copyright / Bot Issues
 
-This project is open-source. Usage is governed by the applicable project license first and my Nex TOS: [https://nexint.ca/tos](https://nexint.ca/tos) otherwise.
+This project is source-available. Usage is governed by the applicable project license first and my Nex TOS: [https://nexint.ca/tos](https://nexint.ca/tos) otherwise.
 
 Prism is built on OpenBot, another project I own:
 
