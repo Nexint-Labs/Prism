@@ -2,7 +2,7 @@
 
 **The Next Level Discord Bot!**
 
-Prism is an open-source, modular Discord bot built using Node.js and Discord.js. It supports a variety of commands, utilities, moderation tools, and integrations with NexAPI.
+Prism is an "open source" (source available), modular Discord bot built using Node.js and Discord.js. It supports a variety of commands, utilities, moderation tools, and integrations with NexAPI.
 
 Originally built on OpenBot, Prism now uses a modular configuration system and shared command architecture.
 
