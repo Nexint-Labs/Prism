@@ -5,7 +5,7 @@ Version ID: 3.3
 - Native modal selectors and explicit input parsing.
 */
 
-const { ButtonBuilder, ButtonStyle, ActionRowBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, StringSelectMenuBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder, UserSelectMenuBuilder } = require('discord.js');
+const { ButtonBuilder, ButtonStyle, ActionRowBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, StringSelectMenuBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder, UserSelectMenuBuilder, FileBuilder } = require('discord.js');
 const { buildOptionsMenu, buildOptionSelectMenu } = require("#functions/discord/helpers/addRow")
 const { handleInteractionError } = require("#functions/discord/helpers/handleInteractionError");
 const { followUpNotif } = require('#functions/discord/notify/checkNotifs');
@@ -346,7 +346,11 @@ const buildListView = async (title, items, page, pageSize, maxPage, options = {}
         let description = `${item.desc}\n`;
 
         if (Array.isArray(item.value)) {
-            description += `Current Value: ${item.displayValue}\n`;
+            let displayValue = String(item.displayValue);
+            if (options.inspectConfig && displayValue.length > 300) {
+                displayValue = displayValue.slice(0, 300) + "...";
+            }
+            description += `Current Value: ${displayValue}\n`;
         } else if (item.displayValue !== undefined) {
             description += `${item.displayValue}\n`;
         }
@@ -507,6 +511,10 @@ const buildConfigView = async function (item) {
         item.thumbnail ?? null,
         { separate: true, advert: false }
     );
+
+    if (files.length) {
+        msg.addFileComponents(new FileBuilder().setURL("attachment://configuration.txt"));
+    }
 
     const row = buildBackRow();
     row.addComponents(
