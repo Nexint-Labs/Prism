@@ -200,6 +200,7 @@ function connect() {
 
             const time = data.time ?? 60;
             const message = data.message ?? ["Server Restart is happening!"];
+            message.push("-# Maintenance generally takes less than 60 seconds.")
 
             if (!Number.isInteger(time) || time < 0 || time > 86400 ||
                 !Array.isArray(message) || !message.every(value => typeof value === "string")) {
