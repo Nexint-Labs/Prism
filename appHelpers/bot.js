@@ -49,9 +49,7 @@ const bot = async function () {
             setShutDownMessage(message?.message)
             setShutDownTime(message?.time)
             setShutDown(true)
-            message.reply({
-                success: true
-            });
+            return;
         }
         if (message?.type === 'reloadCommands') {
             try {

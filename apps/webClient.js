@@ -19,7 +19,7 @@ const {
     syncGuilds
 } = require("#functions/discord/analytics/syncGuilds");
 const { profile } = require("#config/discord/profiles/index");
-const { setShutDownMessage, setShutDownTime, setShutDown, getShutDown } = require("#functions/shutdown/store");
+const { setShutDownMessage, setShutDownTime, setShutDown, getShutDown, getShutDownTime, getShutDownMessage } = require("#functions/shutdown/store");
 
 let color = null;
 
@@ -46,6 +46,7 @@ let socket = null;
 let reconnectTimer = null;
 let shuttingDown = false;
 let retryCount = 0;
+let restartExecuting = false;
 
 const updateBotStats = async function () {
     if (statsPending) return;
@@ -118,6 +119,19 @@ function connect() {
     });
     const ws = socket;
 
+    const sendResponse = async function (type, value, requestId) {
+        try {
+            await new Promise((resolve, reject) => {
+                ws.send(JSON.stringify({ type, value, requestId }), error => {
+                    if (error) return reject(error);
+                    resolve();
+                });
+            });
+        } catch (error) {
+            log.error("Failed to send lifecycle response.", error);
+        }
+    };
+
     const sendHeartbeat = function () {
         if (ws.readyState !== WebSocket.OPEN) return;
 
@@ -141,6 +155,11 @@ function connect() {
                 uptime: process.uptime(),
 
                 discord: botStats,
+                maintenance: {
+                    active: getShutDown(),
+                    time: getShutDownTime(),
+                    message: getShutDownMessage()
+                },
 
                 memory: {
                     rss: memory.rss,
@@ -177,56 +196,47 @@ function connect() {
             }));
         }
         if (data.type === "restart") {
-            await new Promise((resolve, reject) => {
-                ws.send(JSON.stringify({
-                    type: "restart-schedule",
-                    value: "Restart acknowledged."
-                }), error => error ? reject(error) : resolve());
-            });
-
             const { manager } = require("./discord.js");
 
-            let message = ["Server Restart is happening!"];
-            let time = 60;
-            if (data.time != undefined) {
-                time = data.time;
-            }
-            if (data.message != undefined) {
-                message = data.message
+            const time = data.time ?? 60;
+            const message = data.message ?? ["Server Restart is happening!"];
+
+            if (!Number.isInteger(time) || time < 0 || time > 86400 ||
+                !Array.isArray(message) || !message.every(value => typeof value === "string")) {
+                await sendResponse("restart-invalid", "Invalid maintenance parameters.", data.requestId);
+                return;
             }
 
             if (!getShutDown()) {
-
                 try {
-                    setShutDownMessage(message)
-                    setShutDownTime(time)
-                    setShutDown(true)
+                    setShutDownMessage(message);
+                    setShutDownTime(time);
+                    setShutDown(true);
+
                     await manager.broadcast({
                         type: "maintenance",
-                        message: message,
-                        time: time
+                        message,
+                        time
                     });
                 } catch (error) {
-
-                    await new Promise((resolve, reject) => {
-                        ws.send(JSON.stringify({
-                            type: "restart-fail",
-                            value: "Restart forced."
-                        }), error => error ? reject(error) : resolve());
-                    });
-                    await log.fatal("Failed to broadcast server maintenance", error, 0x0004, true)
+                    await sendResponse("restart-fail", "Restart forced.", data.requestId);
+                    await log.fatal("Failed to broadcast server maintenance", error, 0x0004, true);
+                    return;
                 }
+
+                await sendResponse("restart-schedule", {
+                    active: true,
+                    time: getShutDownTime(),
+                    message
+                }, data.requestId);
 
                 await delay(time * 1000);
             }
 
+            if (restartExecuting) return;
+            restartExecuting = true;
 
-            await new Promise((resolve, reject) => {
-                ws.send(JSON.stringify({
-                    type: "restart",
-                    value: "Restart happening."
-                }), error => error ? reject(error) : resolve());
-            });
+            await sendResponse("restart", "Restart happening.", data.requestId);
             await gracefulShutdown("Remote Restart", false);
             const child = spawn(restart, {
                 detached: true,
@@ -238,21 +248,11 @@ function connect() {
             process.exit(0);
         }
         if (data.type === "refresh") {
-            await new Promise((resolve, reject) => {
-                ws.send(JSON.stringify({
-                    type: "refresh",
-                    value: "Refresh acknowledged."
-                }), error => error ? reject(error) : resolve());
-            });
+            await sendResponse("refresh", "Refresh acknowledged.", data.requestId);
             await refreshCycle("Remote Refresh")
         }
         if (data.type === "reload") {
-            await new Promise((resolve, reject) => {
-                ws.send(JSON.stringify({
-                    type: "reload",
-                    value: "Reload acknowledged."
-                }), error => error ? reject(error) : resolve());
-            });
+            await sendResponse("reload", "Reload acknowledged.", data.requestId);
             await reload("Remote Reload")
         }
         if (data.type === "getMemory") {
