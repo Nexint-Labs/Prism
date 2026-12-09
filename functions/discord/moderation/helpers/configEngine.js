@@ -355,28 +355,22 @@ const createConfigEngine = (interaction) => {
                     };
                 }
 
-                const result = enabled
-                    ? await enableBypass(
-                        interaction,
-                        channelId,
-                        category
-                    )
-                    : await disableBypass(
-                        interaction,
-                        channelId,
-                        category
-                    );
+                let result;
+                if (enabled) {
+                    result = await enableBypass(interaction, channelId, category);
+                } else {
+                    result = await disableBypass(interaction, channelId, category);
+                }
 
                 if (result.error) {
                     return result;
                 }
 
-                return {
-                    error: false,
-                    desc: enabled
-                        ? `${category} bypass enabled in <#${channelId}>.`
-                        : `${category} bypass removed from <#${channelId}>.`
-                };
+                let desc = `${category} bypass removed from <#${channelId}>.`;
+                if (enabled) {
+                    desc = `${category} bypass enabled in <#${channelId}>.`;
+                }
+                return { error: false, desc };
             }
             case "wordfilter": {
                 const enabled = values[0];
@@ -684,25 +678,28 @@ const createConfigEngine = (interaction) => {
                 wordFilter.value =
                     `${wordFilter.rules.length}/100 custom word filters.`;
 
-                const lines = wordFilter.rules.slice(0, 20).map(rule => {
-                    const scope = rule.channelId
-                        ? `<#${rule.channelId}>`
-                        : "Server-wide";
+                const lines = wordFilter.rules.map(rule => {
+                    let scope = "Server-wide";
+                    if (rule.channelId) {
+                        scope = `<#${rule.channelId}>`;
+                    }
 
-                    const mode = rule.strict
-                        ? "Strict"
-                        : "Substring";
+                    let mode = "Substring";
+                    if (rule.strict) {
+                        mode = "Strict";
+                    }
 
                     return `- ${rule.word} — ${mode} — ${scope}`;
                 });
 
                 wordFilter.status = [
                     `**${wordFilter.rules.length} custom word filters**`,
-                    ...lines,
-                    ...(wordFilter.rules.length > 20
-                        ? ["Additional rules omitted."]
-                        : [])
+                    ...lines.slice(0, 20)
                 ].join("\n");
+                wordFilter.details = lines;
+                if (lines.length > 20) {
+                    wordFilter.status += "\nAdditional rules omitted.";
+                }
             }
         }
 
@@ -1094,6 +1091,14 @@ const createConfigEngine = (interaction) => {
                 status: wordFilter.status
             },
         ]
+        for (const item of itemArray) {
+            if (item.id === "bypass") {
+                item.details = [item.status];
+            }
+            if (item.id === "wordfilter") {
+                item.details = wordFilter.details ?? [item.status];
+            }
+        }
         return itemArray
     }
 
