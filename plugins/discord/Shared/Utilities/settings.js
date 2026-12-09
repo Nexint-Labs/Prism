@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, MessageFlags } = require("discord.js");
 const { checkBlacklist } = require("#functions/discord/auth/checkBlacklist");
+const { pageMenu } = require("#functions/discord/container/menus/pagination");
 const { replyContainer } = require("#functions/discord/container/replyContainer");
 
 const {
@@ -19,6 +20,11 @@ module.exports = {
     data: new SlashCommandBuilder()
         .setName("settings")
         .setDescription("Manage your personal settings.")
+        .addSubcommand(subcommand =>
+            subcommand
+                .setName("gui")
+                .setDescription("Inspect and edit your personal settings.")
+        )
         .addSubcommand(subcommand =>
             subcommand
                 .setName("view")
@@ -76,7 +82,8 @@ module.exports = {
     },
 
     async execute(interaction) {
-        await interaction.deferReply({
+        const response = await interaction.deferReply({
+            withResponse: true,
             flags: MessageFlags.Ephemeral
         });
 
@@ -96,6 +103,78 @@ module.exports = {
         }
 
         const subcommand = interaction.options.getSubcommand();
+
+        if (subcommand === "gui") {
+            const updateValues = async function () {
+                const result = await getUserSettings(interaction.user.id);
+                if (result.error) {
+                    throw new Error(result.desc);
+                }
+
+                const items = [];
+                for (const key in definitions.content) {
+                    const setting = definitions.content[key];
+                    const value = result.content[key];
+                    let type;
+
+                    switch (setting.type) {
+                        case "boolean":
+                            type = "bool";
+                            break;
+                        case "number":
+                            type = "num";
+                            break;
+                        case "string":
+                            type = "str";
+                            break;
+                        default:
+                            continue;
+                    }
+
+                    let displayValue = String(value ?? "Not configured");
+                    if (displayValue.length > 150) {
+                        displayValue = displayValue.slice(0, 150) + "...";
+                    }
+
+                    items.push({
+                        id: key,
+                        title: setting.name,
+                        desc: setting.desc,
+                        displayValue,
+                        value: [{
+                            type,
+                            label: setting.name.slice(0, 45),
+                            currentValue: value
+                        }]
+                    });
+                }
+                return items;
+            };
+
+            const onSubmit = async function (item, values) {
+                const result = await setUserSettings(interaction.user.id, {
+                    [item.id]: values[0]
+                });
+
+                if (result.error) {
+                    return { error: true, desc: result.desc };
+                }
+
+                return { error: false, desc: "Setting updated." };
+            };
+
+            return await pageMenu(
+                interaction,
+                response,
+                "Your Settings",
+                await updateValues(),
+                onSubmit,
+                updateValues,
+                false,
+                3,
+                { inspectConfig: true, advert: false }
+            );
+        }
 
         if (subcommand === "view") {
             const result = await getUserSettings(
