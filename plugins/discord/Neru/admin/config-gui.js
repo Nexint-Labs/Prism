@@ -42,7 +42,8 @@ module.exports = {
             onSubmit,
             updateValues,
             false,
-            3
+            3,
+            { inspectConfig: true, advert: false }
         );
     }
 };
