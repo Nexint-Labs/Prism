@@ -1,7 +1,7 @@
 /*
 Pagination
 This file helps you view Discord notifications
-Version ID: 3.2
+Version ID: 3.3
 - Native modal selectors and explicit input parsing.
 */
 
@@ -41,6 +41,7 @@ const { log } = require('#functions/core/log.mjs');
  * @property {string} title
  * @property {string} desc
  * @property {string} displayValue
+ * @property {string[]} [details]
  * @property {MenuField[]} value
  * @property {string} [id]
  * @property {string|Object<string, string>} [status]
@@ -77,6 +78,7 @@ const { log } = require('#functions/core/log.mjs');
 /**
  * @typedef {Object} MenuOptions
  * @property {boolean} [advert]
+ * @property {boolean} [inspectConfig]
  * @property {number} [timeout]
  * @property {string[]} [extraButtonIds]
  * @property {() => ButtonBuilder} [buildExtraButton]
@@ -312,6 +314,7 @@ const buildBackRow = () => new ActionRowBuilder().addComponents(
  * @property {Awaited<ReturnType<typeof createContainer>>|Awaited<ReturnType<typeof createAdvancedContainer>>} msg
  * @property {ActionRowBuilder} [row]
  * @property {ActionRowBuilder|null} [selectRow]
+ * @property {Array} [files]
  */
 
 /**
@@ -471,6 +474,51 @@ const buildNotificationView = async (item, thumbnail = null) => {
  * @param {boolean} [initial=false]
  * @returns {Promise<void>} 
  */
+const buildConfigView = async function (item) {
+    const details = item.details ?? item.value.map(field => {
+        let value = field.currentValue;
+        if (value === null || value === undefined) {
+            value = "Not configured";
+        }
+        return `${field.label}: ${value}`;
+    });
+
+    const fullText = details.join("\n\n");
+    const description = [item.desc];
+    const files = [];
+
+    if (fullText.trim() && fullText.length <= 3800) {
+        description.push(fullText);
+    } else if (fullText.trim()) {
+        description.push("Full configuration values are attached as a text file.");
+    }
+
+    if (fullText.trim()) {
+        files.push({
+            attachment: Buffer.from(fullText, "utf8"),
+            name: "configuration.txt"
+        });
+    }
+
+    const msg = await createContainer(
+        item.title,
+        description,
+        "default",
+        item.thumbnail ?? null,
+        { separate: true, advert: false }
+    );
+
+    const row = buildBackRow();
+    row.addComponents(
+        new ButtonBuilder()
+            .setCustomId("config_edit")
+            .setLabel("Edit")
+            .setStyle(ButtonStyle.Primary)
+    );
+
+    return { msg, row, files };
+};
+
 const editMenuView = async (interaction, view, initial = false) => {
     await interaction.editReply({
         components: [
@@ -478,6 +526,9 @@ const editMenuView = async (interaction, view, initial = false) => {
             view.row,
             view.selectRow
         ].filter(Boolean),
+        attachments: [],
+        files: view.files ?? [],
+        allowedMentions: { parse: [], repliedUser: false },
         flags: MessageFlags.IsComponentsV2
     });
 
@@ -496,7 +547,8 @@ const handleConfigContainer = async ({
     modalRevision,
     state,
     onSubmit,
-    updateItems
+    updateItems,
+    options
 }) => {
     const submitted = await confirmation.awaitModalSubmit({
         time: 300000,
@@ -528,6 +580,14 @@ const handleConfigContainer = async ({
         state.items = await updateItems();
         state.maxPage = Math.max(1, Math.ceil(state.items.length / state.pageSize));
         state.page = Math.min(state.page, state.maxPage);
+
+        if (options.inspectConfig && !result.error && modalRevision === state.uiRevision) {
+            const updated = state.items.find(item => item.id === selectedItem.id);
+            if (updated) {
+                await editMenuView(interaction, await buildConfigView(updated));
+                return;
+            }
+        }
     }
 
     const resultContainer = await createContainer(
@@ -545,6 +605,8 @@ const handleConfigContainer = async ({
             resultContainer,
             resultRow
         ],
+        attachments: [],
+        allowedMentions: { parse: [], repliedUser: false },
         flags: MessageFlags.IsComponentsV2
     });
 };
@@ -597,7 +659,8 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
         pageSize,
         maxPage: Math.max(1, Math.ceil(items.length / pageSize)),
         uiRevision: 0,
-        items
+        items,
+        selectedId: null
     };
 
     const refreshItems = async () => {
@@ -642,6 +705,7 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
             "max",
             "notif_back",
             "item_select",
+            "config_edit",
             ...(options.extraButtonIds ?? [])
         ].includes(i.customId);
 
@@ -697,6 +761,8 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
 
             if (confirmation.customId === "notif_back") {
                 await confirmation.deferUpdate();
+                state.selectedId = null;
+                await refreshItems();
                 await editMenuView(interaction, await renderList());
                 continue;
             }
@@ -704,27 +770,47 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
             let view;
 
             if (
-                confirmation.customId === "item_select" &&
-                confirmation.isStringSelectMenu()
+                (confirmation.customId === "item_select" && confirmation.isStringSelectMenu()) ||
+                (confirmation.customId === "config_edit" && options.inspectConfig)
             ) {
-                const [revision, selectedValue] =
-                    confirmation.values[0].split(":").map(Number);
+                let selectedItem;
 
-                const selectedItem = state.items[selectedValue];
+                if (confirmation.customId === "config_edit") {
+                    await refreshItems();
+                    selectedItem = state.items.find(item => item.id === state.selectedId);
+                    if (!selectedItem || !Array.isArray(selectedItem.value)) {
+                        await confirmation.deferUpdate();
+                        await editMenuView(interaction, await renderList());
+                        continue;
+                    }
+                } else {
+                    const [revision, selectedValue] =
+                        confirmation.values[0].split(":").map(Number);
 
-                const start = (state.page - 1) * state.pageSize;
-                const end = start + state.pageSize;
+                    selectedItem = state.items[selectedValue];
 
-                if (
-                    revision !== state.uiRevision ||
-                    !Number.isSafeInteger(selectedValue) ||
-                    selectedValue < start ||
-                    selectedValue >= end ||
-                    !selectedItem ||
-                    typeof selectedItem === "string"
-                ) {
-                    await confirmation.deferUpdate();
-                    continue;
+                    const start = (state.page - 1) * state.pageSize;
+                    const end = start + state.pageSize;
+
+                    if (
+                        revision !== state.uiRevision ||
+                        !Number.isSafeInteger(selectedValue) ||
+                        selectedValue < start ||
+                        selectedValue >= end ||
+                        !selectedItem ||
+                        typeof selectedItem === "string"
+                    ) {
+                        await confirmation.deferUpdate();
+                        continue;
+                    }
+
+                    if (options.inspectConfig && Array.isArray(selectedItem.value)) {
+                        await confirmation.deferUpdate();
+                        state.uiRevision++;
+                        state.selectedId = selectedItem.id;
+                        await editMenuView(interaction, await buildConfigView(selectedItem));
+                        continue;
+                    }
                 }
 
                 if (selectedItem.value === "action") {
@@ -762,7 +848,11 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
                     await confirmation.showModal(modal);
 
                     // Rebuild the menu to clear its selected state.
-                    await editMenuView(interaction, await renderList());
+                    if (options.inspectConfig) {
+                        await editMenuView(interaction, await buildConfigView(selectedItem));
+                    } else {
+                        await editMenuView(interaction, await renderList());
+                    }
 
                     // Do not block the pagination loop while a modal is open.
                     void handleConfigContainer({
@@ -773,7 +863,8 @@ const pageMenu = async function (interaction, response, title, items, onSubmit, 
                         modalRevision,
                         state,
                         onSubmit,
-                        updateItems
+                        updateItems,
+                        options
                     }).catch(err => {
                         log.error("An unexpected error has occurred in the pagination", err);
                     });
