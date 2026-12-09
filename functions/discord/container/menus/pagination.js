@@ -491,17 +491,19 @@ const buildConfigView = async function (item) {
     const description = [item.desc];
     const files = [];
 
-    if (fullText.trim() && fullText.length <= 3800) {
-        description.push(fullText);
-    } else if (fullText.trim()) {
-        description.push("Full configuration values are attached as a text file.");
-    }
+    const totalLength = `### ${item.title}`.length + item.desc.length + fullText.length;
 
     if (fullText.trim()) {
-        files.push({
-            attachment: Buffer.from(fullText, "utf8"),
-            name: "configuration.txt"
-        });
+        if (totalLength <= 4000) {
+            description.push(fullText);
+        } else {
+            description.push("Full configuration values are attached as a text file.");
+
+            files.push({
+                attachment: Buffer.from(fullText, "utf8"),
+                name: "configuration.txt"
+            });
+        }
     }
 
     const msg = await createContainer(
