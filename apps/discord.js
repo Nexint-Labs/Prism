@@ -13,14 +13,6 @@ let shardsPerClusters;
 let manager = null;
 let shuttingDown = false;
 
-if (devMode) {
-    /*
-    totalShards = 4;
-    totalClusters = 2;
-    shardsPerClusters = 2;
-    */
-}
-
 function createManager() {
     return new ClusterManager(`${sourceDir}/appHelpers/bot.js`, {
         totalShards,

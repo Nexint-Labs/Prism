@@ -5,6 +5,7 @@ const { discordToken: token, botStatus, botActivity, botType, intents, partials 
 const { log } = require('#functions/core/log.mjs');
 const fileLog = require('#preload/core/fileLog');
 const { getConfig } = require("#functions/core/getConfig");
+const { setShutDownMessage, setShutDownTime, setShutDown } = require('#functions/shutdown/store');
 const { errorPolicy } = getConfig("core/core");
 
 const bot = async function () {
@@ -44,6 +45,14 @@ const bot = async function () {
     client.commands = new Collection();
 
     client.cluster.on('message', async message => {
+        if (message?.type === "maintenance") {
+            setShutDownMessage(message?.message)
+            setShutDownTime(message?.time)
+            setShutDown(true)
+            message.reply({
+                success: true
+            });
+        }
         if (message?.type === 'reloadCommands') {
             try {
                 const count = await loadCommands("plugins", client);

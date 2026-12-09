@@ -19,6 +19,7 @@ const {
     syncGuilds
 } = require("#functions/discord/analytics/syncGuilds");
 const { profile } = require("#config/discord/profiles/index");
+const { setShutDownMessage, setShutDownTime, setShutDown, getShutDown } = require("#functions/shutdown/store");
 
 let color = null;
 
@@ -178,8 +179,52 @@ function connect() {
         if (data.type === "restart") {
             await new Promise((resolve, reject) => {
                 ws.send(JSON.stringify({
-                    type: "restart",
+                    type: "restart-schedule",
                     value: "Restart acknowledged."
+                }), error => error ? reject(error) : resolve());
+            });
+
+            const { manager } = require("./discord.js");
+
+            let message = ["Server Restart is happening!"];
+            let time = 60;
+            if (data.time != undefined) {
+                time = data.time;
+            }
+            if (data.message != undefined) {
+                message = data.message
+            }
+
+            if (!getShutDown()) {
+
+                try {
+                    setShutDownMessage(message)
+                    setShutDownTime(time)
+                    setShutDown(true)
+                    await manager.broadcast({
+                        type: "maintenance",
+                        message: message,
+                        time: time
+                    });
+                } catch (error) {
+
+                    await new Promise((resolve, reject) => {
+                        ws.send(JSON.stringify({
+                            type: "restart-fail",
+                            value: "Restart forced."
+                        }), error => error ? reject(error) : resolve());
+                    });
+                    await log.fatal("Failed to broadcast server maintenance", error, 0x0004, true)
+                }
+
+                await delay(time * 1000);
+            }
+
+
+            await new Promise((resolve, reject) => {
+                ws.send(JSON.stringify({
+                    type: "restart",
+                    value: "Restart happening."
                 }), error => error ? reject(error) : resolve());
             });
             await gracefulShutdown("Remote Restart", false);

@@ -6,6 +6,7 @@ const { log } = require('#functions/core/log.mjs');
 const {
 	trackInteraction
 } = require("#functions/discord/analytics/interactionTiming");
+const { notifShutDown } = require('#functions/discord/notify/shutDown');
 
 const handleInteraction = async function (client, interaction) {
 
@@ -76,6 +77,8 @@ const handleInteraction = async function (client, interaction) {
 			timing.getAcknowledgementDuration(),
 			timing.getResponseDuration()
 		);
+
+		await notifShutDown(interaction)
 
 	} catch (error) {
 
