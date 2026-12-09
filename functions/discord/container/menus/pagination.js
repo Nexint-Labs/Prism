@@ -40,7 +40,7 @@ const { log } = require('#functions/core/log.mjs');
  * @typedef {Object} MenuConfigItem
  * @property {string} title
  * @property {string} desc
- * @property {string} displayValue
+ * @property {string} [displayValue] Legacy overview value; ignored by configuration inspectors.
  * @property {string[]} [details]
  * @property {MenuField[]} value
  * @property {string} [id]
@@ -336,6 +336,13 @@ const buildListView = async (title, items, page, pageSize, maxPage, options = {}
         }
     ];
 
+    if (options.inspectConfig && items.length > 0) {
+        components.push({
+            type: "text",
+            content: "Select an option to view or edit its configuration settings."
+        });
+    }
+
     const itemArray = [];
     const start = (page - 1) * pageSize;
     const end = Math.min(start + pageSize, items.length);
@@ -345,14 +352,15 @@ const buildListView = async (title, items, page, pageSize, maxPage, options = {}
 
         let description = `${item.desc}\n`;
 
-        if (Array.isArray(item.value)) {
-            let displayValue = String(item.displayValue);
-            if (options.inspectConfig && displayValue.length > 300) {
-                displayValue = displayValue.slice(0, 300) + "...";
+        // Inspector menus show values in the detail view instead.
+        if (!(options.inspectConfig && Array.isArray(item.value))) {
+            if (item.displayValue !== undefined) {
+                if (Array.isArray(item.value)) {
+                    description += `Current Value: ${item.displayValue}\n`;
+                } else {
+                    description += `${item.displayValue}\n`;
+                }
             }
-            description += `Current Value: ${displayValue}\n`;
-        } else if (item.displayValue !== undefined) {
-            description += `${item.displayValue}\n`;
         }
 
         if (item.thumbnail) {
