@@ -15,7 +15,7 @@ const followUpNotif = async function (interaction) {
     
     if (profile.api === false) return;
 
-    //if (Math.random() >= notifChance) return;
+    if (Math.random() >= notifChance) return; // i need that random notif chance lol
 
     const notifs = await listUnreadNotifs(interaction, false)
 
