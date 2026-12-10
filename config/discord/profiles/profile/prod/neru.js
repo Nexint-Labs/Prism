@@ -44,5 +44,6 @@ module.exports = {
         "shared",
         "mod",
         "marry",
+        "fun"
     ]
 }
