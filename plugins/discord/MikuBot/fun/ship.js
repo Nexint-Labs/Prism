@@ -61,7 +61,7 @@ module.exports = {
         const selfName = getUsername(self)
         const targetName = getUsername(interaction.options.getUser("target"))
 
-        let modifyOdds = interaction.options.getString("modify")
+        let modifyOdds = Number(interaction.options.getString("modify"))
         
         if(!Number.isFinite(modifyOdds)){
             modifyOdds = 1
