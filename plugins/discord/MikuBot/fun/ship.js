@@ -70,6 +70,8 @@ module.exports = {
             modifyOdds = 1
         }
 
+        modifyOdds = 1/modifyOdds
+
         const odds = await calcDate(selfName, targetName, modifyOdds)
 
         await delay(2000);
