@@ -86,6 +86,17 @@ module.exports = {
         modifyOdds = 1 / modifyOdds
 
         const odds = await calcDate(self.username.toLowerCase(), target.username.toLowerCase(), modifyOdds)
+        
+        let message = "";
+        if(odds < 5){
+            message = `${selfName} does NOT have a chance...`
+        } else if(odds < 50){
+            message = `${selfName} has a good chance...`
+        } else if(odds < 75){
+            message = `${selfName} should totally go for it!`
+        } else {
+            message = `${selfName}, PLEASE go for it!`
+        }
 
         await delay(2000);
 
@@ -94,7 +105,8 @@ module.exports = {
             "Ship",
             [
                 `${selfName}'s odds of dating ${targetName} are:`,
-                `${odds.toFixed(2)} percent!`
+                `### ${odds.toFixed(2)}%!`,
+                message
             ],
             "default"
         )
