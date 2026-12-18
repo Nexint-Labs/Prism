@@ -29,6 +29,10 @@ module.exports = {
             option
                 .setName('user')
                 .setDescription('Initial user, default is you.'))
+        .addStringOption(option =>
+            option
+                .setName('modify')
+                .setDescription('Rig the odds (<1 is worse, >1 is better)'))
         .setIntegrationTypes([0, 1])
         .setContexts([0, 1, 2]),
     async execute(interaction) {
@@ -50,23 +54,32 @@ module.exports = {
         // Artificial Embed
         await loadAnim(
             interaction,
-            ["Calculate odds..."],
+            ["Calculating odds..."],
             false
         )
 
         const selfName = getUsername(self)
         const targetName = getUsername(interaction.options.getUser("target"))
 
-        const odds = await calcDate(selfName, targetName, 1)
+        let modifyOdds = interaction.options.getString("modify")
+        
+        if(!Number.isFinite(modifyOdds)){
+            modifyOdds = 1
+        }
+        if(modifyOdds < 0){
+            modifyOdds = 1
+        }
+
+        const odds = await calcDate(selfName, targetName, modifyOdds)
 
         await delay(2000);
 
         await replyContainer(
             interaction,
-            ":8ball: 8ball",
+            "Ship",
             [
                 `${selfName}'s odds of dating ${targetName} are:`,
-                `${odds} percent!`
+                `${odds.toFixed(2)} percent!`
             ],
             "default"
         )
