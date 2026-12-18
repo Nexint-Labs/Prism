@@ -52,6 +52,6 @@ module.exports = {
         "sekai",
         "marry",
         "gifsv2",
-        "voca",
+        "fun",
     ]
 }
