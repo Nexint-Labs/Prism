@@ -23,13 +23,14 @@ module.exports = {
         .setDescription('Ship yourself with others!')
         .addUserOption(option =>
             option
+                .setName('user')
+                .setRequired(true)
+                .setDescription('Initial user.'))
+        .addUserOption(option =>
+            option
                 .setName('target')
                 .setRequired(true)
                 .setDescription('Target user'))
-        .addUserOption(option =>
-            option
-                .setName('user')
-                .setDescription('Initial user, default is you.'))
         .addStringOption(option =>
             option
                 .setName('modify')
@@ -46,11 +47,9 @@ module.exports = {
             return;
         }
 
-        let self = interaction.options.getUser("user")
-
-        if (!self) {
-            self = interaction.user
-        }
+        // Still defined as self lol
+        const self = interaction.options.getUser("user")
+        const target = interaction.options.getUser("target")
 
         // Artificial Embed
         await loadAnim(
@@ -60,7 +59,7 @@ module.exports = {
         )
 
         const selfName = getUsername(self)
-        const targetName = getUsername(interaction.options.getUser("target"))
+        const targetName = getUsername(target)
 
         let modifyOdds = Number(interaction.options.getString("modify"))
 
@@ -71,7 +70,7 @@ module.exports = {
             modifyOdds = 1
         }
 
-        if (self.id == interaction.options.getUser("target").id) {
+        if (self.id == target.id) {
             await replyContainer(
                 interaction,
                 "Ship",
