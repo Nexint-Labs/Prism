@@ -85,7 +85,7 @@ module.exports = {
 
         modifyOdds = 1 / modifyOdds
 
-        const odds = await calcDate(self.username, target.username, modifyOdds)
+        const odds = await calcDate(self.username.toLowerCase(), target.username.toLowerCase(), modifyOdds)
 
         await delay(2000);
 
@@ -93,7 +93,7 @@ module.exports = {
             interaction,
             "Ship",
             [
-                `${selfName} (${self.username})'s odds of dating ${targetName} (${target.username}) are:`,
+                `${selfName}'s odds of dating ${targetName} are:`,
                 `${odds.toFixed(2)} percent!`
             ],
             "default"
