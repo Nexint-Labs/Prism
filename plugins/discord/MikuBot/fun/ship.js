@@ -67,7 +67,7 @@ module.exports = {
         if (!Number.isFinite(modifyOdds)) {
             modifyOdds = 1
         }
-        if (modifyOdds < 0) {
+        if (modifyOdds <= 0) {
             modifyOdds = 1
         }
 
