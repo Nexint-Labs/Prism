@@ -8,6 +8,7 @@ const { getAnswer } = require('#config/discord/fun/8ball');
 const { checkBlacklist } = require('#functions/discord/auth/checkBlacklist');
 const delay = require('#functions/core/delay');
 const { getUsername } = require('#functions/discord/core/getUsername');
+const { warning } = require('#config/discord/visual/botAssets');
 
 module.exports = {
     module: "fun",
@@ -47,7 +48,7 @@ module.exports = {
 
         let self = interaction.options.getUser("user")
 
-        if(!self){
+        if (!self) {
             self = interaction.user
         }
 
@@ -62,15 +63,28 @@ module.exports = {
         const targetName = getUsername(interaction.options.getUser("target"))
 
         let modifyOdds = Number(interaction.options.getString("modify"))
-        
-        if(!Number.isFinite(modifyOdds)){
+
+        if (!Number.isFinite(modifyOdds)) {
             modifyOdds = 1
         }
-        if(modifyOdds < 0){
+        if (modifyOdds < 0) {
             modifyOdds = 1
         }
 
-        modifyOdds = 1/modifyOdds
+        if (self.id == interaction.options.getUser("target").id) {
+            await replyContainer(
+                interaction,
+                "Ship",
+                [
+                    `You cannot ship someone with themselves.`
+                ],
+                "warn",
+                warning
+            )
+            return
+        }
+
+        modifyOdds = 1 / modifyOdds
 
         const odds = await calcDate(selfName, targetName, modifyOdds)
 
